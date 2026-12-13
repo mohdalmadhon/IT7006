@@ -1,0 +1,30 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+*.pdb
+
+# NuGet
+packages/
+*.nupkg
+
+# LocalDB
+# the log file is recreated automatically, keep it out
+*.ldf
+# keep the .mdf database file (required by the brief)
+!*.mdf
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
