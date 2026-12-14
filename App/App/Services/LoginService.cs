@@ -13,13 +13,14 @@ namespace App.Services
 
         private readonly IUserRepository userRepository;
         private readonly ISessionRepository sessionRepository;
+        private readonly ISessionStore sessionStore;
 
         public LoginService()
-            : this(new UserRepository(), new SessionRepository())
+            : this(new UserRepository(), new SessionRepository(), new FileSessionStore())
         {
         }
 
-        public LoginService(IUserRepository userRepository, ISessionRepository sessionRepository)
+        public LoginService(IUserRepository userRepository, ISessionRepository sessionRepository, ISessionStore sessionStore)
         {
             if (userRepository == null)
             {
@@ -29,8 +30,13 @@ namespace App.Services
             {
                 throw new ArgumentNullException(nameof(sessionRepository));
             }
+            if (sessionStore == null)
+            {
+                throw new ArgumentNullException(nameof(sessionStore));
+            }
             this.userRepository = userRepository;
             this.sessionRepository = sessionRepository;
+            this.sessionStore = sessionStore;
         }
 
         public User Login(string email, string password)
@@ -57,7 +63,7 @@ namespace App.Services
 
             sessionRepository.DeleteExpired(user.Id);
             sessionRepository.Add(session);
-            SessionStore.Save(token);
+            sessionStore.Save(token);
             CurrentSession.Start(user, session);
             return user;
         }
@@ -65,7 +71,7 @@ namespace App.Services
         public User RestoreSession(out bool expired)
         {
             expired = false;
-            string token = SessionStore.Load();
+            string token = sessionStore.Load();
             if (string.IsNullOrEmpty(token))
             {
                 return null;
@@ -74,14 +80,14 @@ namespace App.Services
             UserSession session = sessionRepository.GetByTokenHash(PasswordHasher.Hash(token));
             if (session == null)
             {
-                SessionStore.Clear();
+                sessionStore.Clear();
                 return null;
             }
 
             if (session.IsExpired)
             {
                 sessionRepository.Delete(session.Id);
-                SessionStore.Clear();
+                sessionStore.Clear();
                 expired = true;
                 return null;
             }
@@ -90,7 +96,7 @@ namespace App.Services
             if (user == null)
             {
                 sessionRepository.Delete(session.Id);
-                SessionStore.Clear();
+                sessionStore.Clear();
                 return null;
             }
 
@@ -110,7 +116,7 @@ namespace App.Services
             }
             finally
             {
-                SessionStore.Clear();
+                sessionStore.Clear();
                 CurrentSession.Clear();
             }
         }
