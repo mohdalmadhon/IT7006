@@ -35,6 +35,7 @@
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Configuration" />
+    <Reference Include="System.Security" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -78,6 +79,10 @@
     <Compile Include="Services\UserFactory.cs" />
     <Compile Include="Data\IRepository.cs" />
     <Compile Include="Data\Repositories\UserRepository.cs" />
+    <Compile Include="Models\UserSession.cs" />
+    <Compile Include="Data\Repositories\SessionRepository.cs" />
+    <Compile Include="Helpers\SessionStore.cs" />
+    <Compile Include="Services\CurrentSession.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
