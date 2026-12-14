@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Windows.Forms;
-using App.Forms.Common;
+using App.Forms.Adviser;
 
 namespace App.Models
 {
@@ -16,7 +16,7 @@ namespace App.Models
 
         public override Form OpenDashboard()
         {
-            return new HomeForm(this);
+            return new AdviserDashboard(this);
         }
     }
 }

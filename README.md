@@ -1,4 +1,4 @@
-# SCAIS — Smart Course Advising Information System
+﻿# SCAIS — Smart Course Advising Information System
 
 A Windows desktop application for Bahrain Institute of Technology that helps advisers guide their advisees. Students plan their courses, the system checks prerequisites and corequisites automatically, and advisers approve or change the plans.
 
@@ -60,7 +60,7 @@ App/
 │   │   └── Repositories/    UserRepository, SessionRepository, …
 │   ├── Database/            SCAIS.mdf and the SQL scripts
 │   ├── Forms/
-│   │   ├── Common/          LoginForm, HomeForm, IDashboard
+│   │   ├── Common/          LoginForm, DashboardShell, DashboardPage, NoticePage
 │   │   ├── Student/
 │   │   ├── Adviser/
 │   │   └── Admin/
@@ -83,12 +83,14 @@ UI/                          interface designs for every screen
 - Reopening the app within 24 hours skips the login screen. After 24 hours the user sees "Session expired" and logs in again.
 - **Log out** ends the session in the database and deletes the saved token.
 
-## Adding your dashboard
+## Adding your pages
 
-1. Build your dashboard form in `Forms/Student`, `Forms/Adviser` or `Forms/Admin`.
-2. Make it implement `IDashboard` and raise `LogoutRequested` from its log-out button.
-3. Change `OpenDashboard()` in `Models/Student.cs`, `Adviser.cs` or `Admin.cs` to return your form.
-4. Use `CurrentSession.User` to get the logged-in user.
+Each role already has a dashboard with a sidebar menu: `Forms/Student/StudentDashboard.cs`, `Forms/Adviser/AdviserDashboard.cs` and `Forms/Admin/AdminDashboard.cs`. Menu items that are not built yet show a "coming soon" notice.
+
+1. Build your page as a `UserControl` in your folder. Inherit `DashboardPage` to get `AddStats`, `AddColumns`, `Card`, `Stat` and `Alert`, and use `GridStyle.Create(...)` for tables.
+2. In your role's dashboard, replace that menu item's `NoticePage.ComingSoon(...)` with `() => new YourPage(...)`.
+3. Get the logged-in user from the user passed to the dashboard, or from `CurrentSession.User`.
+4. Inside `Forms/Student`, `Forms/Adviser` and `Forms/Admin`, refer to the model classes as `Models.Student`, `Models.Adviser` and `Models.Admin` (or with a `using` alias). The folder namespaces have the same names, so a plain `Student` there means the namespace.
 
 ## Errors and logs
 

@@ -74,12 +74,6 @@
     <Compile Include="Models\Adviser.cs" />
     <Compile Include="Models\Admin.cs" />
     <Compile Include="Forms\Common\IDashboard.cs" />
-    <Compile Include="Forms\Common\HomeForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
-    <Compile Include="Forms\Common\HomeForm.Designer.cs">
-      <DependentUpon>HomeForm.cs</DependentUpon>
-    </Compile>
     <Compile Include="Services\UserFactory.cs" />
     <Compile Include="Data\IRepository.cs" />
     <Compile Include="Data\Repositories\UserRepository.cs" />
@@ -123,6 +117,13 @@
     <Compile Include="Data\Repositories\EnrollmentRepository.cs" />
     <Compile Include="Models\CoursePlan.cs" />
     <Compile Include="Data\Repositories\CoursePlanRepository.cs" />
+    <Compile Include="Forms\Common\SemesterChip.cs" />
+    <Compile Include="Forms\Student\StudentDashboard.cs" />
+    <Compile Include="Forms\Student\StudentHomePage.cs" />
+    <Compile Include="Forms\Adviser\AdviserDashboard.cs" />
+    <Compile Include="Forms\Adviser\AdviserHomePage.cs" />
+    <Compile Include="Forms\Admin\AdminDashboard.cs" />
+    <Compile Include="Forms\Admin\AdminHomePage.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
