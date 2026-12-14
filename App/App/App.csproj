@@ -64,6 +64,17 @@
     <Compile Include="Helpers\BrutalButton.cs" />
     <Compile Include="Helpers\BrutalTextBox.cs" />
     <Compile Include="Helpers\AlertBox.cs" />
+    <Compile Include="Models\User.cs" />
+    <Compile Include="Models\Student.cs" />
+    <Compile Include="Models\Adviser.cs" />
+    <Compile Include="Models\Admin.cs" />
+    <Compile Include="Forms\Common\IDashboard.cs" />
+    <Compile Include="Forms\Common\HomeForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\HomeForm.Designer.cs">
+      <DependentUpon>HomeForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
