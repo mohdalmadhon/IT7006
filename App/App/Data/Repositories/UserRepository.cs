@@ -7,7 +7,7 @@ using App.Services;
 
 namespace App.Data.Repositories
 {
-    public class UserRepository : IRepository<User>
+    public class UserRepository : RepositoryBase, IRepository<User>
     {
         private const string SelectUsers =
             @"SELECT u.ID, u.first_name, u.last_name, u.email, u.phone, u.DOB, u.password, u.user_type_id,
@@ -17,19 +17,16 @@ namespace App.Data.Repositories
               LEFT JOIN students s ON s.user_id = u.ID
               LEFT JOIN advisers a ON a.user_id = u.ID";
 
-        private static DatabaseConnection Db
-        {
-            get { return DatabaseConnection.GetInstance(); }
-        }
-
         public User GetById(Guid id)
         {
-            using (SqlConnection connection = Db.GetConnection())
-            using (SqlCommand command = new SqlCommand(SelectUsers + " WHERE u.ID = @id", connection))
+            return Query("load the user", connection =>
             {
-                command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = id;
-                return ReadOne(command);
-            }
+                using (SqlCommand command = new SqlCommand(SelectUsers + " WHERE u.ID = @id", connection))
+                {
+                    command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = id;
+                    return ReadOne(command);
+                }
+            });
         }
 
         public User GetByEmail(string email)
@@ -38,27 +35,32 @@ namespace App.Data.Repositories
             {
                 return null;
             }
-            using (SqlConnection connection = Db.GetConnection())
-            using (SqlCommand command = new SqlCommand(SelectUsers + " WHERE u.email = @email", connection))
+
+            return Query("look up the email address", connection =>
             {
-                command.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = email.Trim();
-                return ReadOne(command);
-            }
+                using (SqlCommand command = new SqlCommand(SelectUsers + " WHERE u.email = @email", connection))
+                {
+                    command.Parameters.Add("@email", SqlDbType.VarChar, 100).Value = email.Trim();
+                    return ReadOne(command);
+                }
+            });
         }
 
         public List<User> GetAll()
         {
-            List<User> users = new List<User>();
-            using (SqlConnection connection = Db.GetConnection())
-            using (SqlCommand command = new SqlCommand(SelectUsers + " ORDER BY u.first_name, u.last_name", connection))
-            using (SqlDataReader reader = command.ExecuteReader())
+            return Query("load the users", connection =>
             {
-                while (reader.Read())
+                List<User> users = new List<User>();
+                using (SqlCommand command = new SqlCommand(SelectUsers + " ORDER BY u.first_name, u.last_name", connection))
+                using (SqlDataReader reader = command.ExecuteReader())
                 {
-                    users.Add(Map(reader));
+                    while (reader.Read())
+                    {
+                        users.Add(Map(reader));
+                    }
                 }
-            }
-            return users;
+                return users;
+            });
         }
 
         public void Add(User item)
@@ -72,48 +74,50 @@ namespace App.Data.Repositories
                 item.Id = Guid.NewGuid();
             }
 
-            using (SqlConnection connection = Db.GetConnection())
-            using (SqlTransaction transaction = connection.BeginTransaction())
+            Execute("add the user", connection =>
             {
-                using (SqlCommand command = new SqlCommand(
-                    @"INSERT INTO users (ID, first_name, last_name, email, phone, DOB, password, user_type_id)
-                      VALUES (@id, @first, @last, @email, @phone, @dob, @password, @type)", connection, transaction))
-                {
-                    AddUserParameters(command, item);
-                    command.ExecuteNonQuery();
-                }
-
-                Student student = item as Student;
-                if (student != null)
+                using (SqlTransaction transaction = connection.BeginTransaction())
                 {
                     using (SqlCommand command = new SqlCommand(
-                        @"INSERT INTO students (ID, user_id, specializations_id, adviser_id)
-                          VALUES (@studentId, @id, @specialization, @adviser)", connection, transaction))
+                        @"INSERT INTO users (ID, first_name, last_name, email, phone, DOB, password, user_type_id)
+                          VALUES (@id, @first, @last, @email, @phone, @dob, @password, @type)", connection, transaction))
                     {
-                        command.Parameters.Add("@studentId", SqlDbType.VarChar, 20).Value = student.StudentId;
-                        command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = student.Id;
-                        command.Parameters.Add("@specialization", SqlDbType.UniqueIdentifier).Value = student.SpecializationId;
-                        command.Parameters.Add("@adviser", SqlDbType.VarChar, 20).Value = (object)student.AdviserId ?? DBNull.Value;
+                        AddUserParameters(command, item);
                         command.ExecuteNonQuery();
                     }
-                }
 
-                Adviser adviser = item as Adviser;
-                if (adviser != null)
-                {
-                    using (SqlCommand command = new SqlCommand(
-                        @"INSERT INTO advisers (ID, user_id, department_id)
-                          VALUES (@adviserId, @id, @department)", connection, transaction))
+                    Student student = item as Student;
+                    if (student != null)
                     {
-                        command.Parameters.Add("@adviserId", SqlDbType.VarChar, 20).Value = adviser.AdviserId;
-                        command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = adviser.Id;
-                        command.Parameters.Add("@department", SqlDbType.UniqueIdentifier).Value = adviser.DepartmentId;
-                        command.ExecuteNonQuery();
+                        using (SqlCommand command = new SqlCommand(
+                            @"INSERT INTO students (ID, user_id, specializations_id, adviser_id)
+                              VALUES (@studentId, @id, @specialization, @adviser)", connection, transaction))
+                        {
+                            command.Parameters.Add("@studentId", SqlDbType.VarChar, 20).Value = student.StudentId;
+                            command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = student.Id;
+                            command.Parameters.Add("@specialization", SqlDbType.UniqueIdentifier).Value = student.SpecializationId;
+                            command.Parameters.Add("@adviser", SqlDbType.VarChar, 20).Value = (object)student.AdviserId ?? DBNull.Value;
+                            command.ExecuteNonQuery();
+                        }
                     }
-                }
 
-                transaction.Commit();
-            }
+                    Adviser adviser = item as Adviser;
+                    if (adviser != null)
+                    {
+                        using (SqlCommand command = new SqlCommand(
+                            @"INSERT INTO advisers (ID, user_id, department_id)
+                              VALUES (@adviserId, @id, @department)", connection, transaction))
+                        {
+                            command.Parameters.Add("@adviserId", SqlDbType.VarChar, 20).Value = adviser.AdviserId;
+                            command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = adviser.Id;
+                            command.Parameters.Add("@department", SqlDbType.UniqueIdentifier).Value = adviser.DepartmentId;
+                            command.ExecuteNonQuery();
+                        }
+                    }
+
+                    transaction.Commit();
+                }
+            });
         }
 
         public void Update(User item)
@@ -123,64 +127,68 @@ namespace App.Data.Repositories
                 throw new ArgumentNullException(nameof(item));
             }
 
-            using (SqlConnection connection = Db.GetConnection())
-            using (SqlTransaction transaction = connection.BeginTransaction())
+            Execute("update the user", connection =>
             {
-                using (SqlCommand command = new SqlCommand(
-                    @"UPDATE users
-                      SET first_name = @first, last_name = @last, email = @email, phone = @phone,
-                          DOB = @dob, password = @password, user_type_id = @type
-                      WHERE ID = @id", connection, transaction))
-                {
-                    AddUserParameters(command, item);
-                    command.ExecuteNonQuery();
-                }
-
-                Student student = item as Student;
-                if (student != null)
+                using (SqlTransaction transaction = connection.BeginTransaction())
                 {
                     using (SqlCommand command = new SqlCommand(
-                        @"UPDATE students SET specializations_id = @specialization, adviser_id = @adviser
-                          WHERE user_id = @id", connection, transaction))
+                        @"UPDATE users
+                          SET first_name = @first, last_name = @last, email = @email, phone = @phone,
+                              DOB = @dob, password = @password, user_type_id = @type
+                          WHERE ID = @id", connection, transaction))
                     {
-                        command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = student.Id;
-                        command.Parameters.Add("@specialization", SqlDbType.UniqueIdentifier).Value = student.SpecializationId;
-                        command.Parameters.Add("@adviser", SqlDbType.VarChar, 20).Value = (object)student.AdviserId ?? DBNull.Value;
+                        AddUserParameters(command, item);
                         command.ExecuteNonQuery();
                     }
-                }
 
-                Adviser adviser = item as Adviser;
-                if (adviser != null)
-                {
-                    using (SqlCommand command = new SqlCommand(
-                        "UPDATE advisers SET department_id = @department WHERE user_id = @id", connection, transaction))
+                    Student student = item as Student;
+                    if (student != null)
                     {
-                        command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = adviser.Id;
-                        command.Parameters.Add("@department", SqlDbType.UniqueIdentifier).Value = adviser.DepartmentId;
-                        command.ExecuteNonQuery();
+                        using (SqlCommand command = new SqlCommand(
+                            @"UPDATE students SET specializations_id = @specialization, adviser_id = @adviser
+                              WHERE user_id = @id", connection, transaction))
+                        {
+                            command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = student.Id;
+                            command.Parameters.Add("@specialization", SqlDbType.UniqueIdentifier).Value = student.SpecializationId;
+                            command.Parameters.Add("@adviser", SqlDbType.VarChar, 20).Value = (object)student.AdviserId ?? DBNull.Value;
+                            command.ExecuteNonQuery();
+                        }
                     }
-                }
 
-                transaction.Commit();
-            }
+                    Adviser adviser = item as Adviser;
+                    if (adviser != null)
+                    {
+                        using (SqlCommand command = new SqlCommand(
+                            "UPDATE advisers SET department_id = @department WHERE user_id = @id", connection, transaction))
+                        {
+                            command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = adviser.Id;
+                            command.Parameters.Add("@department", SqlDbType.UniqueIdentifier).Value = adviser.DepartmentId;
+                            command.ExecuteNonQuery();
+                        }
+                    }
+
+                    transaction.Commit();
+                }
+            });
         }
 
         public void Delete(Guid id)
         {
-            using (SqlConnection connection = Db.GetConnection())
-            using (SqlTransaction transaction = connection.BeginTransaction())
-            using (SqlCommand command = new SqlCommand(
-                @"DELETE FROM sessions WHERE user_id = @id;
-                  DELETE FROM addresses WHERE user_id = @id;
-                  DELETE FROM students WHERE user_id = @id;
-                  DELETE FROM advisers WHERE user_id = @id;
-                  DELETE FROM users WHERE ID = @id;", connection, transaction))
+            Execute("delete the user", connection =>
             {
-                command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = id;
-                command.ExecuteNonQuery();
-                transaction.Commit();
-            }
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                using (SqlCommand command = new SqlCommand(
+                    @"DELETE FROM sessions WHERE user_id = @id;
+                      DELETE FROM addresses WHERE user_id = @id;
+                      DELETE FROM students WHERE user_id = @id;
+                      DELETE FROM advisers WHERE user_id = @id;
+                      DELETE FROM users WHERE ID = @id;", connection, transaction))
+                {
+                    command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = id;
+                    command.ExecuteNonQuery();
+                    transaction.Commit();
+                }
+            });
         }
 
         private static User ReadOne(SqlCommand command)

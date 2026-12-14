@@ -95,6 +95,7 @@
     <Compile Include="ScaisContext.cs" />
     <Compile Include="Data\DataAccessException.cs" />
     <Compile Include="Data\SqlErrorTranslator.cs" />
+    <Compile Include="Data\RepositoryBase.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
