@@ -5,7 +5,7 @@ using App.Models;
 
 namespace App.Data.Repositories
 {
-    public class SessionRepository : RepositoryBase
+    public class SessionRepository : RepositoryBase, ISessionRepository
     {
         public void Add(UserSession session)
         {

@@ -98,6 +98,8 @@
     <Compile Include="Data\RepositoryBase.cs" />
     <Compile Include="Helpers\ErrorLogger.cs" />
     <Compile Include="Helpers\ErrorHandler.cs" />
+    <Compile Include="Data\IUserRepository.cs" />
+    <Compile Include="Data\ISessionRepository.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">

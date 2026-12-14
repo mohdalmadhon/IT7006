@@ -7,7 +7,7 @@ using App.Services;
 
 namespace App.Data.Repositories
 {
-    public class UserRepository : RepositoryBase, IRepository<User>
+    public class UserRepository : RepositoryBase, IUserRepository
     {
         private const string SelectUsers =
             @"SELECT u.ID, u.first_name, u.last_name, u.email, u.phone, u.DOB, u.password, u.user_type_id,

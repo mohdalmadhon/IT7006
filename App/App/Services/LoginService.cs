@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Security.Cryptography;
+using App.Data;
 using App.Data.Repositories;
 using App.Helpers;
 using App.Models;
@@ -10,16 +11,24 @@ namespace App.Services
     {
         public static readonly TimeSpan SessionLength = TimeSpan.FromHours(24);
 
-        private readonly UserRepository userRepository;
-        private readonly SessionRepository sessionRepository;
+        private readonly IUserRepository userRepository;
+        private readonly ISessionRepository sessionRepository;
 
         public LoginService()
             : this(new UserRepository(), new SessionRepository())
         {
         }
 
-        public LoginService(UserRepository userRepository, SessionRepository sessionRepository)
+        public LoginService(IUserRepository userRepository, ISessionRepository sessionRepository)
         {
+            if (userRepository == null)
+            {
+                throw new ArgumentNullException(nameof(userRepository));
+            }
+            if (sessionRepository == null)
+            {
+                throw new ArgumentNullException(nameof(sessionRepository));
+            }
             this.userRepository = userRepository;
             this.sessionRepository = sessionRepository;
         }
