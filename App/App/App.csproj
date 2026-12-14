@@ -59,6 +59,11 @@
     <Compile Include="Models\Enums.cs" />
     <Compile Include="Models\Address.cs" />
     <Compile Include="Models\Department.cs" />
+    <Compile Include="Helpers\Theme.cs" />
+    <Compile Include="Helpers\BrutalPanel.cs" />
+    <Compile Include="Helpers\BrutalButton.cs" />
+    <Compile Include="Helpers\BrutalTextBox.cs" />
+    <Compile Include="Helpers\AlertBox.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
