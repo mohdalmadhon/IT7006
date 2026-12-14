@@ -33,7 +33,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="System" />
+    <Reference Include="System">
+      <HintPath>..\..\..\..\..\..\..\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\System.dll</HintPath>
+    </Reference>
     <Reference Include="System.Configuration" />
     <Reference Include="System.Security" />
     <Reference Include="System.Core" />
@@ -102,6 +104,13 @@
     <Compile Include="Data\ISessionRepository.cs" />
     <Compile Include="Helpers\ISessionStore.cs" />
     <Compile Include="Helpers\FileSessionStore.cs" />
+    <Compile Include="Helpers\NavButton.cs" />
+    <Compile Include="Helpers\StatCard.cs" />
+    <Compile Include="Helpers\CardPanel.cs" />
+    <Compile Include="Helpers\GridStyle.cs" />
+    <Compile Include="Forms\Common\NoticePage.cs" />
+    <Compile Include="Forms\Common\DashboardPage.cs" />
+    <Compile Include="Forms\Common\DashboardShell.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
