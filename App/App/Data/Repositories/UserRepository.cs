@@ -46,6 +46,36 @@ namespace App.Data.Repositories
             });
         }
 
+        public List<Student> GetStudentsByAdviser(string adviserId)
+        {
+            if (string.IsNullOrWhiteSpace(adviserId))
+            {
+                return new List<Student>();
+            }
+
+            return Query("load the advisees", connection =>
+            {
+                List<Student> students = new List<Student>();
+                using (SqlCommand command = new SqlCommand(
+                    SelectUsers + " WHERE s.adviser_id = @adviser ORDER BY u.first_name, u.last_name", connection))
+                {
+                    command.Parameters.Add("@adviser", SqlDbType.VarChar, 20).Value = adviserId;
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Student student = Map(reader) as Student;
+                            if (student != null)
+                            {
+                                students.Add(student);
+                            }
+                        }
+                    }
+                }
+                return students;
+            });
+        }
+
         public List<User> GetAll()
         {
             return Query("load the users", connection =>

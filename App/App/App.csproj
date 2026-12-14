@@ -121,6 +121,8 @@
     <Compile Include="Data\Repositories\SemesterRepository.cs" />
     <Compile Include="Models\Enrollment.cs" />
     <Compile Include="Data\Repositories\EnrollmentRepository.cs" />
+    <Compile Include="Models\CoursePlan.cs" />
+    <Compile Include="Data\Repositories\CoursePlanRepository.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
