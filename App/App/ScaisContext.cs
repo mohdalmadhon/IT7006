@@ -1,7 +1,6 @@
 ﻿using System;
-using System.Configuration;
-using System.Data.SqlClient;
 using System.Windows.Forms;
+using App.Data;
 using App.Forms.Common;
 using App.Helpers;
 using App.Models;
@@ -32,10 +31,13 @@ namespace App
                     noticeKind = AlertKind.Warning;
                 }
             }
-            catch (Exception ex) when (ex is SqlException || ex is ConfigurationErrorsException || ex is InvalidOperationException)
+            catch (DataAccessException ex)
             {
-                noticeTitle = "Can't reach the database";
-                noticeDetails = "Make sure SQL Server LocalDB is installed and SCAIS.mdf is in the Database folder.";
+                ErrorLogger.Log(ex, "Restoring session");
+                noticeTitle = ex.Kind == DataErrorKind.ConnectionFailed || ex.Kind == DataErrorKind.Timeout
+                    ? "Can't reach the database"
+                    : "Couldn't restore your session";
+                noticeDetails = ex.Message;
                 noticeKind = AlertKind.Error;
             }
 
@@ -77,8 +79,9 @@ namespace App
             {
                 loginService.Logout();
             }
-            catch (Exception ex) when (ex is SqlException || ex is InvalidOperationException)
+            catch (DataAccessException ex)
             {
+                ErrorLogger.Log(ex, "Logging out");
             }
             ShowLogin("Logged out", "You have been logged out. See you next time.", AlertKind.Info);
         }

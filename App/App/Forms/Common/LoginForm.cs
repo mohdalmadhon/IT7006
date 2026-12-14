@@ -1,9 +1,8 @@
 ﻿using System;
-using System.Configuration;
-using System.Data.SqlClient;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using App.Data;
 using App.Helpers;
 using App.Models;
 using App.Services;
@@ -83,21 +82,15 @@ namespace App.Forms.Common
 
                 LoggedIn?.Invoke(this, user);
             }
-            catch (SqlException)
+            catch (DataAccessException ex)
             {
-                ShowNotice("Can't reach the database",
-                    "Make sure SQL Server LocalDB is installed and SCAIS.mdf is in the Database folder.",
-                    AlertKind.Error);
-            }
-            catch (ConfigurationErrorsException)
-            {
-                ShowNotice("Configuration error",
-                    "The SCAIS connection string is missing from App.config.",
-                    AlertKind.Error);
+                ErrorLogger.Log(ex, "Login");
+                ShowNotice(TitleFor(ex.Kind), ex.Message, AlertKind.Error);
             }
             catch (Exception ex)
             {
-                ShowNotice("Something went wrong", ex.Message, AlertKind.Error);
+                ErrorLogger.Log(ex, "Login");
+                ShowNotice("Something went wrong", ErrorHandler.FriendlyMessage(ex), AlertKind.Error);
             }
             finally
             {
@@ -105,6 +98,20 @@ namespace App.Forms.Common
                 {
                     SetBusy(false);
                 }
+            }
+        }
+
+        private static string TitleFor(DataErrorKind kind)
+        {
+            switch (kind)
+            {
+                case DataErrorKind.ConnectionFailed:
+                case DataErrorKind.Timeout:
+                    return "Can't reach the database";
+                case DataErrorKind.Configuration:
+                    return "Configuration error";
+                default:
+                    return "Login failed";
             }
         }
 
