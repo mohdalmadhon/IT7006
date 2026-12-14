@@ -124,6 +124,7 @@
     <Compile Include="Forms\Adviser\AdviserHomePage.cs" />
     <Compile Include="Forms\Admin\AdminDashboard.cs" />
     <Compile Include="Forms\Admin\AdminHomePage.cs" />
+    <Compile Include="Data\DatabaseInitializer.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -147,8 +148,12 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-    <None Include="Database\SCAIS_Schema.sql" />
-    <None Include="Database\SCAIS_Seed.sql" />
+    <Content Include="Database\SCAIS_Schema.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Database\SCAIS_Seed.sql">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Forms\Admin\" />
@@ -161,7 +166,7 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="Database\SCAIS.mdf">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

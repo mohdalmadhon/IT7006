@@ -22,6 +22,7 @@ namespace App
 
             try
             {
+                DatabaseInitializer.EnsureDatabase();
                 bool expired;
                 user = loginService.RestoreSession(out expired);
                 if (expired)
