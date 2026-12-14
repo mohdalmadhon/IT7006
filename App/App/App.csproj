@@ -55,10 +55,18 @@
     <Compile Include="Models\Address.cs" />
     <Compile Include="Models\Department.cs" />
     <Compile Include="Helpers\Theme.cs" />
-    <Compile Include="Helpers\BrutalPanel.cs" />
-    <Compile Include="Helpers\BrutalButton.cs" />
-    <Compile Include="Helpers\BrutalTextBox.cs" />
-    <Compile Include="Helpers\AlertBox.cs" />
+    <Compile Include="Helpers\BrutalPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Helpers\BrutalButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Helpers\BrutalTextBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Helpers\AlertBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Models\User.cs" />
     <Compile Include="Models\Student.cs" />
     <Compile Include="Models\Adviser.cs" />
@@ -85,6 +93,8 @@
       <DependentUpon>LoginForm.cs</DependentUpon>
     </Compile>
     <Compile Include="ScaisContext.cs" />
+    <Compile Include="Data\DataAccessException.cs" />
+    <Compile Include="Data\SqlErrorTranslator.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
@@ -112,18 +122,13 @@
     <None Include="Database\SCAIS_Seed.sql" />
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Data\Repositories\" />
     <Folder Include="Forms\Admin\" />
     <Folder Include="Forms\Adviser\" />
-    <Folder Include="Forms\Common\" />
     <Folder Include="Forms\Student\" />
-    <Folder Include="Helpers\" />
-    <Folder Include="Models\" />
     <Folder Include="Reports\" />
     <Folder Include="Resources\Fonts\" />
     <Folder Include="Resources\Icons\" />
     <Folder Include="Rules\" />
-    <Folder Include="Services\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Database\SCAIS.mdf">
