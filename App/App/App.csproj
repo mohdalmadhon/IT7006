@@ -56,6 +56,9 @@
     <Compile Include="Data\DatabaseConnection.cs" />
     <Compile Include="Helpers\PasswordHasher.cs" />
     <Compile Include="Helpers\InputValidator.cs" />
+    <Compile Include="Models\Enums.cs" />
+    <Compile Include="Models\Address.cs" />
+    <Compile Include="Models\Department.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
