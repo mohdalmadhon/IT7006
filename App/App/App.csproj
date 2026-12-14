@@ -111,6 +111,14 @@
     <Compile Include="Forms\Common\NoticePage.cs" />
     <Compile Include="Forms\Common\DashboardPage.cs" />
     <Compile Include="Forms\Common\DashboardShell.cs" />
+    <Compile Include="Data\ReaderExtensions.cs" />
+    <Compile Include="Models\Specialization.cs" />
+    <Compile Include="Models\Course.cs" />
+    <Compile Include="Models\CourseRequisite.cs" />
+    <Compile Include="Models\Semester.cs" />
+    <Compile Include="Data\Repositories\CourseRepository.cs" />
+    <Compile Include="Data\Repositories\SpecializationRepository.cs" />
+    <Compile Include="Data\Repositories\SemesterRepository.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
