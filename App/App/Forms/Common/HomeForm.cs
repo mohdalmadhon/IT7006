@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Windows.Forms;
 using App.Models;
+using App.Services;
 
 namespace App.Forms.Common
 {
@@ -22,7 +23,9 @@ namespace App.Forms.Common
             subtitleLabel.Text = (role + "  ·  " + user.Email).ToUpperInvariant();
             cardText.Text = "You are signed in as " + article + " " + role.ToLowerInvariant()
                 + ". This screen will be replaced by the " + role.ToLowerInvariant() + " dashboard.";
-            sessionLabel.Text = string.Empty;
+            sessionLabel.Text = CurrentSession.Session == null
+                ? string.Empty
+                : "SESSION ACTIVE UNTIL " + CurrentSession.ExpiresAtLocal.ToString("ddd d MMM yyyy, h:mm tt").ToUpperInvariant();
         }
 
         public User CurrentUser
