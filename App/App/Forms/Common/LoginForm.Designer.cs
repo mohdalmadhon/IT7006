@@ -179,7 +179,6 @@
             this.subtitleLabel.MaximumSize = new System.Drawing.Size(340, 0);
             this.subtitleLabel.Name = "subtitleLabel";
             this.subtitleLabel.TabIndex = 1;
-            this.subtitleLabel.Text = "One login for every role. You\'ll be sent to your dashboard.";
 
             this.alertBox.BackColor = App.Helpers.Theme.Surface;
             this.alertBox.Margin = new System.Windows.Forms.Padding(0, 0, 0, 18);
@@ -259,7 +258,6 @@
             this.footerLabel.Name = "footerLabel";
             this.footerLabel.Size = new System.Drawing.Size(340, 20);
             this.footerLabel.TabIndex = 10;
-            this.footerLabel.Text = "Forgot your password? Contact the IT administrator.";
             this.footerLabel.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
 
             this.AcceptButton = this.loginButton;
