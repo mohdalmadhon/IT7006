@@ -157,6 +157,48 @@ namespace App.Data.Repositories
             });
         }
 
+        public void ReplaceRequisites(Course course, IEnumerable<CourseRequisite> requisites)
+        {
+            if (course == null)
+            {
+                throw new ArgumentNullException(nameof(course));
+            }
+            List<CourseRequisite> list = (requisites ?? Enumerable.Empty<CourseRequisite>())
+                .Where(r => r != null && r.RequiredCourse != null)
+                .ToList();
+
+            Execute("save the requisite rules", connection =>
+            {
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+                    using (SqlCommand command = new SqlCommand(
+                        "DELETE FROM course_prerequisite WHERE course_id = @course", connection, transaction))
+                    {
+                        command.Parameters.Add("@course", SqlDbType.UniqueIdentifier).Value = course.Id;
+                        command.ExecuteNonQuery();
+                    }
+
+                    foreach (CourseRequisite requisite in list)
+                    {
+                        using (SqlCommand command = new SqlCommand(
+                            "INSERT INTO course_prerequisite (course_id, prereq_course_id, type) VALUES (@course, @required, @type)",
+                            connection, transaction))
+                        {
+                            command.Parameters.Add("@course", SqlDbType.UniqueIdentifier).Value = course.Id;
+                            command.Parameters.Add("@required", SqlDbType.UniqueIdentifier).Value = requisite.RequiredCourse.Id;
+                            command.Parameters.Add("@type", SqlDbType.VarChar, 3).Value =
+                                requisite.Type == RequisiteType.Corequisite ? "CO" : "PRE";
+                            command.ExecuteNonQuery();
+                        }
+                    }
+                    transaction.Commit();
+                }
+            });
+
+            course.Requisites.Clear();
+            course.Requisites.AddRange(list);
+        }
+
         public void AddOffering(Course course, Semester semester)
         {
             if (course == null)

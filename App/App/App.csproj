@@ -170,6 +170,15 @@
     <Compile Include="Data\Repositories\DepartmentRepository.cs" />
     <Compile Include="Forms\Admin\UserAccountsPage.cs" />
     <Compile Include="Forms\Admin\UserDialog.cs" />
+    <Compile Include="Forms\Admin\AssignCourseDialog.cs" />
+    <Compile Include="Forms\Admin\CourseCatalogPage.cs" />
+    <Compile Include="Forms\Admin\CourseDialog.cs" />
+    <Compile Include="Forms\Admin\RequisitesDialog.cs" />
+    <Compile Include="Forms\Admin\SpecializationDialog.cs" />
+    <Compile Include="Forms\Admin\SpecializationsPage.cs" />
+    <Compile Include="Helpers\CurriculumFlowchart.cs" />
+    <Compile Include="Services\CurriculumLayout.cs" />
+    <Compile Include="Services\RequisiteValidator.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
