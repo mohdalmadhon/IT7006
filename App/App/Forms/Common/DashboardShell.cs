@@ -122,13 +122,22 @@ namespace App.Forms.Common
             contentHost.Controls.Add(content);
             contentHost.ResumeLayout(true);
 
-            headingLabel.Text = page.Heading;
-            subtitleLabel.Text = (page.Subtitle ?? string.Empty).ToUpperInvariant();
+            IPageHeading custom = content as IPageHeading;
+            string heading = custom != null && !string.IsNullOrEmpty(custom.Heading) ? custom.Heading : page.Heading;
+            string subtitle = custom != null && custom.Subtitle != null ? custom.Subtitle : page.Subtitle;
+            UpdateHeading(heading, subtitle);
             for (int i = 0; i < pages.Count; i++)
             {
                 pages[i].Button.Active = i == index;
             }
             currentPage = index;
+        }
+
+        public void UpdateHeading(string heading, string subtitle)
+        {
+            headingLabel.Text = heading ?? string.Empty;
+            subtitleLabel.Text = (subtitle ?? string.Empty).ToUpperInvariant();
+            PositionChip();
         }
 
         protected override void OnLoad(EventArgs e)

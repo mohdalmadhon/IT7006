@@ -98,13 +98,25 @@
     <Compile Include="Data\ISessionRepository.cs" />
     <Compile Include="Helpers\ISessionStore.cs" />
     <Compile Include="Helpers\FileSessionStore.cs" />
-    <Compile Include="Helpers\NavButton.cs" />
-    <Compile Include="Helpers\StatCard.cs" />
-    <Compile Include="Helpers\CardPanel.cs" />
+    <Compile Include="Helpers\NavButton.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Helpers\StatCard.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Helpers\CardPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Helpers\GridStyle.cs" />
-    <Compile Include="Forms\Common\NoticePage.cs" />
-    <Compile Include="Forms\Common\DashboardPage.cs" />
-    <Compile Include="Forms\Common\DashboardShell.cs" />
+    <Compile Include="Forms\Common\NoticePage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\DashboardPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\DashboardShell.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Data\ReaderExtensions.cs" />
     <Compile Include="Models\Specialization.cs" />
     <Compile Include="Models\Course.cs" />
@@ -118,15 +130,39 @@
     <Compile Include="Models\CoursePlan.cs" />
     <Compile Include="Data\Repositories\CoursePlanRepository.cs" />
     <Compile Include="Forms\Common\SemesterChip.cs" />
-    <Compile Include="Forms\Student\StudentDashboard.cs" />
-    <Compile Include="Forms\Student\StudentHomePage.cs" />
-    <Compile Include="Forms\Adviser\AdviserDashboard.cs" />
-    <Compile Include="Forms\Adviser\AdviserHomePage.cs" />
-    <Compile Include="Forms\Admin\AdminDashboard.cs" />
-    <Compile Include="Forms\Admin\AdminHomePage.cs" />
+    <Compile Include="Forms\Student\StudentDashboard.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Student\StudentHomePage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Adviser\AdviserDashboard.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Adviser\AdviserHomePage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\AdminDashboard.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\AdminHomePage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Data\DatabaseInitializer.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Forms\Common\BrutalDialog.cs" />
+    <Compile Include="Forms\Common\ConfirmDialog.cs" />
+    <Compile Include="Forms\Common\FieldSlot.cs" />
+    <Compile Include="Forms\Common\IPageHeading.cs" />
+    <Compile Include="Forms\Common\RecordGrid.cs" />
+    <Compile Include="Helpers\BrutalComboBox.cs" />
+    <Compile Include="Helpers\CourseList.cs" />
+    <Compile Include="Helpers\ListOption.cs" />
+    <Compile Include="Helpers\Pill.cs" />
+    <Compile Include="Helpers\ProgressCard.cs" />
+    <Compile Include="Helpers\ToggleGroup.cs" />
+    <Compile Include="Helpers\ToolbarPanel.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -156,9 +192,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Forms\Admin\" />
-    <Folder Include="Forms\Adviser\" />
-    <Folder Include="Forms\Student\" />
     <Folder Include="Reports\" />
     <Folder Include="Resources\Fonts\" />
     <Folder Include="Resources\Icons\" />

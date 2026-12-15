@@ -1,0 +1,74 @@
+﻿using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+
+namespace App.Helpers
+{
+    public static class Pill
+    {
+        public static readonly Color GreenSoft = ColorTranslator.FromHtml("#DFF5E8");
+        public static readonly Color GraySoft = ColorTranslator.FromHtml("#EFEFEC");
+        public static readonly Color PurpleSoft = ColorTranslator.FromHtml("#EADCF5");
+
+        public static Color FillFor(string text)
+        {
+            switch ((text ?? string.Empty).Trim().ToUpperInvariant())
+            {
+                case "COMPLETED":
+                case "APPROVED":
+                case "ADVISER":
+                    return GreenSoft;
+                case "FAILED":
+                case "DECLINED":
+                    return Theme.ErrorSoft;
+                case "IN-PROGRESS":
+                case "SUBMITTED":
+                case "CORE":
+                case "STUDENT":
+                case "COREQUISITE":
+                    return Theme.InfoSoft;
+                case "PENDING":
+                case "NOT SUBMITTED":
+                case "PREREQUISITE":
+                    return GraySoft;
+                default:
+                    return Theme.WarningSoft;
+            }
+        }
+
+        public static Rectangle Draw(Graphics g, Rectangle area, string text, Font font)
+        {
+            return Draw(g, area, text, font, FillFor(text));
+        }
+
+        public static Rectangle Draw(Graphics g, Rectangle area, string text, Font font, Color fill)
+        {
+            text = (text ?? string.Empty).ToUpperInvariant();
+            TextFormatFlags flags = TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
+            Size size = TextRenderer.MeasureText(g, text, font, Size.Empty, flags);
+            int height = Math.Max(12, Math.Min(area.Height - 4, size.Height + 10));
+            int width = Math.Min(Math.Max(12, area.Width), size.Width + 24);
+            Rectangle pill = new Rectangle(area.X, area.Y + (area.Height - height) / 2, width, height);
+
+            SmoothingMode previous = g.SmoothingMode;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (GraphicsPath path = Theme.RoundedRect(pill, height / 2))
+            {
+                using (SolidBrush brush = new SolidBrush(fill))
+                {
+                    g.FillPath(brush, path);
+                }
+                using (Pen pen = new Pen(Theme.Main, Theme.BorderWidth))
+                {
+                    g.DrawPath(pen, path);
+                }
+            }
+            g.SmoothingMode = previous;
+
+            TextRenderer.DrawText(g, text, font, pill, Theme.Main,
+                flags | TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+            return pill;
+        }
+    }
+}

@@ -1,4 +1,8 @@
-﻿using System.Windows.Forms;
+﻿using System;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using App.Data;
 using App.Helpers;
 
 namespace App.Forms.Common
@@ -18,12 +22,48 @@ namespace App.Forms.Common
             Controls.Add(layout);
         }
 
+        protected DashboardShell Shell
+        {
+            get { return FindForm() as DashboardShell; }
+        }
+
         protected void AddRow(Control control, RowStyle style)
         {
             control.Dock = DockStyle.Fill;
             layout.RowStyles.Add(style);
             layout.RowCount = layout.RowStyles.Count;
             layout.Controls.Add(control, 0, layout.RowCount - 1);
+        }
+
+        protected void ClearRows()
+        {
+            layout.SuspendLayout();
+            foreach (Control old in layout.Controls.Cast<Control>().ToList())
+            {
+                layout.Controls.Remove(old);
+                old.Dispose();
+            }
+            layout.RowStyles.Clear();
+            layout.RowCount = 0;
+            layout.ResumeLayout(true);
+        }
+
+        protected void AddToolbar(ToolbarPanel toolbar)
+        {
+            toolbar.Margin = new Padding(0, 0, 0, 18);
+            AddRow(toolbar, new RowStyle(SizeType.Absolute, 64f + 18f));
+        }
+
+        protected void AddFixed(Control control, float height, int gapBelow)
+        {
+            control.Margin = new Padding(0, 0, 0, gapBelow);
+            AddRow(control, new RowStyle(SizeType.Absolute, height + gapBelow));
+        }
+
+        protected void AddFill(Control control)
+        {
+            control.Margin = new Padding(0);
+            AddRow(control, new RowStyle(SizeType.Percent, 100f));
         }
 
         protected void AddStats(params StatCard[] cards)
@@ -65,6 +105,57 @@ namespace App.Forms.Common
             row.Controls.Add(left, 0, 0);
             row.Controls.Add(right, 1, 0);
             AddRow(row, new RowStyle(SizeType.Percent, 100f));
+        }
+
+        protected void AddEqualColumns(params Control[] cards)
+        {
+            TableLayoutPanel row = new TableLayoutPanel
+            {
+                BackColor = Theme.Background,
+                ColumnCount = cards.Length,
+                RowCount = 1,
+                Margin = new Padding(0)
+            };
+            row.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            for (int i = 0; i < cards.Length; i++)
+            {
+                row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / cards.Length));
+                cards[i].Dock = DockStyle.Fill;
+                cards[i].Margin = new Padding(0, 0, i < cards.Length - 1 ? 18 : 0, 0);
+                row.Controls.Add(cards[i], i, 0);
+            }
+            AddRow(row, new RowStyle(SizeType.Percent, 100f));
+        }
+
+        protected void RefreshHeading()
+        {
+            IPageHeading heading = this as IPageHeading;
+            DashboardShell shell = Shell;
+            if (heading != null && shell != null)
+            {
+                shell.UpdateHeading(heading.Heading, heading.Subtitle);
+            }
+        }
+
+        protected bool TryRun(string context, Action work)
+        {
+            Cursor previous = Cursor.Current;
+            Cursor.Current = Cursors.WaitCursor;
+            try
+            {
+                work();
+                return true;
+            }
+            catch (DataAccessException ex)
+            {
+                ErrorLogger.Log(ex, context);
+                MessageBox.Show(FindForm(), ex.Message, "SCAIS - " + context, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            finally
+            {
+                Cursor.Current = previous;
+            }
         }
 
         protected static StatCard Stat(string caption, string value, string note)
@@ -111,6 +202,47 @@ namespace App.Forms.Common
                 Height = height,
                 BackColor = Theme.Surface
             };
+        }
+
+        protected static BrutalButton PrimaryButton(string text)
+        {
+            BrutalButton button = new BrutalButton
+            {
+                Text = text,
+                Font = Theme.Mono(9f, FontStyle.Bold),
+                Height = 48,
+                BackColor = Theme.Background
+            };
+            button.Width = TextRenderer.MeasureText(text, button.Font).Width + 48;
+            return button;
+        }
+
+        protected static BrutalButton SecondaryButton(string text)
+        {
+            BrutalButton button = PrimaryButton(text);
+            button.FillColor = Theme.Surface;
+            button.TextColor = Theme.Main;
+            return button;
+        }
+
+        protected static BrutalTextBox SearchBox(string placeholder)
+        {
+            return new BrutalTextBox
+            {
+                Placeholder = "⌕  " + placeholder,
+                BackColor = Theme.Background,
+                SurroundColor = Theme.Background
+            };
+        }
+
+        protected static bool Matches(string search, params string[] values)
+        {
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                return true;
+            }
+            string term = search.Trim();
+            return values.Any(v => v != null && v.IndexOf(term, StringComparison.OrdinalIgnoreCase) >= 0);
         }
     }
 }
