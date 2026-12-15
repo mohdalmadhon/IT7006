@@ -208,7 +208,14 @@ namespace App.Data.Repositories
             {
                 using (SqlTransaction transaction = connection.BeginTransaction())
                 using (SqlCommand command = new SqlCommand(
-                    @"DELETE FROM sessions WHERE user_id = @id;
+                    @"DELETE i FROM course_plan_items i
+                        JOIN course_plan p ON p.ID = i.plan_id
+                        JOIN students s ON s.ID = p.student_id
+                        WHERE s.user_id = @id;
+                      DELETE p FROM course_plan p JOIN students s ON s.ID = p.student_id WHERE s.user_id = @id;
+                      DELETE e FROM enrollments e JOIN students s ON s.ID = e.student_id WHERE s.user_id = @id;
+                      UPDATE s SET adviser_id = NULL FROM students s JOIN advisers a ON a.ID = s.adviser_id WHERE a.user_id = @id;
+                      DELETE FROM sessions WHERE user_id = @id;
                       DELETE FROM addresses WHERE user_id = @id;
                       DELETE FROM students WHERE user_id = @id;
                       DELETE FROM advisers WHERE user_id = @id;
