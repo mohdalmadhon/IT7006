@@ -166,6 +166,7 @@
     <Compile Include="Forms\Student\AcademicRecordPage.cs" />
     <Compile Include="Forms\Student\CourseStatusPage.cs" />
     <Compile Include="Services\StudentProgress.cs" />
+    <Compile Include="Forms\Adviser\MyAdviseesPage.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
