@@ -5,7 +5,8 @@ namespace App.Forms.Student
 {
     public class StudentDashboard : DashboardShell
     {
-        private const string OwnerText = "student side (stage 3)";
+        private const int CoursePlanIndex = 4;
+        private const int MyPlansIndex = 5;
 
         public StudentDashboard(StudentModel student)
             : base(student, "Student")
@@ -17,11 +18,11 @@ namespace App.Forms.Student
             AddPage("◐", "Course Status", "Course Status", "Completed, in progress and pending courses",
                 () => new CourseStatusPage(student));
             AddPage("✓", "Eligible Courses", "Eligible Courses", "Courses you can take next semester",
-                () => NoticePage.ComingSoon("Eligible Courses", "stage 3", OwnerText));
+                () => new EligibleCoursesPage(student));
             AddPage("✎", "Course Plan", "Course Plan", "Pick your courses and send them to your adviser",
-                () => NoticePage.ComingSoon("Course Plan", "stage 3", OwnerText));
+                () => new CoursePlanPage(student, () => Navigate(MyPlansIndex)));
             AddPage("☰", "My Plans", "My Plans", "Decisions and remarks from your adviser",
-                () => NoticePage.ComingSoon("My Plans", "stage 3", OwnerText));
+                () => new MyPlansPage(student, () => Navigate(CoursePlanIndex)));
 
             SetChip(SemesterChip.ForToday());
         }

@@ -193,6 +193,10 @@
     <Compile Include="Forms\Common\RemarksBox.cs" />
     <Compile Include="Forms\Common\StatusIcon.cs" />
     <Compile Include="Services\PlanningData.cs" />
+    <Compile Include="Forms\Student\CourseDetailsDialog.cs" />
+    <Compile Include="Forms\Student\CoursePlanPage.cs" />
+    <Compile Include="Forms\Student\EligibleCoursesPage.cs" />
+    <Compile Include="Forms\Student\MyPlansPage.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
