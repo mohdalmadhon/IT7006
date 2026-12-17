@@ -5,8 +5,6 @@ namespace App.Forms.Admin
 {
     public class AdminDashboard : DashboardShell
     {
-        private const string OwnerText = "admin side (stage 3)";
-
         public AdminDashboard(AdminModel admin)
             : base(admin, "Administrator")
         {
@@ -17,9 +15,9 @@ namespace App.Forms.Admin
             AddPage("▦", "Course Catalog", "Course Catalog", "Courses, specializations and requisite rules",
                 () => new CourseCatalogPage());
             AddPage("⇄", "Assign Advisees", "Assign Advisees", "Link students to a faculty adviser",
-                () => NoticePage.ComingSoon("Assign Advisees", "stage 3", OwnerText));
+                () => new AssignAdviseesPage());
             AddPage("▣", "Course Offerings", "Course Offerings", "Choose which courses run in a semester",
-                () => NoticePage.ComingSoon("Course Offerings", "stage 3", OwnerText));
+                () => new CourseOfferingsPage());
             AddPage("⌬", "Specializations", "Specializations & Curriculum", "Tracks and their curriculum flowchart",
                 () => new SpecializationsPage());
 
