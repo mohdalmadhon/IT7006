@@ -199,6 +199,40 @@ namespace App.Data.Repositories
             course.Requisites.AddRange(list);
         }
 
+        public void ReplaceOfferings(Semester semester, IEnumerable<Course> courses)
+        {
+            if (semester == null)
+            {
+                throw new ArgumentNullException(nameof(semester));
+            }
+            List<Guid> ids = (courses ?? Enumerable.Empty<Course>()).Select(c => c.Id).Distinct().ToList();
+
+            Execute("save the course offerings", connection =>
+            {
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+                    using (SqlCommand command = new SqlCommand(
+                        "DELETE FROM course_offerings WHERE semester_id = @semester", connection, transaction))
+                    {
+                        command.Parameters.Add("@semester", SqlDbType.UniqueIdentifier).Value = semester.Id;
+                        command.ExecuteNonQuery();
+                    }
+
+                    foreach (Guid id in ids)
+                    {
+                        using (SqlCommand command = new SqlCommand(
+                            "INSERT INTO course_offerings (course_id, semester_id) VALUES (@course, @semester)", connection, transaction))
+                        {
+                            command.Parameters.Add("@course", SqlDbType.UniqueIdentifier).Value = id;
+                            command.Parameters.Add("@semester", SqlDbType.UniqueIdentifier).Value = semester.Id;
+                            command.ExecuteNonQuery();
+                        }
+                    }
+                    transaction.Commit();
+                }
+            });
+        }
+
         public void AddOffering(Course course, Semester semester)
         {
             if (course == null)

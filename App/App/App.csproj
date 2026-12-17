@@ -186,6 +186,13 @@
     <Compile Include="Rules\IRequisiteRule.cs" />
     <Compile Include="Rules\PrerequisiteRule.cs" />
     <Compile Include="Rules\RequisiteCheck.cs" />
+    <Compile Include="Forms\Common\ChipList.cs" />
+    <Compile Include="Forms\Common\InfoList.cs" />
+    <Compile Include="Forms\Common\IssueDialog.cs" />
+    <Compile Include="Forms\Common\MessageDialog.cs" />
+    <Compile Include="Forms\Common\RemarksBox.cs" />
+    <Compile Include="Forms\Common\StatusIcon.cs" />
+    <Compile Include="Services\PlanningData.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

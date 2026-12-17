@@ -75,6 +75,19 @@ namespace App.Helpers
             set { input.UseSystemPasswordChar = value; }
         }
 
+        public bool Multiline
+        {
+            get { return input.Multiline; }
+            set
+            {
+                input.Multiline = value;
+                input.AcceptsReturn = value;
+                input.WordWrap = value;
+                input.ScrollBars = value ? ScrollBars.Vertical : ScrollBars.None;
+                PerformLayout();
+            }
+        }
+
         public int MaxLength
         {
             get { return input.MaxLength; }
@@ -129,7 +142,15 @@ namespace App.Helpers
             Rectangle face = Theme.FaceRect(ClientSize, shadowOffset);
             int padding = 14;
             input.Width = Math.Max(10, face.Width - padding * 2);
-            input.Location = new Point(face.X + padding, face.Y + (face.Height - input.Height) / 2);
+            if (input.Multiline)
+            {
+                input.Height = Math.Max(20, face.Height - 20);
+                input.Location = new Point(face.X + padding, face.Y + 10);
+            }
+            else
+            {
+                input.Location = new Point(face.X + padding, face.Y + (face.Height - input.Height) / 2);
+            }
         }
 
         protected override void OnPaint(PaintEventArgs e)

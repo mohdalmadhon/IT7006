@@ -133,6 +133,11 @@ namespace App.Forms.Common
             currentPage = index;
         }
 
+        public void Navigate(int index)
+        {
+            BeginInvoke((Action)(() => ShowPage(index)));
+        }
+
         public void UpdateHeading(string heading, string subtitle)
         {
             headingLabel.Text = heading ?? string.Empty;

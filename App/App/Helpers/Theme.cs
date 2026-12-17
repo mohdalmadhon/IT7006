@@ -17,6 +17,7 @@ namespace App.Helpers
         public static readonly Color Error = ColorTranslator.FromHtml("#E74C3C");
         public static readonly Color ErrorSoft = ColorTranslator.FromHtml("#FDECEA");
         public static readonly Color Success = ColorTranslator.FromHtml("#2ECC71");
+        public static readonly Color SuccessSoft = ColorTranslator.FromHtml("#DFF5E8");
         public static readonly Color Warning = ColorTranslator.FromHtml("#F0AD4E");
         public static readonly Color WarningSoft = ColorTranslator.FromHtml("#FFF4E0");
         public static readonly Color InfoSoft = ColorTranslator.FromHtml("#E7F2FE");

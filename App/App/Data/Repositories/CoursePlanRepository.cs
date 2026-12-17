@@ -79,6 +79,94 @@ namespace App.Data.Repositories
             });
         }
 
+        public List<CoursePlan> GetByAdviser(string adviserId)
+        {
+            if (string.IsNullOrWhiteSpace(adviserId))
+            {
+                return new List<CoursePlan>();
+            }
+
+            return Query("load your advisees' plans", connection =>
+            {
+                using (SqlCommand command = new SqlCommand(
+                    SelectPlans + " WHERE st.adviser_id = @adviser ORDER BY p.submitted_at DESC", connection))
+                {
+                    command.Parameters.Add("@adviser", SqlDbType.VarChar, 20).Value = adviserId;
+                    return ReadPlans(connection, command);
+                }
+            });
+        }
+
+        public CoursePlan Submit(Student student, Semester semester, IEnumerable<Course> courses)
+        {
+            if (student == null)
+            {
+                throw new ArgumentNullException(nameof(student));
+            }
+            if (semester == null)
+            {
+                throw new ArgumentNullException(nameof(semester));
+            }
+
+            CoursePlan plan = new CoursePlan
+            {
+                Student = student,
+                Semester = semester,
+                SubmittedAt = DateTime.Now
+            };
+            foreach (Course course in courses ?? Enumerable.Empty<Course>())
+            {
+                plan.AddCourse(course);
+            }
+
+            Execute("submit the course plan", connection =>
+            {
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+                    object existing;
+                    using (SqlCommand command = new SqlCommand(
+                        "SELECT TOP 1 ID FROM course_plan WHERE student_id = @student AND semester_id = @semester ORDER BY submitted_at DESC",
+                        connection, transaction))
+                    {
+                        command.Parameters.Add("@student", SqlDbType.VarChar, 20).Value = student.StudentId;
+                        command.Parameters.Add("@semester", SqlDbType.UniqueIdentifier).Value = semester.Id;
+                        existing = command.ExecuteScalar();
+                    }
+
+                    if (existing is Guid)
+                    {
+                        plan.Id = (Guid)existing;
+                        using (SqlCommand command = new SqlCommand(
+                            @"UPDATE course_plan SET status = NULL, adviser_remarks = NULL, submitted_at = @submitted WHERE ID = @id;
+                              DELETE FROM course_plan_items WHERE plan_id = @id;", connection, transaction))
+                        {
+                            command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = plan.Id;
+                            command.Parameters.Add("@submitted", SqlDbType.DateTime2).Value = plan.SubmittedAt;
+                            command.ExecuteNonQuery();
+                        }
+                    }
+                    else
+                    {
+                        plan.Id = Guid.NewGuid();
+                        using (SqlCommand command = new SqlCommand(
+                            @"INSERT INTO course_plan (ID, semester_id, student_id, status, adviser_remarks, submitted_at)
+                              VALUES (@id, @semester, @student, NULL, NULL, @submitted)", connection, transaction))
+                        {
+                            command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = plan.Id;
+                            command.Parameters.Add("@semester", SqlDbType.UniqueIdentifier).Value = semester.Id;
+                            command.Parameters.Add("@student", SqlDbType.VarChar, 20).Value = student.StudentId;
+                            command.Parameters.Add("@submitted", SqlDbType.DateTime2).Value = plan.SubmittedAt;
+                            command.ExecuteNonQuery();
+                        }
+                    }
+
+                    WriteItems(connection, transaction, plan);
+                    transaction.Commit();
+                }
+            });
+            return plan;
+        }
+
         public void Add(CoursePlan item)
         {
             if (item == null)

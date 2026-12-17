@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
+using System.Linq;
 using App.Models;
 using App.Services;
 
@@ -90,6 +91,36 @@ namespace App.Data.Repositories
                     }
                 }
                 return users;
+            });
+        }
+
+        public void AssignAdviser(IEnumerable<string> studentIds, string adviserId)
+        {
+            if (string.IsNullOrWhiteSpace(adviserId))
+            {
+                throw new ArgumentException("Choose an adviser.", nameof(adviserId));
+            }
+            List<string> ids = (studentIds ?? Enumerable.Empty<string>())
+                .Where(id => !string.IsNullOrWhiteSpace(id))
+                .Distinct()
+                .ToList();
+
+            Execute("assign the advisees", connection =>
+            {
+                using (SqlTransaction transaction = connection.BeginTransaction())
+                {
+                    foreach (string id in ids)
+                    {
+                        using (SqlCommand command = new SqlCommand(
+                            "UPDATE students SET adviser_id = @adviser WHERE ID = @student", connection, transaction))
+                        {
+                            command.Parameters.Add("@adviser", SqlDbType.VarChar, 20).Value = adviserId;
+                            command.Parameters.Add("@student", SqlDbType.VarChar, 20).Value = id;
+                            command.ExecuteNonQuery();
+                        }
+                    }
+                    transaction.Commit();
+                }
             });
         }
 

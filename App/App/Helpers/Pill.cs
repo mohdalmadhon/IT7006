@@ -17,10 +17,12 @@ namespace App.Helpers
             {
                 case "COMPLETED":
                 case "APPROVED":
+                case "ELIGIBLE":
                 case "ADVISER":
                     return GreenSoft;
                 case "FAILED":
                 case "DECLINED":
+                case "BLOCKED":
                     return Theme.ErrorSoft;
                 case "IN-PROGRESS":
                 case "SUBMITTED":

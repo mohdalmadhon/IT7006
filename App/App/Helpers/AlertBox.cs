@@ -8,7 +8,8 @@ namespace App.Helpers
     {
         Error,
         Warning,
-        Info
+        Info,
+        Success
     }
 
     public class AlertBox : Control
@@ -77,6 +78,12 @@ namespace App.Helpers
                 soft = Theme.InfoSoft;
                 strong = Theme.Accent;
                 symbol = "i";
+            }
+            else if (kind == AlertKind.Success)
+            {
+                soft = Theme.SuccessSoft;
+                strong = Theme.Success;
+                symbol = "✓";
             }
 
             Rectangle face = Theme.FaceRect(ClientSize, 0);

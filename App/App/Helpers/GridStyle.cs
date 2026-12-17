@@ -149,6 +149,60 @@ namespace App.Helpers
             return index;
         }
 
+        public static void UseCheckBoxes(DataGridView grid, int columnIndex, Func<DataGridViewRow, bool> isChecked,
+            Func<DataGridViewRow, bool> isEnabled, Action<DataGridViewRow> toggle)
+        {
+            DataGridViewColumn column = grid.Columns[columnIndex];
+            column.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+            column.Width = 52;
+            column.Resizable = DataGridViewTriState.False;
+            column.SortMode = DataGridViewColumnSortMode.NotSortable;
+            column.HeaderText = string.Empty;
+
+            grid.CellPainting += (sender, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex != columnIndex)
+                {
+                    return;
+                }
+                PaintCellBackground(e);
+                DataGridViewRow row = grid.Rows[e.RowIndex];
+                bool enabled = isEnabled == null || isEnabled(row);
+                bool ticked = isChecked(row);
+                Rectangle box = new Rectangle(e.CellBounds.X + 14, e.CellBounds.Y + (e.CellBounds.Height - 20) / 2, 20, 20);
+                Color border = enabled ? Theme.Main : Theme.Blend(Theme.Main, Color.White, 0.6f);
+                Color fill = ticked ? (enabled ? Theme.Accent : Theme.Blend(Theme.Accent, Color.White, 0.5f)) : Theme.Surface;
+                Theme.DrawBox(e.Graphics, box, 0, fill, border, border);
+                if (ticked)
+                {
+                    using (Pen pen = new Pen(Color.White, 2.4f))
+                    {
+                        e.Graphics.DrawLines(pen, new[]
+                        {
+                            new Point(box.X + 5, box.Y + 10),
+                            new Point(box.X + 9, box.Y + 14),
+                            new Point(box.X + 15, box.Y + 6)
+                        });
+                    }
+                }
+                e.Handled = true;
+            };
+
+            grid.CellClick += (sender, e) =>
+            {
+                if (e.RowIndex < 0 || e.ColumnIndex != columnIndex)
+                {
+                    return;
+                }
+                DataGridViewRow row = grid.Rows[e.RowIndex];
+                if (isEnabled == null || isEnabled(row))
+                {
+                    toggle(row);
+                    grid.InvalidateRow(e.RowIndex);
+                }
+            };
+        }
+
         private static void PaintCellBackground(DataGridViewCellPaintingEventArgs e)
         {
             bool selected = (e.State & DataGridViewElementStates.Selected) != 0;
