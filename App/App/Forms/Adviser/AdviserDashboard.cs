@@ -9,7 +9,6 @@ namespace App.Forms.Adviser
     public class AdviserDashboard : DashboardShell
     {
         private const int ReviewPlansIndex = 3;
-        private const string OwnerText = "adviser side (stage 4)";
 
         private readonly string adviserId;
 
@@ -26,7 +25,7 @@ namespace App.Forms.Adviser
             AddPage("✎", "Review Plans", "Review Plans", "Plans submitted by your advisees",
                 () => new ReviewPlansPage(adviser, RefreshReviewBadge));
             AddPage("▥", "Reports", "Reports", "Progression and plan status reports",
-                () => NoticePage.ComingSoon("Reports", "stage 4", OwnerText));
+                () => new ReportsPage(adviser));
 
             SetChip(SemesterChip.ForToday());
             RefreshReviewBadge();
