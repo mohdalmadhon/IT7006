@@ -205,6 +205,8 @@
     <Compile Include="Forms\Admin\AssignAdviseesPage.cs" />
     <Compile Include="Forms\Admin\CourseOfferingsPage.cs" />
     <Compile Include="Forms\Admin\NewSemesterDialog.cs" />
+    <Compile Include="Services\PlanStatusReport.cs" />
+    <Compile Include="Services\ProgressionReport.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
