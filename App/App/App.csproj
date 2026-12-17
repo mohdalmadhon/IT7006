@@ -197,6 +197,11 @@
     <Compile Include="Forms\Student\CoursePlanPage.cs" />
     <Compile Include="Forms\Student\EligibleCoursesPage.cs" />
     <Compile Include="Forms\Student\MyPlansPage.cs" />
+    <Compile Include="Forms\Adviser\DeclinePlanDialog.cs" />
+    <Compile Include="Forms\Adviser\HistoryDialog.cs" />
+    <Compile Include="Forms\Adviser\ModifyPlanDialog.cs" />
+    <Compile Include="Forms\Adviser\RecommendCoursesPage.cs" />
+    <Compile Include="Forms\Adviser\ReviewPlansPage.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

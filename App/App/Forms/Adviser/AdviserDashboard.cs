@@ -8,32 +8,35 @@ namespace App.Forms.Adviser
 {
     public class AdviserDashboard : DashboardShell
     {
-        private const int ReviewPlansPage = 3;
-        private const string OwnerText = "adviser side (stage 3 and 4)";
+        private const int ReviewPlansIndex = 3;
+        private const string OwnerText = "adviser side (stage 4)";
+
+        private readonly string adviserId;
 
         public AdviserDashboard(AdviserModel adviser)
             : base(adviser, "Adviser")
         {
+            adviserId = adviser.AdviserId;
             AddPage("⌂", "Dashboard", "Good to see you, " + adviser.FirstName,
                 "Adviser · " + adviser.AdviserId, () => new AdviserHomePage(adviser));
             AddPage("◉", "My Advisees", "My Advisees", "Students assigned to you",
                 () => new MyAdviseesPage(adviser));
             AddPage("★", "Recommend Courses", "Recommend Courses", "Eligible courses for an advisee",
-                () => NoticePage.ComingSoon("Recommend Courses", "stage 3", OwnerText));
+                () => new RecommendCoursesPage(adviser));
             AddPage("✎", "Review Plans", "Review Plans", "Plans submitted by your advisees",
-                () => NoticePage.ComingSoon("Review Plans", "stage 3", OwnerText));
+                () => new ReviewPlansPage(adviser, RefreshReviewBadge));
             AddPage("▥", "Reports", "Reports", "Progression and plan status reports",
                 () => NoticePage.ComingSoon("Reports", "stage 4", OwnerText));
 
             SetChip(SemesterChip.ForToday());
-            LoadReviewBadge(adviser.AdviserId);
+            RefreshReviewBadge();
         }
 
-        private void LoadReviewBadge(string adviserId)
+        public void RefreshReviewBadge()
         {
             try
             {
-                SetBadge(ReviewPlansPage, new CoursePlanRepository().GetPendingByAdviser(adviserId).Count);
+                SetBadge(ReviewPlansIndex, new CoursePlanRepository().GetPendingByAdviser(adviserId).Count);
             }
             catch (DataAccessException ex)
             {
