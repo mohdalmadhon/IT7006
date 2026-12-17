@@ -179,6 +179,13 @@
     <Compile Include="Helpers\CurriculumFlowchart.cs" />
     <Compile Include="Services\CurriculumLayout.cs" />
     <Compile Include="Services\RequisiteValidator.cs" />
+    <Compile Include="Rules\CorequisiteRule.cs" />
+    <Compile Include="Rules\EligibilityContext.cs" />
+    <Compile Include="Rules\EligibilityResult.cs" />
+    <Compile Include="Rules\EligibilityValidator.cs" />
+    <Compile Include="Rules\IRequisiteRule.cs" />
+    <Compile Include="Rules\PrerequisiteRule.cs" />
+    <Compile Include="Rules\RequisiteCheck.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
