@@ -96,6 +96,14 @@ namespace App.Forms.Adviser
                 }
             });
             GridStyle.ShowWhenEmpty(grid, () => filter == 0 ? "You're all caught up. No plans are waiting." : "No plans here yet");
+            grid.CellDoubleClick += (sender, e) =>
+            {
+                CoursePlan plan = e.RowIndex >= 0 ? GridStyle.TagOf<CoursePlan>(grid.Rows[e.RowIndex]) : null;
+                if (plan != null)
+                {
+                    BeginInvoke((Action)(() => ShowReview(plan)));
+                }
+            };
             AddFill(Card(null, grid));
 
             Action refill = () =>
@@ -315,7 +323,7 @@ namespace App.Forms.Adviser
                 return;
             }
 
-            MessageDialog.Show(FindForm(), title, message, "BACK TO PLANS", AlertKind.Success);
+            Toast(title, message);
             if (decided != null)
             {
                 decided();

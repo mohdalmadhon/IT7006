@@ -38,6 +38,7 @@ namespace App.Forms.Student
                 return;
             }
 
+            detailCard = Card("Plan", detailBody);
             DataGridView grid = GridStyle.Create("Semester", "Courses", "Submitted", "Status");
             grid.RowTemplate.Height = 46;
             GridStyle.UsePills(grid, 3);
@@ -57,7 +58,6 @@ namespace App.Forms.Student
                 }
             };
 
-            detailCard = Card("Plan", detailBody);
             AddColumns(42f, Card("Submitted plans", grid), detailCard);
             ShowPlan(plans[0]);
         }

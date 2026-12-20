@@ -199,7 +199,7 @@ namespace App.Forms.Admin
             selected.Clear();
             TryRun("Reload students", Reload);
             Refill();
-            ShowMessage(AlertKind.Success, "Advisees assigned",
+            Toast("Advisees assigned",
                 count + (count == 1 ? " student was" : " students were") + " assigned to " + adviser.GetFullName() + ".");
         }
 

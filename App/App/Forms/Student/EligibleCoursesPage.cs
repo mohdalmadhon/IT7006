@@ -101,6 +101,14 @@ namespace App.Forms.Student
             GridStyle.ShowWhenEmpty(grid, () => data.Results.Count == 0
                 ? "No courses from your track are offered in " + selected.Name
                 : "No courses in this list");
+            grid.CellDoubleClick += (sender, e) =>
+            {
+                EligibilityResult result = e.RowIndex >= 0 ? GridStyle.TagOf<EligibilityResult>(grid.Rows[e.RowIndex]) : null;
+                if (result != null)
+                {
+                    BeginInvoke((Action)(() => ShowDetails(result, data)));
+                }
+            };
             AddFill(Card(null, grid));
 
             AlertBox help = new AlertBox

@@ -58,6 +58,14 @@ namespace App.Forms.Admin
             GridStyle.ShowWhenEmpty(grid, () => courses.Count == 0
                 ? "The catalog is empty. Add the first course."
                 : "No courses match your search");
+            grid.CellDoubleClick += (sender, e) =>
+            {
+                Course course = e.RowIndex >= 0 ? GridStyle.TagOf<Course>(grid.Rows[e.RowIndex]) : null;
+                if (course != null)
+                {
+                    BeginInvoke((Action)(() => OpenCourseDialog(course)));
+                }
+            };
             AddFill(Card(null, grid));
 
             searchBox.TextChanged += (sender, e) => Refill();
@@ -108,6 +116,7 @@ namespace App.Forms.Admin
                 if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
                 {
                     TryRun("Reload courses", Reload);
+                    Toast(course == null ? "Course added" : "Course saved", "The catalog is up to date.");
                 }
             }
         }
@@ -119,6 +128,7 @@ namespace App.Forms.Admin
                 if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
                 {
                     TryRun("Reload courses", Reload);
+                    Toast("Requisite rules saved", course.Code + " " + course.Name);
                 }
             }
         }

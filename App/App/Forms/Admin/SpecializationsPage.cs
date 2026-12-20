@@ -92,6 +92,7 @@ namespace App.Forms.Admin
                         selectedId = dialog.CreatedSpecialization.Id;
                     }
                     TryRun("Reload specializations", Reload);
+                    Toast("Specialization added", "Assign courses to build its curriculum.");
                 }
             }
         }
@@ -107,6 +108,7 @@ namespace App.Forms.Admin
                         selectedId = dialog.AssignedTrack;
                     }
                     TryRun("Reload specializations", Reload);
+                    Toast("Course assigned", "The curriculum flowchart was updated.");
                 }
             }
         }

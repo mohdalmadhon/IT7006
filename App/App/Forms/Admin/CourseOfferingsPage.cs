@@ -204,7 +204,8 @@ namespace App.Forms.Admin
             if (TryRun("Save offerings", () => new CourseRepository().ReplaceOfferings(semester, offered)))
             {
                 dirty = false;
-                ShowMessage(AlertKind.Success, "Offerings saved",
+                messageBox.Visible = false;
+                Toast("Offerings saved",
                     offered.Count + (offered.Count == 1 ? " course is" : " courses are") + " offered in " + semester.Name + ".");
             }
         }
@@ -221,7 +222,7 @@ namespace App.Forms.Admin
                 TryRun("Reload semesters", () => semesters = new SemesterRepository().GetAll());
                 semester = semesters.FirstOrDefault(s => s.Id == created.Id) ?? created;
                 Build();
-                ShowMessage(AlertKind.Success, semester.Name + " created", "Now tick the courses it offers and save.");
+                Toast(semester.Name + " created", "Now tick the courses it offers and save.");
             }
         }
 

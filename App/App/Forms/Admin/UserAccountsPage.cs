@@ -64,6 +64,14 @@ namespace App.Forms.Admin
                 }
             });
             GridStyle.ShowWhenEmpty(grid, () => "No accounts match your search");
+            grid.CellDoubleClick += (sender, e) =>
+            {
+                User user = e.RowIndex >= 0 ? GridStyle.TagOf<User>(grid.Rows[e.RowIndex]) : null;
+                if (user != null)
+                {
+                    BeginInvoke((Action)(() => OpenDialog(user)));
+                }
+            };
             AddFill(Card(null, grid));
 
             searchBox.TextChanged += (sender, e) => Refill();
@@ -102,6 +110,8 @@ namespace App.Forms.Admin
                 if (dialog.ShowDialog(FindForm()) == DialogResult.OK)
                 {
                     TryRun("Reload users", Reload);
+                    Toast(user == null ? "User created" : "Changes saved",
+                        user == null ? "The new account can log in now." : user.GetFullName() + "'s account was updated.");
                 }
             }
         }
@@ -138,6 +148,7 @@ namespace App.Forms.Admin
             if (TryRun("Delete user", () => new UserRepository().Delete(user.Id)))
             {
                 TryRun("Reload users", Reload);
+                Toast("User deleted", user.GetFullName() + " was removed.");
             }
         }
 
