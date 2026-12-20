@@ -53,10 +53,11 @@ namespace App.Forms.Admin
 
             AlertBox offerings = next == null
                 ? Alert(AlertKind.Warning, "No upcoming semester", "Create the next semester so students can plan their courses.")
-                : Alert(AlertKind.Info, next.Name + " offerings", offered + " courses are offered next semester.");
+                : Alert(AlertKind.Info, next.Name + " offerings",
+                    offered + (offered == 1 ? " course is" : " courses are") + " offered next semester.");
 
             AlertBox advisers = unassignedCount > 0
-                ? Alert(AlertKind.Warning, unassignedCount + " students have no adviser",
+                ? Alert(AlertKind.Warning, unassignedCount + (unassignedCount == 1 ? " student has" : " students have") + " no adviser",
                     "They can't submit course plans until they are assigned.")
                 : Alert(AlertKind.Info, "Every student has an adviser", "No assignments are needed right now.");
 

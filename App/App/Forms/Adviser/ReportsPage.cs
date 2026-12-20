@@ -50,7 +50,8 @@ namespace App.Forms.Adviser
             next = semesterRepository.GetNext();
             tracks = new SpecializationRepository().GetAll().ToDictionary(s => s.Id, s => s.Name);
             student = advisees.FirstOrDefault();
-            planSemester = next ?? current ?? semesters.LastOrDefault();
+            Semester preferred = next ?? current;
+            planSemester = (preferred == null ? null : semesters.FirstOrDefault(s => s.Id == preferred.Id)) ?? semesters.LastOrDefault();
             Build();
         }
 
