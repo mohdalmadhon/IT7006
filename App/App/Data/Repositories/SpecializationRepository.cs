@@ -6,8 +6,14 @@ using App.Models;
 
 namespace App.Data.Repositories
 {
+    /// <summary>
+    /// Reads and saves specializations.
+    /// </summary>
     public class SpecializationRepository : RepositoryBase, IRepository<Specialization>
     {
+        /// <summary>
+        /// Returns the specialization with the given ID.
+        /// </summary>
         public Specialization GetById(Guid id)
         {
             return Query("load the specialization", connection =>
@@ -23,6 +29,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns every specialization.
+        /// </summary>
         public List<Specialization> GetAll()
         {
             return Query("load the specializations", connection =>
@@ -40,6 +49,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves a new specialization.
+        /// </summary>
         public void Add(Specialization item)
         {
             if (item == null)
@@ -62,6 +74,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves changes to a specialization.
+        /// </summary>
         public void Update(Specialization item)
         {
             if (item == null)
@@ -80,6 +95,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Deletes a specialization.
+        /// </summary>
         public void Delete(Guid id)
         {
             Execute("delete the specialization", connection =>
@@ -92,6 +110,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Creates a specialization from a data reader.
+        /// </summary>
         private static Specialization Map(SqlDataReader reader)
         {
             return new Specialization

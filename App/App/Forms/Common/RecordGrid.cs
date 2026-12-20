@@ -5,8 +5,14 @@ using App.Models;
 
 namespace App.Forms.Common
 {
+    /// <summary>
+    /// Creates and fills the grid used to show a student's academic record.
+    /// </summary>
     public static class RecordGrid
     {
+        /// <summary>
+        /// Creates an empty academic record grid.
+        /// </summary>
         public static DataGridView Create()
         {
             DataGridView grid = GridStyle.Create("Code", "Course", "Type", "Semester", "Grade", "Status");
@@ -22,6 +28,9 @@ namespace App.Forms.Common
             return grid;
         }
 
+        /// <summary>
+        /// Fills the grid with enrollments, newest semester first.
+        /// </summary>
         public static void Fill(DataGridView grid, IEnumerable<Enrollment> enrollments)
         {
             grid.SuspendLayout();
@@ -40,11 +49,17 @@ namespace App.Forms.Common
             grid.ResumeLayout();
         }
 
+        /// <summary>
+        /// Returns "Core" or the course's track for the type column.
+        /// </summary>
         public static string TypeText(Course course)
         {
             return course == null || course.IsCore() ? "CORE" : "TRACK";
         }
 
+        /// <summary>
+        /// Returns the readable text for an enrollment status.
+        /// </summary>
         public static string StatusText(EnrollmentStatus status)
         {
             switch (status)

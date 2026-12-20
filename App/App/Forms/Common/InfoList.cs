@@ -4,10 +4,16 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
+    /// <summary>
+    /// A two-column list of captions and values.
+    /// </summary>
     public class InfoList : TableLayoutPanel
     {
         public const int RowHeight = 28;
 
+        /// <summary>
+        /// Creates an empty list.
+        /// </summary>
         public InfoList()
         {
             BackColor = Theme.Surface;
@@ -19,6 +25,9 @@ namespace App.Forms.Common
             Height = 0;
         }
 
+        /// <summary>
+        /// Adds a caption and value row and returns the value label.
+        /// </summary>
         public Label AddRow(string caption, string value)
         {
             int row = RowCount;

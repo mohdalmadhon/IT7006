@@ -12,6 +12,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Student
 {
+    /// <summary>
+    /// Lists the student's submitted plans with their status and the adviser's remarks.
+    /// </summary>
     public class MyPlansPage : DashboardPage
     {
         private readonly Action revisePlan;
@@ -20,6 +23,9 @@ namespace App.Forms.Student
         private readonly CardPanel detailCard;
         private readonly Panel detailBody = new Panel { BackColor = Theme.Surface };
 
+        /// <summary>
+        /// Builds the page. revisePlan opens the course plan page to change a declined plan.
+        /// </summary>
         public MyPlansPage(StudentModel student, Action revisePlan)
         {
             this.revisePlan = revisePlan;
@@ -62,6 +68,9 @@ namespace App.Forms.Student
             ShowPlan(plans[0]);
         }
 
+        /// <summary>
+        /// Shows one plan's courses, status and remarks.
+        /// </summary>
         private void ShowPlan(CoursePlan plan)
         {
             detailCard.Title = plan.Semester.Name + " plan";
@@ -148,6 +157,9 @@ namespace App.Forms.Student
             detailBody.ResumeLayout(true);
         }
 
+        /// <summary>
+        /// Returns the readable status of a plan.
+        /// </summary>
         private static string StatusText(CoursePlan plan)
         {
             if (plan.Status == PlanStatus.Approved)

@@ -7,10 +7,16 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
+    /// <summary>
+    /// Base class for every dashboard page. Provides a vertical layout and helpers for cards, stats and alerts.
+    /// </summary>
     public class DashboardPage : UserControl
     {
         private readonly TableLayoutPanel layout = new TableLayoutPanel();
 
+        /// <summary>
+        /// Creates the page layout.
+        /// </summary>
         public DashboardPage()
         {
             BackColor = Theme.Background;
@@ -27,6 +33,9 @@ namespace App.Forms.Common
             get { return FindForm() as DashboardShell; }
         }
 
+        /// <summary>
+        /// Adds a control as a new row of the page.
+        /// </summary>
         protected void AddRow(Control control, RowStyle style)
         {
             control.Dock = DockStyle.Fill;
@@ -35,6 +44,9 @@ namespace App.Forms.Common
             layout.Controls.Add(control, 0, layout.RowCount - 1);
         }
 
+        /// <summary>
+        /// Removes every row so the page can be rebuilt.
+        /// </summary>
         protected void ClearRows()
         {
             layout.SuspendLayout();
@@ -48,24 +60,36 @@ namespace App.Forms.Common
             layout.ResumeLayout(true);
         }
 
+        /// <summary>
+        /// Adds a toolbar row at the top of the page.
+        /// </summary>
         protected void AddToolbar(ToolbarPanel toolbar)
         {
             toolbar.Margin = new Padding(0, 0, 0, 18);
             AddRow(toolbar, new RowStyle(SizeType.Absolute, 64f + 18f));
         }
 
+        /// <summary>
+        /// Adds a row with a fixed height and a gap below it.
+        /// </summary>
         protected void AddFixed(Control control, float height, int gapBelow)
         {
             control.Margin = new Padding(0, 0, 0, gapBelow);
             AddRow(control, new RowStyle(SizeType.Absolute, height + gapBelow));
         }
 
+        /// <summary>
+        /// Adds a row that fills the remaining height.
+        /// </summary>
         protected void AddFill(Control control)
         {
             control.Margin = new Padding(0);
             AddRow(control, new RowStyle(SizeType.Percent, 100f));
         }
 
+        /// <summary>
+        /// Adds a row of stat cards of equal width.
+        /// </summary>
         protected void AddStats(params StatCard[] cards)
         {
             TableLayoutPanel row = new TableLayoutPanel
@@ -86,6 +110,9 @@ namespace App.Forms.Common
             AddRow(row, new RowStyle(SizeType.Absolute, 146f));
         }
 
+        /// <summary>
+        /// Adds two cards side by side; leftPercent sets the left card's width.
+        /// </summary>
         protected void AddColumns(float leftPercent, Control left, Control right)
         {
             TableLayoutPanel row = new TableLayoutPanel
@@ -107,6 +134,9 @@ namespace App.Forms.Common
             AddRow(row, new RowStyle(SizeType.Percent, 100f));
         }
 
+        /// <summary>
+        /// Adds several cards side by side with equal widths.
+        /// </summary>
         protected void AddEqualColumns(params Control[] cards)
         {
             TableLayoutPanel row = new TableLayoutPanel
@@ -127,6 +157,9 @@ namespace App.Forms.Common
             AddRow(row, new RowStyle(SizeType.Percent, 100f));
         }
 
+        /// <summary>
+        /// Asks the dashboard to update the heading if the page provides its own.
+        /// </summary>
         protected void RefreshHeading()
         {
             IPageHeading heading = this as IPageHeading;
@@ -137,6 +170,9 @@ namespace App.Forms.Common
             }
         }
 
+        /// <summary>
+        /// Runs database work and shows a friendly error if it fails. Returns true if the work succeeded.
+        /// </summary>
         protected bool TryRun(string context, Action work)
         {
             Cursor previous = Cursor.Current;
@@ -158,6 +194,9 @@ namespace App.Forms.Common
             }
         }
 
+        /// <summary>
+        /// Creates a stat card with a caption, value and note.
+        /// </summary>
         protected static StatCard Stat(string caption, string value, string note)
         {
             return new StatCard
@@ -169,6 +208,9 @@ namespace App.Forms.Common
             };
         }
 
+        /// <summary>
+        /// Creates a stat card that opens another page when clicked.
+        /// </summary>
         protected static StatCard Stat(string caption, string value, string note, Action open)
         {
             StatCard card = Stat(caption, value, note);
@@ -180,11 +222,17 @@ namespace App.Forms.Common
             return card;
         }
 
+        /// <summary>
+        /// Shows a short confirmation message in the corner of the window.
+        /// </summary>
         protected void Toast(string title, string details)
         {
             DashboardShell.ShowToastFrom(this, title, details, AlertKind.Success);
         }
 
+        /// <summary>
+        /// Creates a card with a title around the given content.
+        /// </summary>
         protected static CardPanel Card(string title, Control content)
         {
             CardPanel card = new CardPanel
@@ -197,6 +245,9 @@ namespace App.Forms.Common
             return card;
         }
 
+        /// <summary>
+        /// Creates an alert box of the given kind.
+        /// </summary>
         protected static AlertBox Alert(AlertKind kind, string title, string details)
         {
             return new AlertBox
@@ -210,6 +261,9 @@ namespace App.Forms.Common
             };
         }
 
+        /// <summary>
+        /// Creates an empty spacer of the given height.
+        /// </summary>
         protected static Panel Spacer(int height)
         {
             return new Panel
@@ -220,6 +274,9 @@ namespace App.Forms.Common
             };
         }
 
+        /// <summary>
+        /// Creates a filled main-action button.
+        /// </summary>
         protected static BrutalButton PrimaryButton(string text)
         {
             BrutalButton button = new BrutalButton
@@ -233,6 +290,9 @@ namespace App.Forms.Common
             return button;
         }
 
+        /// <summary>
+        /// Creates an outlined secondary button.
+        /// </summary>
         protected static BrutalButton SecondaryButton(string text)
         {
             BrutalButton button = PrimaryButton(text);
@@ -241,6 +301,9 @@ namespace App.Forms.Common
             return button;
         }
 
+        /// <summary>
+        /// Creates a search box. Ctrl+F moves the cursor to it.
+        /// </summary>
         protected static BrutalTextBox SearchBox(string placeholder)
         {
             return new BrutalTextBox
@@ -252,6 +315,9 @@ namespace App.Forms.Common
             };
         }
 
+        /// <summary>
+        /// Returns true if the search text is empty or appears in any of the values (ignoring case).
+        /// </summary>
         protected static bool Matches(string search, params string[] values)
         {
             if (string.IsNullOrWhiteSpace(search))

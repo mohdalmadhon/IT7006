@@ -9,6 +9,9 @@ using App.Models;
 
 namespace App.Forms.Admin
 {
+    /// <summary>
+    /// Adds or edits a course: code, name and specialization.
+    /// </summary>
     public class CourseDialog : BrutalDialog
     {
         private readonly Course existing;
@@ -20,6 +23,9 @@ namespace App.Forms.Admin
         private readonly FieldSlot nameSlot;
         private readonly FieldSlot specializationSlot;
 
+        /// <summary>
+        /// Creates the dialog. existing is null when adding a new course.
+        /// </summary>
         public CourseDialog(Course existing, List<Course> allCourses, List<Specialization> specializations)
             : base(existing == null ? "Add course" : "Edit course", "SAVE COURSE", 680)
         {
@@ -43,6 +49,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Validates the fields and saves the course.
+        /// </summary>
         protected override bool Save()
         {
             Guid currentId = existing == null ? Guid.Empty : existing.Id;
@@ -113,6 +122,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Shows an error under a field and keeps the dialog open.
+        /// </summary>
         private static bool Fail(FieldSlot slot, string message)
         {
             slot.ShowError(message);

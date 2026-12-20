@@ -4,6 +4,9 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
+    /// <summary>
+    /// Kind of alert: error, warning, information or success. Sets the alert colours and icon.
+    /// </summary>
     public enum AlertKind
     {
         Error,
@@ -12,6 +15,9 @@ namespace App.Helpers
         Success
     }
 
+    /// <summary>
+    /// A coloured message box with an icon, title and details.
+    /// </summary>
     public class AlertBox : Control
     {
         private AlertKind kind = AlertKind.Error;
@@ -21,6 +27,9 @@ namespace App.Helpers
         private readonly Font messageFont = Theme.Sans(9.5f);
         private readonly Font iconFont = Theme.Mono(10f, FontStyle.Bold);
 
+        /// <summary>
+        /// Creates the alert box.
+        /// </summary>
         public AlertBox()
         {
             SetStyle(ControlStyles.UserPaint
@@ -49,6 +58,9 @@ namespace App.Helpers
             set { message = value ?? string.Empty; Invalidate(); }
         }
 
+        /// <summary>
+        /// Releases the alert fonts.
+        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -60,6 +72,9 @@ namespace App.Helpers
             base.Dispose(disposing);
         }
 
+        /// <summary>
+        /// Draws the alert background, icon, title and details.
+        /// </summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;

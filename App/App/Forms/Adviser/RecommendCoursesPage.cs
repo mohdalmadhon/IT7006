@@ -13,6 +13,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Adviser
 {
+    /// <summary>
+    /// Recommends courses an advisee can take next semester, based on completed prerequisites and corequisites.
+    /// </summary>
     public class RecommendCoursesPage : DashboardPage, IPageHeading
     {
         private readonly List<StudentModel> advisees;
@@ -25,6 +28,9 @@ namespace App.Forms.Adviser
         private DataGridView eligibleGrid;
         private DataGridView blockedGrid;
 
+        /// <summary>
+        /// Builds the page with an advisee picker and the recommendation list.
+        /// </summary>
         public RecommendCoursesPage(AdviserModel adviser)
         {
             advisees = new UserRepository().GetStudentsByAdviser(adviser.AdviserId);
@@ -87,6 +93,9 @@ namespace App.Forms.Adviser
             }
         }
 
+        /// <summary>
+        /// Recalculates and redisplays the recommendations for the selected advisee.
+        /// </summary>
         private void Refill()
         {
             StudentModel student = studentBox.SelectedValue as StudentModel;

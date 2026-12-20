@@ -8,6 +8,9 @@ using App.Services;
 
 namespace App.Data.Repositories
 {
+    /// <summary>
+    /// Reads and saves users. Each row goes through UserFactory to become the right subclass.
+    /// </summary>
     public class UserRepository : RepositoryBase, IUserRepository
     {
         private const string SelectUsers =
@@ -18,6 +21,9 @@ namespace App.Data.Repositories
               LEFT JOIN students s ON s.user_id = u.ID
               LEFT JOIN advisers a ON a.user_id = u.ID";
 
+        /// <summary>
+        /// Returns the user with the given ID.
+        /// </summary>
         public User GetById(Guid id)
         {
             return Query("load the user", connection =>
@@ -30,6 +36,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns the user with the given email, or null.
+        /// </summary>
         public User GetByEmail(string email)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -47,6 +56,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns the students assigned to an adviser.
+        /// </summary>
         public List<Student> GetStudentsByAdviser(string adviserId)
         {
             if (string.IsNullOrWhiteSpace(adviserId))
@@ -77,6 +89,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns every user.
+        /// </summary>
         public List<User> GetAll()
         {
             return Query("load the users", connection =>
@@ -94,6 +109,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Assigns the given students to an adviser in one transaction.
+        /// </summary>
         public void AssignAdviser(IEnumerable<string> studentIds, string adviserId)
         {
             if (string.IsNullOrWhiteSpace(adviserId))
@@ -124,6 +142,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves a new user and their student or adviser row in one transaction.
+        /// </summary>
         public void Add(User item)
         {
             if (item == null)
@@ -147,6 +168,7 @@ namespace App.Data.Repositories
                         command.ExecuteNonQuery();
                     }
 
+                    // Save the role-specific row: students and advisers each have their own table.
                     Student student = item as Student;
                     if (student != null)
                     {
@@ -181,6 +203,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves changes to a user and their student or adviser row in one transaction.
+        /// </summary>
         public void Update(User item)
         {
             if (item == null)
@@ -202,6 +227,7 @@ namespace App.Data.Repositories
                         command.ExecuteNonQuery();
                     }
 
+                    // Update the role-specific row in the same transaction as the shared user data.
                     Student student = item as Student;
                     if (student != null)
                     {
@@ -233,12 +259,17 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Deletes a user with their sessions, address and role data.
+        /// </summary>
         public void Delete(Guid id)
         {
             Execute("delete the user", connection =>
             {
                 using (SqlTransaction transaction = connection.BeginTransaction())
                 using (SqlCommand command = new SqlCommand(
+                    // Remove everything that refers to the user, child rows first, so no foreign key blocks the delete.
+                    // Advisees of a deleted adviser are kept but become unassigned.
                     @"DELETE i FROM course_plan_items i
                         JOIN course_plan p ON p.ID = i.plan_id
                         JOIN students s ON s.ID = p.student_id
@@ -259,6 +290,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Reads one user from a command's results.
+        /// </summary>
         private static User ReadOne(SqlCommand command)
         {
             using (SqlDataReader reader = command.ExecuteReader())
@@ -267,12 +301,18 @@ namespace App.Data.Repositories
             }
         }
 
+        /// <summary>
+        /// Creates a user from a data reader using UserFactory.
+        /// </summary>
         private static User Map(SqlDataReader reader)
         {
             int userTypeId = reader.GetInt32(reader.GetOrdinal("user_type_id"));
             return UserFactory.CreateUser(userTypeId, reader);
         }
 
+        /// <summary>
+        /// Adds the user's shared values as SQL parameters.
+        /// </summary>
         private static void AddUserParameters(SqlCommand command, User user)
         {
             command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = user.Id;

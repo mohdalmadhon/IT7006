@@ -2,11 +2,17 @@
 
 namespace App.Helpers
 {
+    /// <summary>
+    /// A toolbar row with controls on the left and right.
+    /// </summary>
     public class ToolbarPanel : Panel
     {
         private readonly FlowLayoutPanel left = new FlowLayoutPanel();
         private readonly FlowLayoutPanel right = new FlowLayoutPanel();
 
+        /// <summary>
+        /// Creates the toolbar.
+        /// </summary>
         public ToolbarPanel()
         {
             BackColor = Theme.Background;
@@ -30,6 +36,9 @@ namespace App.Helpers
             Controls.Add(right);
         }
 
+        /// <summary>
+        /// Adds a control on the left side.
+        /// </summary>
         public void AddLeft(Control control, int width)
         {
             Prepare(control, width);
@@ -37,6 +46,9 @@ namespace App.Helpers
             left.Controls.Add(control);
         }
 
+        /// <summary>
+        /// Adds a control on the right side.
+        /// </summary>
         public void AddRight(Control control, int width)
         {
             Prepare(control, width);
@@ -44,6 +56,9 @@ namespace App.Helpers
             right.Controls.Add(control);
         }
 
+        /// <summary>
+        /// Sets a control's width and margins.
+        /// </summary>
         private static void Prepare(Control control, int width)
         {
             if (width > 0)
@@ -68,6 +83,9 @@ namespace App.Helpers
             }
         }
 
+        /// <summary>
+        /// Returns the top margin that vertically centres a control.
+        /// </summary>
         private static int TopMargin(Control control)
         {
             return control.Height >= 52 ? 0 : (52 - control.Height) / 2;

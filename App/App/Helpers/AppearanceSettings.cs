@@ -6,12 +6,18 @@ using System.Linq;
 
 namespace App.Helpers
 {
+    /// <summary>
+    /// Light or dark colour theme.
+    /// </summary>
     public enum ThemeMode
     {
         Light,
         Dark
     }
 
+    /// <summary>
+    /// Text size used across the app.
+    /// </summary>
     public enum TextSize
     {
         Small,
@@ -19,6 +25,9 @@ namespace App.Helpers
         Large
     }
 
+    /// <summary>
+    /// A user's appearance choices: theme, accent colour and text size.
+    /// </summary>
     public class AppearanceSettings
     {
         public ThemeMode Mode { get; set; } = ThemeMode.Light;
@@ -32,11 +41,17 @@ namespace App.Helpers
             get { return new AppearanceSettings(); }
         }
 
+        /// <summary>
+        /// Returns a copy of these settings.
+        /// </summary>
         public AppearanceSettings Copy()
         {
             return new AppearanceSettings { Mode = Mode, AccentName = AccentName, Size = Size };
         }
 
+        /// <summary>
+        /// Turns the settings into "key=value" lines for saving.
+        /// </summary>
         public string Serialize()
         {
             return "mode=" + Mode + Environment.NewLine
@@ -44,6 +59,9 @@ namespace App.Helpers
                 + "size=" + Size + Environment.NewLine;
         }
 
+        /// <summary>
+        /// Reads settings saved by Serialize. Unknown or broken values fall back to the defaults.
+        /// </summary>
         public static AppearanceSettings Parse(string text)
         {
             AppearanceSettings settings = Default;
@@ -81,25 +99,40 @@ namespace App.Helpers
         }
     }
 
+    /// <summary>
+    /// Saves and loads appearance settings per user in the local application data folder.
+    /// </summary>
     public class AppearanceStore
     {
         private readonly string folder;
 
+        /// <summary>
+        /// Creates a store in %LocalAppData%\SCAIS.
+        /// </summary>
         public AppearanceStore()
             : this(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SCAIS"))
         {
         }
 
+        /// <summary>
+        /// Creates a store in the given folder (used by tests).
+        /// </summary>
         public AppearanceStore(string folder)
         {
             this.folder = folder;
         }
 
+        /// <summary>
+        /// Returns the settings file path for a user.
+        /// </summary>
         public string PathFor(Guid userId)
         {
             return Path.Combine(folder, "appearance-" + userId.ToString("N", CultureInfo.InvariantCulture) + ".txt");
         }
 
+        /// <summary>
+        /// Loads a user's settings, or the defaults if none are saved.
+        /// </summary>
         public AppearanceSettings Load(Guid userId)
         {
             try
@@ -119,6 +152,9 @@ namespace App.Helpers
             }
         }
 
+        /// <summary>
+        /// Saves a user's settings. Returns false if the file cannot be written.
+        /// </summary>
         public bool Save(Guid userId, AppearanceSettings settings)
         {
             try

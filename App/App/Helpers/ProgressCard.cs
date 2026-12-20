@@ -5,6 +5,9 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
+    /// <summary>
+    /// A card showing a large percentage and a progress bar.
+    /// </summary>
     public class ProgressCard : BrutalPanel
     {
         private readonly Font labelFont = Theme.Mono(8f, FontStyle.Bold);
@@ -12,6 +15,9 @@ namespace App.Helpers
         private string summary = string.Empty;
         private int percent;
 
+        /// <summary>
+        /// Creates the card.
+        /// </summary>
         public ProgressCard()
         {
             FillColor = Theme.Surface;
@@ -37,6 +43,9 @@ namespace App.Helpers
             set { percent = Math.Max(0, Math.Min(100, value)); Invalidate(); }
         }
 
+        /// <summary>
+        /// Releases the card fonts.
+        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -46,6 +55,9 @@ namespace App.Helpers
             base.Dispose(disposing);
         }
 
+        /// <summary>
+        /// Draws the percentage, caption and bar.
+        /// </summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);

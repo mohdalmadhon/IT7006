@@ -6,10 +6,16 @@ using App.Models;
 
 namespace App.Data.Repositories
 {
+    /// <summary>
+    /// Reads and saves semesters.
+    /// </summary>
     public class SemesterRepository : RepositoryBase, IRepository<Semester>
     {
         private const string SelectSemesters = "SELECT ID, year, semester_number, start_date, end_date FROM semesters";
 
+        /// <summary>
+        /// Returns the semester with the given ID.
+        /// </summary>
         public Semester GetById(Guid id)
         {
             return Query("load the semester", connection =>
@@ -22,6 +28,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns every semester in date order.
+        /// </summary>
         public List<Semester> GetAll()
         {
             return Query("load the semesters", connection =>
@@ -39,6 +48,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns the semester that includes today, or null.
+        /// </summary>
         public Semester GetCurrent()
         {
             return Query("find the current semester", connection =>
@@ -52,6 +64,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns the first semester that starts after today, or null.
+        /// </summary>
         public Semester GetNext()
         {
             return Query("find the next semester", connection =>
@@ -65,6 +80,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves a new semester.
+        /// </summary>
         public void Add(Semester item)
         {
             if (item == null)
@@ -88,6 +106,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves changes to a semester.
+        /// </summary>
         public void Update(Semester item)
         {
             if (item == null)
@@ -107,6 +128,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Deletes a semester and its offerings.
+        /// </summary>
         public void Delete(Guid id)
         {
             Execute("delete the semester", connection =>
@@ -123,6 +147,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Creates a semester from a data reader using the given column names.
+        /// </summary>
         internal static Semester Map(SqlDataReader reader, string idColumn = "ID", string yearColumn = "year",
             string numberColumn = "semester_number", string startColumn = "start_date", string endColumn = "end_date")
         {
@@ -136,6 +163,9 @@ namespace App.Data.Repositories
             };
         }
 
+        /// <summary>
+        /// Reads one semester from a command's results.
+        /// </summary>
         private static Semester ReadOne(SqlCommand command)
         {
             using (SqlDataReader reader = command.ExecuteReader())
@@ -144,6 +174,9 @@ namespace App.Data.Repositories
             }
         }
 
+        /// <summary>
+        /// Adds the semester's values as SQL parameters.
+        /// </summary>
         private static void AddParameters(SqlCommand command, Semester semester)
         {
             command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = semester.Id;

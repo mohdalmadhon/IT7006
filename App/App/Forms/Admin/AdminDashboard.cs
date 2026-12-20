@@ -3,8 +3,14 @@ using AdminModel = App.Models.Admin;
 
 namespace App.Forms.Admin
 {
+    /// <summary>
+    /// Main window for administrators, with pages for users, catalog, advisees, offerings and specializations.
+    /// </summary>
     public class AdminDashboard : DashboardShell
     {
+        /// <summary>
+        /// Builds the administrator menu and pages.
+        /// </summary>
         public AdminDashboard(AdminModel admin)
             : base(admin, "Administrator")
         {

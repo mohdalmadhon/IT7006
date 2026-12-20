@@ -12,6 +12,9 @@ using App.Services;
 
 namespace App.Forms.Admin
 {
+    /// <summary>
+    /// Edits the prerequisites and corequisites of one course.
+    /// </summary>
     public class RequisitesDialog : BrutalDialog
     {
         private readonly Course course;
@@ -22,6 +25,9 @@ namespace App.Forms.Admin
         private readonly BrutalComboBox typeBox = new BrutalComboBox();
         private readonly AlertBox errorBox = new AlertBox();
 
+        /// <summary>
+        /// Creates the dialog for a course, with the other courses to pick from.
+        /// </summary>
         public RequisitesDialog(Course course, List<Course> allCourses)
             : base("Requisites · " + course.Code + " " + course.Name, "SAVE RULES", 960)
         {
@@ -97,6 +103,9 @@ namespace App.Forms.Admin
             Refill();
         }
 
+        /// <summary>
+        /// Saves the requisites, replacing the course's old rules.
+        /// </summary>
         protected override bool Save()
         {
             try
@@ -110,6 +119,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Adds the selected course as a requisite after checking it does not create a cycle.
+        /// </summary>
         private void AddRequisite()
         {
             Course required = courseBox.SelectedValue as Course;
@@ -133,6 +145,9 @@ namespace App.Forms.Admin
             Refill();
         }
 
+        /// <summary>
+        /// Removes a requisite from the draft list.
+        /// </summary>
         private void RemoveRequisite(CourseRequisite requisite)
         {
             draft.Remove(requisite);
@@ -140,6 +155,9 @@ namespace App.Forms.Admin
             Refill();
         }
 
+        /// <summary>
+        /// Redraws the list of requisites.
+        /// </summary>
         private void Refill()
         {
             grid.Rows.Clear();
@@ -153,6 +171,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Creates a caption label at a fixed position.
+        /// </summary>
         private static Label Caption(string text, Point location)
         {
             return new Label

@@ -5,17 +5,26 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
+    /// <summary>
+    /// Tests for saving, loading and applying appearance settings.
+    /// </summary>
     [TestClass]
     public class AppearanceTests
     {
         private string folder;
 
+        /// <summary>
+        /// Creates a temporary folder for each test.
+        /// </summary>
         [TestInitialize]
         public void SetUp()
         {
             folder = Path.Combine(Path.GetTempPath(), "scais-tests-" + Guid.NewGuid().ToString("N"));
         }
 
+        /// <summary>
+        /// Resets the theme and deletes the temporary folder.
+        /// </summary>
         [TestCleanup]
         public void TearDown()
         {
@@ -26,6 +35,9 @@ namespace App.Tests
             }
         }
 
+        /// <summary>
+        /// Checks Serialize: then parse, keeps every setting.
+        /// </summary>
         [TestMethod]
         public void Serialize_ThenParse_KeepsEverySetting()
         {
@@ -43,6 +55,9 @@ namespace App.Tests
             Assert.AreEqual(TextSize.Large, parsed.Size);
         }
 
+        /// <summary>
+        /// Checks Parse: with broken text, falls back to defaults.
+        /// </summary>
         [TestMethod]
         public void Parse_WithBrokenText_FallsBackToDefaults()
         {
@@ -53,6 +68,9 @@ namespace App.Tests
             Assert.AreEqual(TextSize.Normal, parsed.Size);
         }
 
+        /// <summary>
+        /// Checks Parse: with null, returns defaults.
+        /// </summary>
         [TestMethod]
         public void Parse_WithNull_ReturnsDefaults()
         {
@@ -61,6 +79,9 @@ namespace App.Tests
             Assert.AreEqual(ThemeMode.Light, parsed.Mode);
         }
 
+        /// <summary>
+        /// Checks Store: save then load, returns same settings for that user.
+        /// </summary>
         [TestMethod]
         public void Store_SaveThenLoad_ReturnsSameSettingsForThatUser()
         {
@@ -74,6 +95,9 @@ namespace App.Tests
             Assert.AreEqual("Green", loaded.AccentName);
         }
 
+        /// <summary>
+        /// Checks Store: load, for user without file, returns defaults.
+        /// </summary>
         [TestMethod]
         public void Store_Load_ForUserWithoutFile_ReturnsDefaults()
         {
@@ -85,6 +109,9 @@ namespace App.Tests
             Assert.AreEqual(ThemeMode.Light, loaded.Mode);
         }
 
+        /// <summary>
+        /// Checks ThemeApply: dark, changes background and text.
+        /// </summary>
         [TestMethod]
         public void ThemeApply_Dark_ChangesBackgroundAndText()
         {
@@ -97,6 +124,9 @@ namespace App.Tests
             Assert.IsTrue(Theme.Main.GetBrightness() > Theme.Background.GetBrightness());
         }
 
+        /// <summary>
+        /// Checks ThemeApply: accent, uses that colour.
+        /// </summary>
         [TestMethod]
         public void ThemeApply_Accent_UsesThatColour()
         {
@@ -105,6 +135,9 @@ namespace App.Tests
             Assert.AreEqual(Theme.AccentColor("Orange"), Theme.Accent);
         }
 
+        /// <summary>
+        /// Checks ThemeApply: unknown accent, falls back to blue.
+        /// </summary>
         [TestMethod]
         public void ThemeApply_UnknownAccent_FallsBackToBlue()
         {

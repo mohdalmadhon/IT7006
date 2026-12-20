@@ -15,6 +15,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Student
 {
+    /// <summary>
+    /// Lets a student choose offered courses for next semester and submit them to their adviser.
+    /// </summary>
     public class CoursePlanPage : DashboardPage, IPageHeading
     {
         private readonly StudentModel student;
@@ -30,6 +33,9 @@ namespace App.Forms.Student
         private AlertBox errorBox;
         private bool locked;
 
+        /// <summary>
+        /// Builds the page. openMyPlans switches to the My Plans page after submitting.
+        /// </summary>
         public CoursePlanPage(StudentModel student, Action openMyPlans)
         {
             this.student = student;
@@ -53,6 +59,9 @@ namespace App.Forms.Student
             get { return adviser == null ? "your adviser" : adviser.GetFullName(); }
         }
 
+        /// <summary>
+        /// Loads the offered courses, the student's record and any plan already submitted.
+        /// </summary>
         private void LoadPlan()
         {
             ClearRows();
@@ -86,6 +95,9 @@ namespace App.Forms.Student
             RefreshPlan();
         }
 
+        /// <summary>
+        /// Builds the card listing courses offered next semester with their eligibility.
+        /// </summary>
         private Control BuildOfferedCard()
         {
             grid = GridStyle.Create(" ", "Code", "Course", "Corequisite", "Status");
@@ -127,6 +139,9 @@ namespace App.Forms.Student
             return Card("Offered courses", grid);
         }
 
+        /// <summary>
+        /// Builds the card showing the courses chosen for the plan.
+        /// </summary>
         private Control BuildPlanCard()
         {
             Panel body = new Panel { BackColor = Theme.Surface };
@@ -188,6 +203,9 @@ namespace App.Forms.Student
             return Card("Your plan", body);
         }
 
+        /// <summary>
+        /// Builds the message describing the state of the plan (draft, submitted, approved or declined).
+        /// </summary>
         private AlertBox StatusAlert()
         {
             if (adviser == null)
@@ -213,6 +231,9 @@ namespace App.Forms.Student
                 "Submitted " + existing.SubmittedAt.ToString("d MMM yyyy") + ". You can change it and submit again until it's reviewed.");
         }
 
+        /// <summary>
+        /// Updates the plan card after a course is added or removed.
+        /// </summary>
         private void RefreshPlan()
         {
             List<Course> chosen = ChosenCourses();
@@ -221,11 +242,17 @@ namespace App.Forms.Student
             errorBox.Visible = false;
         }
 
+        /// <summary>
+        /// Returns the courses currently ticked for the plan.
+        /// </summary>
         private List<Course> ChosenCourses()
         {
             return data.Offered.Where(c => selected.Contains(c.Id)).OrderBy(c => c.Code).ToList();
         }
 
+        /// <summary>
+        /// Shows an error message above the plan.
+        /// </summary>
         private void ShowError(string title, string details)
         {
             errorBox.Title = title;
@@ -233,6 +260,9 @@ namespace App.Forms.Student
             errorBox.Visible = true;
         }
 
+        /// <summary>
+        /// Checks the chosen courses and submits the plan for adviser review.
+        /// </summary>
         private void Submit()
         {
             List<Course> chosen = ChosenCourses();
@@ -242,7 +272,9 @@ namespace App.Forms.Student
                 return;
             }
 
+            // Check the whole plan at once so corequisites chosen together are accepted.
             List<EligibilityResult> results = data.CheckPlan(chosen);
+            // !r.PrerequisitesMet).ToList(); => Missing prerequisites block the plan; the student can remove those courses in one step.
             List<EligibilityResult> blocked = results.Where(r => !r.PrerequisitesMet).ToList();
             if (blocked.Count > 0)
             {
@@ -267,6 +299,7 @@ namespace App.Forms.Student
                 return;
             }
 
+            // !r.CorequisitesMet); => A missing corequisite only needs adding, so offer to add it instead of blocking.
             EligibilityResult needsCorequisite = results.FirstOrDefault(r => !r.CorequisitesMet);
             if (needsCorequisite != null)
             {
@@ -305,6 +338,9 @@ namespace App.Forms.Student
             }
         }
 
+        /// <summary>
+        /// Offers to add a missing corequisite to the plan.
+        /// </summary>
         private void HandleCorequisite(EligibilityResult result)
         {
             Course missing = result.Corequisites.First(c => !c.IsMet).RequiredCourse;
@@ -338,6 +374,9 @@ namespace App.Forms.Student
             RefreshPlan();
         }
 
+        /// <summary>
+        /// Returns the list of missing requisites as readable text.
+        /// </summary>
         private string MissingText(EligibilityResult result)
         {
             if (result.BlockedReason != null)
@@ -349,6 +388,9 @@ namespace App.Forms.Student
                 + (data.Context.IsTaking(c.RequiredCourse.Id) ? " (in progress)" : " (not completed)")));
         }
 
+        /// <summary>
+        /// Returns the eligibility result stored in a grid row.
+        /// </summary>
         private static EligibilityResult Tagged(DataGridViewRow row)
         {
             return GridStyle.TagOf<EligibilityResult>(row);

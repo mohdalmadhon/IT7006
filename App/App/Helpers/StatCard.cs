@@ -3,6 +3,9 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
+    /// <summary>
+    /// A card showing one figure with a caption and note. It can open another page when clicked.
+    /// </summary>
     public class StatCard : BrutalPanel
     {
         private readonly Font captionFont = Theme.Mono(8f, FontStyle.Bold);
@@ -14,6 +17,9 @@ namespace App.Helpers
         private bool clickable;
         private bool hovering;
 
+        /// <summary>
+        /// Creates the card.
+        /// </summary>
         public StatCard()
         {
             FillColor = Theme.Surface;
@@ -50,6 +56,9 @@ namespace App.Helpers
             }
         }
 
+        /// <summary>
+        /// Shows the hover colour when the card is clickable.
+        /// </summary>
         protected override void OnMouseEnter(System.EventArgs e)
         {
             hovering = true;
@@ -60,6 +69,9 @@ namespace App.Helpers
             base.OnMouseEnter(e);
         }
 
+        /// <summary>
+        /// Removes the hover colour.
+        /// </summary>
         protected override void OnMouseLeave(System.EventArgs e)
         {
             hovering = false;
@@ -67,6 +79,9 @@ namespace App.Helpers
             base.OnMouseLeave(e);
         }
 
+        /// <summary>
+        /// Releases the card fonts.
+        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -78,6 +93,9 @@ namespace App.Helpers
             base.Dispose(disposing);
         }
 
+        /// <summary>
+        /// Draws the caption, value, note and the arrow for clickable cards.
+        /// </summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);

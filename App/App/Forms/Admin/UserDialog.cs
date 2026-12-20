@@ -13,6 +13,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Admin
 {
+    /// <summary>
+    /// Adds or edits a user account. The fields shown depend on the role.
+    /// </summary>
     public class UserDialog : BrutalDialog
     {
         private static readonly string[] DateFormats = { "dd/MM/yyyy", "d/M/yyyy" };
@@ -42,6 +45,9 @@ namespace App.Forms.Admin
         private readonly FieldSlot birthSlot;
         private readonly FieldSlot passwordSlot;
 
+        /// <summary>
+        /// Creates the dialog. existing is null when adding a new user.
+        /// </summary>
         public UserDialog(User existing, List<User> allUsers, List<Specialization> specializations, List<Department> departments)
             : base(existing == null ? "Add user" : "Edit user", existing == null ? "CREATE USER" : "SAVE CHANGES", 860)
         {
@@ -85,6 +91,9 @@ namespace App.Forms.Admin
             get { return roleBox.SelectedValue is UserType ? (UserType)roleBox.SelectedValue : UserType.Student; }
         }
 
+        /// <summary>
+        /// Fills the fields from the user being edited.
+        /// </summary>
         private void LoadExisting()
         {
             firstNameBox.Text = existing.FirstName;
@@ -109,6 +118,9 @@ namespace App.Forms.Admin
             idBox.Enabled = false;
         }
 
+        /// <summary>
+        /// Shows the fields that belong to the selected role.
+        /// </summary>
         private void ApplyRole()
         {
             UserType role = SelectedRole;
@@ -142,6 +154,9 @@ namespace App.Forms.Admin
             idSlot.ClearError();
         }
 
+        /// <summary>
+        /// Validates every field and saves the user.
+        /// </summary>
         protected override bool Save()
         {
             UserType role = SelectedRole;
@@ -312,6 +327,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Creates the right User subclass for the chosen role.
+        /// </summary>
         private static User CreateUser(UserType role, string personId)
         {
             switch (role)
@@ -325,6 +343,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Returns true if another user already has this student or adviser ID.
+        /// </summary>
         private bool IdTaken(UserType role, string personId)
         {
             if (role == UserType.Student)
@@ -334,6 +355,9 @@ namespace App.Forms.Admin
             return allUsers.OfType<AdviserModel>().Any(a => a.AdviserId == personId);
         }
 
+        /// <summary>
+        /// Checks a name field and shows an error if it is not valid.
+        /// </summary>
         private static bool CheckName(FieldSlot slot, string value, string label)
         {
             if (InputValidator.IsEmpty(value))
@@ -348,6 +372,9 @@ namespace App.Forms.Admin
             return true;
         }
 
+        /// <summary>
+        /// Shows an error under a field and keeps the dialog open.
+        /// </summary>
         private static bool Fail(FieldSlot slot, string message)
         {
             slot.ShowError(message);

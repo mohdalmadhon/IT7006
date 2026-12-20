@@ -11,8 +11,14 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Adviser
 {
+    /// <summary>
+    /// Adviser home page: advisee counts, plans waiting for review and a list of advisees.
+    /// </summary>
     public class AdviserHomePage : DashboardPage
     {
+        /// <summary>
+        /// Builds the adviser home page. The stat cards and card buttons use navigate to open other pages.
+        /// </summary>
         public AdviserHomePage(AdviserModel adviser, Action<int> navigate)
         {
             CoursePlanRepository planRepository = new CoursePlanRepository();
@@ -52,6 +58,9 @@ namespace App.Forms.Adviser
             AddColumns(52f, pendingCard, adviseesCard);
         }
 
+        /// <summary>
+        /// Builds the card listing plans that are waiting for a decision.
+        /// </summary>
         private static Control BuildPendingCard(List<CoursePlan> pending)
         {
             DataGridView grid = GridStyle.Create("Student", "Student ID", "Courses", "Submitted");
@@ -72,6 +81,9 @@ namespace App.Forms.Adviser
             return Card("Plans waiting for you", body);
         }
 
+        /// <summary>
+        /// Builds the card listing the adviser's advisees with their track.
+        /// </summary>
         private static Control BuildAdviseesCard(List<StudentModel> advisees, Dictionary<Guid, string> tracks)
         {
             DataGridView grid = GridStyle.Create("Student ID", "Name", "Track");

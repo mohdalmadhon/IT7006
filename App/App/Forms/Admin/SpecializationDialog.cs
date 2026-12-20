@@ -9,12 +9,18 @@ using App.Models;
 
 namespace App.Forms.Admin
 {
+    /// <summary>
+    /// Adds a new specialization track.
+    /// </summary>
     public class SpecializationDialog : BrutalDialog
     {
         private readonly List<Specialization> existing;
         private readonly BrutalTextBox nameBox = TextField("e.g. Data Science", 45);
         private readonly FieldSlot nameSlot;
 
+        /// <summary>
+        /// Creates the dialog. existing is used to stop duplicate names.
+        /// </summary>
         public SpecializationDialog(List<Specialization> existing)
             : base("Add specialization", "ADD", 640)
         {
@@ -24,6 +30,9 @@ namespace App.Forms.Admin
 
         public Specialization CreatedSpecialization { get; private set; }
 
+        /// <summary>
+        /// Validates the name and saves the specialization.
+        /// </summary>
         protected override bool Save()
         {
             string name = nameBox.Text.Trim();

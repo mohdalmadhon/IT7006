@@ -5,10 +5,16 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
+    /// <summary>
+    /// A read-only box showing an adviser's remarks.
+    /// </summary>
     public class RemarksBox : Control
     {
         private readonly Font font = Theme.Sans(10f);
 
+        /// <summary>
+        /// Creates the remarks box.
+        /// </summary>
         public RemarksBox()
         {
             SetStyle(ControlStyles.UserPaint
@@ -19,12 +25,18 @@ namespace App.Forms.Common
             Height = 84;
         }
 
+        /// <summary>
+        /// Redraws the box when the remarks change.
+        /// </summary>
         protected override void OnTextChanged(System.EventArgs e)
         {
             Invalidate();
             base.OnTextChanged(e);
         }
 
+        /// <summary>
+        /// Releases the fonts used by the box.
+        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -34,6 +46,9 @@ namespace App.Forms.Common
             base.Dispose(disposing);
         }
 
+        /// <summary>
+        /// Draws the remarks with a border.
+        /// </summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.Clear(BackColor);

@@ -12,6 +12,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Admin
 {
+    /// <summary>
+    /// Lists user accounts and lets the administrator add, edit and delete them.
+    /// </summary>
     public class UserAccountsPage : DashboardPage
     {
         private static readonly UserType?[] RoleFilters = { null, UserType.Student, UserType.Adviser, UserType.Admin };
@@ -24,6 +27,9 @@ namespace App.Forms.Admin
         private List<Specialization> specializations = new List<Specialization>();
         private List<Department> departments = new List<Department>();
 
+        /// <summary>
+        /// Builds the page. currentAdmin is used to stop administrators deleting their own account.
+        /// </summary>
         public UserAccountsPage(AdminModel currentAdmin)
         {
             this.currentAdmin = currentAdmin;
@@ -79,6 +85,9 @@ namespace App.Forms.Admin
             Reload();
         }
 
+        /// <summary>
+        /// Reloads users, specializations and departments from the database.
+        /// </summary>
         private void Reload()
         {
             users = new UserRepository().GetAll();
@@ -87,6 +96,9 @@ namespace App.Forms.Admin
             Refill();
         }
 
+        /// <summary>
+        /// Refills the user grid using the current search and role filter.
+        /// </summary>
         private void Refill()
         {
             UserType? role = RoleFilters[Math.Max(0, roleToggle.SelectedIndex)];
@@ -103,6 +115,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Opens the dialog to add a new user or edit an existing one.
+        /// </summary>
         private void OpenDialog(User user)
         {
             using (UserDialog dialog = new UserDialog(user, users, specializations, departments))
@@ -116,6 +131,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Asks for confirmation and deletes a user account.
+        /// </summary>
         private void DeleteUser(User user)
         {
             if (currentAdmin != null && user.Id == currentAdmin.Id)
@@ -152,6 +170,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Returns the readable name of a role.
+        /// </summary>
         private static string RoleText(UserType type)
         {
             switch (type)
@@ -165,6 +186,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Returns the track or department shown next to a user.
+        /// </summary>
         private static string GroupText(User user, Dictionary<Guid, string> tracks, Dictionary<Guid, string> groups)
         {
             string name;

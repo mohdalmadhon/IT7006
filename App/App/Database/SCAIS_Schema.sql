@@ -1,3 +1,5 @@
+﻿-- SCAIS database schema (SQL Server LocalDB, third normal form).
+-- Tables are dropped in reverse dependency order so the script can be run again.
 
 DROP TABLE IF EXISTS course_plan_items;
 DROP TABLE IF EXISTS course_plan;
@@ -15,11 +17,13 @@ DROP TABLE IF EXISTS addresses;
 DROP TABLE IF EXISTS users;
 DROP TABLE IF EXISTS users_type;
 
+-- Lookup table of roles: 1 admin, 2 adviser, 3 student.
 CREATE TABLE users_type (
 	ID INT PRIMARY KEY,
 	type_name VARCHAR(15) NOT NULL UNIQUE
 );
 
+-- Every account. password holds a SHA-256 hash, never the plain password.
 CREATE TABLE users (
 	ID UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 	first_name VARCHAR(15) NOT NULL,
@@ -32,6 +36,7 @@ CREATE TABLE users (
 	FOREIGN KEY (user_type_id) REFERENCES users_type(ID)
 );
 
+-- Postal addresses, one or more per user.
 CREATE TABLE addresses (
 	ID UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 	user_id UNIQUEIDENTIFIER NOT NULL,
@@ -41,6 +46,7 @@ CREATE TABLE addresses (
 	FOREIGN KEY (user_id) REFERENCES users(ID)
 );
 
+-- 24-hour login sessions. token holds a SHA-256 hash of the token saved on the user's computer.
 CREATE TABLE sessions (
 	ID UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 	user_id UNIQUEIDENTIFIER NOT NULL,
@@ -50,16 +56,19 @@ CREATE TABLE sessions (
 	FOREIGN KEY (user_id) REFERENCES users(ID)
 );
 
+-- University departments that advisers belong to.
 CREATE TABLE departments (
 	ID UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 	name VARCHAR(60) NOT NULL UNIQUE
 );
 
+-- Specialization tracks such as Programming, Networking, Cybersecurity and Database.
 CREATE TABLE specializations (
 	ID UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 	name VARCHAR(45) NOT NULL UNIQUE
 );
 
+-- Adviser details for users with the adviser role (one row per adviser user).
 CREATE TABLE advisers (
 	ID VARCHAR(20) PRIMARY KEY,             
 	user_id UNIQUEIDENTIFIER NOT NULL UNIQUE,
@@ -68,6 +77,7 @@ CREATE TABLE advisers (
 	FOREIGN KEY (department_id) REFERENCES departments(ID)
 );
 
+-- Student details for users with the student role. adviser_id is NULL until an adviser is assigned.
 CREATE TABLE students (
 	ID VARCHAR(20) PRIMARY KEY,               
 	user_id UNIQUEIDENTIFIER NOT NULL UNIQUE,
@@ -78,6 +88,7 @@ CREATE TABLE students (
 	FOREIGN KEY (adviser_id) REFERENCES advisers(ID)
 );
 
+-- Course catalog. A NULL specialization means a core course shared by every track.
 CREATE TABLE courses (
 	ID UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 	name VARCHAR(45) NOT NULL UNIQUE,
@@ -86,6 +97,7 @@ CREATE TABLE courses (
 	FOREIGN KEY (specialization) REFERENCES specializations(ID)
 );
 
+-- Requisite rules between courses: PRE must be completed first, CO can be taken in the same semester.
 CREATE TABLE course_prerequisite (
 	course_id UNIQUEIDENTIFIER NOT NULL,
 	prereq_course_id UNIQUEIDENTIFIER NOT NULL,
@@ -96,6 +108,7 @@ CREATE TABLE course_prerequisite (
 	FOREIGN KEY (prereq_course_id) REFERENCES courses(ID)
 );
 
+-- Academic semesters. semester_number 1 is spring and 2 is fall.
 CREATE TABLE semesters (
 	ID UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 	year INT NOT NULL,
@@ -106,6 +119,7 @@ CREATE TABLE semesters (
 	CHECK (end_date > start_date)
 );
 
+-- Which courses are offered in which semester.
 CREATE TABLE course_offerings (
 	course_id UNIQUEIDENTIFIER NOT NULL,
 	semester_id UNIQUEIDENTIFIER NOT NULL,
@@ -114,6 +128,7 @@ CREATE TABLE course_offerings (
 	FOREIGN KEY (semester_id) REFERENCES semesters(ID)
 );
 
+-- Each student's attempt at a course in a semester, with grade and status.
 CREATE TABLE enrollments (
 	ID UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 	course_id UNIQUEIDENTIFIER NOT NULL,
@@ -127,6 +142,7 @@ CREATE TABLE enrollments (
 	FOREIGN KEY (semester_id) REFERENCES semesters(ID)
 );
 
+-- A student's course plan for a semester. status is NULL while it waits for the adviser.
 CREATE TABLE course_plan (
 	ID UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
 	semester_id UNIQUEIDENTIFIER NOT NULL,
@@ -138,6 +154,7 @@ CREATE TABLE course_plan (
 	FOREIGN KEY (student_id) REFERENCES students(ID)
 );
 
+-- The courses inside each course plan.
 CREATE TABLE course_plan_items (
 	plan_id UNIQUEIDENTIFIER NOT NULL,
 	course_id UNIQUEIDENTIFIER NOT NULL,

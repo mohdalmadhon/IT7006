@@ -14,6 +14,9 @@ using AdviserModel = App.Models.Adviser;
 
 namespace App.Forms.Adviser
 {
+    /// <summary>
+    /// Lists plans waiting for review and lets the adviser approve, modify or decline them.
+    /// </summary>
     public class ReviewPlansPage : DashboardPage, IPageHeading
     {
         private readonly AdviserModel adviser;
@@ -25,6 +28,9 @@ namespace App.Forms.Adviser
         private Dictionary<Guid, string> tracks = new Dictionary<Guid, string>();
         private int filter;
 
+        /// <summary>
+        /// Builds the page. decided is called after a decision so the menu badge can update.
+        /// </summary>
         public ReviewPlansPage(AdviserModel adviser, Action decided)
         {
             this.adviser = adviser;
@@ -37,6 +43,9 @@ namespace App.Forms.Adviser
 
         public string Subtitle { get; private set; }
 
+        /// <summary>
+        /// Loads the adviser's pending plans from the database.
+        /// </summary>
         private void LoadPlans()
         {
             plans = new CoursePlanRepository().GetByAdviser(adviser.AdviserId);
@@ -46,6 +55,9 @@ namespace App.Forms.Adviser
             tracks = new SpecializationRepository().GetAll().ToDictionary(s => s.Id, s => s.Name);
         }
 
+        /// <summary>
+        /// Returns the full course objects (with requisites) for the courses in a plan.
+        /// </summary>
         private List<Course> FullCourses(CoursePlan plan)
         {
             return plan.Courses.Select(c =>
@@ -55,11 +67,17 @@ namespace App.Forms.Adviser
             }).ToList();
         }
 
+        /// <summary>
+        /// Runs the eligibility rules on every course in a plan.
+        /// </summary>
         private List<EligibilityResult> Check(CoursePlan plan)
         {
             return validator.CheckPlan(FullCourses(plan), new EligibilityContext(enrollments[plan.Student.StudentId]));
         }
 
+        /// <summary>
+        /// Shows the list of pending plans.
+        /// </summary>
         private void ShowList()
         {
             ClearRows();
@@ -125,6 +143,9 @@ namespace App.Forms.Adviser
             RefreshHeading();
         }
 
+        /// <summary>
+        /// Shows one plan with its eligibility checks and the decision buttons.
+        /// </summary>
         private void ShowReview(CoursePlan plan)
         {
             ClearRows();
@@ -143,6 +164,9 @@ namespace App.Forms.Adviser
             RefreshHeading();
         }
 
+        /// <summary>
+        /// Builds the card listing the requested courses and whether each passes the rules.
+        /// </summary>
         private Control BuildRequestedCard(CoursePlan plan, List<EligibilityResult> results)
         {
             Panel body = new Panel { BackColor = Theme.Surface };
@@ -219,6 +243,9 @@ namespace App.Forms.Adviser
             return Card("Requested courses", body);
         }
 
+        /// <summary>
+        /// Builds the card summarising the student's record next to the plan.
+        /// </summary>
         private Control BuildSummaryCard(CoursePlan plan, List<Enrollment> history)
         {
             List<Course> curriculum = StudentProgress.CurriculumFor(plan.Student.SpecializationId, courses.Values);
@@ -254,8 +281,12 @@ namespace App.Forms.Adviser
             return Card("Student summary", body);
         }
 
+        /// <summary>
+        /// Approves the plan with the given remarks, refusing if any course breaks a rule.
+        /// </summary>
         private void Approve(CoursePlan plan, List<EligibilityResult> results, string remarks)
         {
+            // r.IsEligible) => Warn the adviser in the confirmation if any course failed the eligibility check.
             string note = results.All(r => r.IsEligible)
                 ? "The student will see your decision and remarks."
                 : "Some courses didn't pass the eligibility check.";
@@ -270,6 +301,9 @@ namespace App.Forms.Adviser
             Save(plan, "Plan approved", plan.Student.FirstName + " can now register these courses.");
         }
 
+        /// <summary>
+        /// Declines the plan with the adviser's remarks.
+        /// </summary>
         private void Decline(CoursePlan plan, string remarks)
         {
             using (DeclinePlanDialog dialog = new DeclinePlanDialog(remarks))
@@ -283,6 +317,9 @@ namespace App.Forms.Adviser
             Save(plan, "Plan declined", plan.Student.FirstName + " will see your remarks and can submit a revised plan.");
         }
 
+        /// <summary>
+        /// Opens the modify dialog so the adviser can change the plan before approving it.
+        /// </summary>
         private void Modify(CoursePlan plan)
         {
             PlanningData data = null;
@@ -308,6 +345,9 @@ namespace App.Forms.Adviser
             Save(plan, "Plan changed and approved", plan.Student.FirstName + " will see the new courses and your reason.");
         }
 
+        /// <summary>
+        /// Saves the decision, shows a confirmation toast and returns to the list.
+        /// </summary>
         private void Save(CoursePlan plan, string title, string message)
         {
             try
@@ -332,6 +372,9 @@ namespace App.Forms.Adviser
             ShowList();
         }
 
+        /// <summary>
+        /// Creates a small caption label.
+        /// </summary>
         private static Label Caption(string text)
         {
             return new Label
@@ -346,6 +389,9 @@ namespace App.Forms.Adviser
             };
         }
 
+        /// <summary>
+        /// Creates a decision button with the given colours.
+        /// </summary>
         private static BrutalButton ActionButton(string text, Color fill, Color textColor, int left)
         {
             return new BrutalButton

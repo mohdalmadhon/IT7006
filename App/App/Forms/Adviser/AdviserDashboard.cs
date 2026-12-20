@@ -6,12 +6,18 @@ using AdviserModel = App.Models.Adviser;
 
 namespace App.Forms.Adviser
 {
+    /// <summary>
+    /// Main window for advisers, with pages for advisees, recommendations, plan reviews and reports.
+    /// </summary>
     public class AdviserDashboard : DashboardShell
     {
         private const int ReviewPlansIndex = 3;
 
         private readonly string adviserId;
 
+        /// <summary>
+        /// Builds the adviser menu and pages.
+        /// </summary>
         public AdviserDashboard(AdviserModel adviser)
             : base(adviser, "Adviser")
         {
@@ -33,6 +39,9 @@ namespace App.Forms.Adviser
             RefreshReviewBadge();
         }
 
+        /// <summary>
+        /// Updates the number of plans waiting for review shown next to "Review Plans".
+        /// </summary>
         public void RefreshReviewBadge()
         {
             try

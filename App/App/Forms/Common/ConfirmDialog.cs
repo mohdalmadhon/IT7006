@@ -4,13 +4,22 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
+    /// <summary>
+    /// Asks the user to confirm an action, with an optional warning.
+    /// </summary>
     public class ConfirmDialog : BrutalDialog
     {
+        /// <summary>
+        /// Creates a confirmation dialog.
+        /// </summary>
         public ConfirmDialog(string title, string message, string warning, string confirmText)
             : this(title, message, warning, confirmText, true)
         {
         }
 
+        /// <summary>
+        /// Creates a confirmation dialog; danger shows the confirm button in red.
+        /// </summary>
         public ConfirmDialog(string title, string message, string warning, string confirmText, bool danger)
             : base(title, confirmText, 700)
         {
@@ -44,11 +53,17 @@ namespace App.Forms.Common
             BodyHeight = 218;
         }
 
+        /// <summary>
+        /// Shows a confirmation dialog and returns true if the user confirms.
+        /// </summary>
         public static bool Ask(IWin32Window owner, string title, string message, string warning, string confirmText)
         {
             return Ask(owner, title, message, warning, confirmText, true);
         }
 
+        /// <summary>
+        /// Shows a confirmation dialog, optionally styled as dangerous, and returns true if the user confirms.
+        /// </summary>
         public static bool Ask(IWin32Window owner, string title, string message, string warning, string confirmText, bool danger)
         {
             using (ConfirmDialog dialog = new ConfirmDialog(title, message, warning, confirmText, danger))

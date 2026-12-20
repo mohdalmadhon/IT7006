@@ -7,6 +7,9 @@ using App.Models;
 
 namespace App.Data.Repositories
 {
+    /// <summary>
+    /// Reads and saves courses, their requisites and their semester offerings.
+    /// </summary>
     public class CourseRepository : RepositoryBase, IRepository<Course>
     {
         private const string SelectCourses =
@@ -14,6 +17,9 @@ namespace App.Data.Repositories
               FROM courses c
               LEFT JOIN specializations sp ON sp.ID = c.specialization";
 
+        /// <summary>
+        /// Returns the course with the given ID, with its requisites.
+        /// </summary>
         public Course GetById(Guid id)
         {
             return Query("load the course", connection =>
@@ -28,6 +34,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns every course with its requisites.
+        /// </summary>
         public List<Course> GetAll()
         {
             return Query("load the course catalog", connection =>
@@ -41,6 +50,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns the core courses and the courses of the given specialization.
+        /// </summary>
         public List<Course> GetCurriculum(Guid specializationId)
         {
             return Query("load the curriculum", connection =>
@@ -56,6 +68,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns the courses offered in a semester.
+        /// </summary>
         public List<Course> GetOfferedCourses(Semester semester)
         {
             if (semester == null)
@@ -76,6 +91,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves a new course.
+        /// </summary>
         public void Add(Course item)
         {
             if (item == null)
@@ -98,6 +116,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves changes to a course.
+        /// </summary>
         public void Update(Course item)
         {
             if (item == null)
@@ -116,6 +137,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Deletes a course with its requisites and offerings.
+        /// </summary>
         public void Delete(Guid id)
         {
             Execute("delete the course", connection =>
@@ -133,6 +157,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves a new requisite for a course.
+        /// </summary>
         public void AddRequisite(Course course, CourseRequisite requisite)
         {
             if (course == null)
@@ -157,6 +184,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Replaces all of a course's requisites in one transaction.
+        /// </summary>
         public void ReplaceRequisites(Course course, IEnumerable<CourseRequisite> requisites)
         {
             if (course == null)
@@ -199,6 +229,9 @@ namespace App.Data.Repositories
             course.Requisites.AddRange(list);
         }
 
+        /// <summary>
+        /// Replaces all of a semester's offerings in one transaction.
+        /// </summary>
         public void ReplaceOfferings(Semester semester, IEnumerable<Course> courses)
         {
             if (semester == null)
@@ -233,6 +266,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Offers a course in a semester.
+        /// </summary>
         public void AddOffering(Course course, Semester semester)
         {
             if (course == null)
@@ -257,6 +293,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Creates a course from a data reader using the given column names.
+        /// </summary>
         internal static Course MapCourse(SqlDataReader reader, string idColumn, string codeColumn, string nameColumn, string specializationColumn)
         {
             return new Course
@@ -268,6 +307,9 @@ namespace App.Data.Repositories
             };
         }
 
+        /// <summary>
+        /// Reads courses from a command's results.
+        /// </summary>
         private static List<Course> ReadCourses(SqlCommand command)
         {
             List<Course> courses = new List<Course>();
@@ -290,6 +332,9 @@ namespace App.Data.Repositories
             return courses;
         }
 
+        /// <summary>
+        /// Loads the requisites for each course.
+        /// </summary>
         private static void LoadRequisites(SqlConnection connection, List<Course> courses)
         {
             if (courses.Count == 0)
@@ -321,6 +366,9 @@ namespace App.Data.Repositories
             }
         }
 
+        /// <summary>
+        /// Adds the course's values as SQL parameters.
+        /// </summary>
         private static void AddCourseParameters(SqlCommand command, Course course)
         {
             command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = course.Id;

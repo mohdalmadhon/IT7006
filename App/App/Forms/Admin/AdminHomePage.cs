@@ -11,8 +11,14 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Admin
 {
+    /// <summary>
+    /// Administrator home page: counts of users and courses, and items that need attention.
+    /// </summary>
     public class AdminHomePage : DashboardPage
     {
+        /// <summary>
+        /// Builds the administrator home page. The stat cards and card buttons use navigate to open other pages.
+        /// </summary>
         public AdminHomePage(Action<int> navigate)
         {
             List<User> users = new UserRepository().GetAll();
@@ -38,6 +44,9 @@ namespace App.Forms.Admin
             AddColumns(45f, attentionCard, unassignedCard);
         }
 
+        /// <summary>
+        /// Builds the card listing things the administrator should look at, such as unassigned students.
+        /// </summary>
         private static Control BuildAttentionCard(int unassignedCount, Semester next, int offered)
         {
             Panel body = new Panel { BackColor = Theme.Surface };
@@ -57,6 +66,9 @@ namespace App.Forms.Admin
             return Card("Needs attention", body);
         }
 
+        /// <summary>
+        /// Builds the card listing students without an adviser.
+        /// </summary>
         private static Control BuildUnassignedCard(List<StudentModel> unassigned, Dictionary<Guid, string> tracks)
         {
             DataGridView grid = GridStyle.Create("Student ID", "Name", "Track", "Email");

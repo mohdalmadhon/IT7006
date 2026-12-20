@@ -2,6 +2,9 @@
 
 namespace App.Models
 {
+    /// <summary>
+    /// A login session stored in the database. Only a hash of the token is kept.
+    /// </summary>
     public class UserSession
     {
         public Guid Id { get; set; }

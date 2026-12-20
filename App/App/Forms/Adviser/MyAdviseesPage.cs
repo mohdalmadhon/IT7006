@@ -12,6 +12,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Adviser
 {
+    /// <summary>
+    /// Lists the adviser's advisees and shows one advisee's record, track progress and plan.
+    /// </summary>
     public class MyAdviseesPage : DashboardPage, IPageHeading
     {
         private readonly List<StudentModel> advisees;
@@ -24,6 +27,9 @@ namespace App.Forms.Adviser
         private string searchText = string.Empty;
         private object trackFilter;
 
+        /// <summary>
+        /// Builds the page and shows the advisee list.
+        /// </summary>
         public MyAdviseesPage(AdviserModel adviser)
         {
             advisees = new UserRepository().GetStudentsByAdviser(adviser.AdviserId);
@@ -56,6 +62,9 @@ namespace App.Forms.Adviser
 
         public string Subtitle { get; private set; }
 
+        /// <summary>
+        /// Shows the list of advisees with a search box.
+        /// </summary>
         private void ShowList()
         {
             ClearRows();
@@ -130,6 +139,9 @@ namespace App.Forms.Adviser
             RefreshHeading();
         }
 
+        /// <summary>
+        /// Shows one advisee's details: academic history, specialization progress and current plan.
+        /// </summary>
         private void ShowStudent(StudentModel student)
         {
             ClearRows();
@@ -161,6 +173,9 @@ namespace App.Forms.Adviser
             RefreshHeading();
         }
 
+        /// <summary>
+        /// Calculates the advisee's progress through their specialization curriculum.
+        /// </summary>
         private StudentProgress ProgressOf(StudentModel student)
         {
             return StudentProgress.Calculate(
@@ -168,12 +183,18 @@ namespace App.Forms.Adviser
                 enrollments[student.StudentId]);
         }
 
+        /// <summary>
+        /// Returns the name of the advisee's specialization.
+        /// </summary>
         private string TrackName(StudentModel student)
         {
             string name;
             return tracks.TryGetValue(student.SpecializationId, out name) ? name : "-";
         }
 
+        /// <summary>
+        /// Returns a short text describing the advisee's plan for next semester.
+        /// </summary>
         private string PlanStatusText(StudentModel student)
         {
             CoursePlan plan;

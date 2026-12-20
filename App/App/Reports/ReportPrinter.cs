@@ -8,6 +8,9 @@ using System.Windows.Forms;
 
 namespace App.Reports
 {
+    /// <summary>
+    /// Prints a report or saves it as a PDF using "Microsoft Print to PDF".
+    /// </summary>
     public class ReportPrinter : IDisposable
     {
         public const string PdfPrinterName = "Microsoft Print to PDF";
@@ -24,6 +27,9 @@ namespace App.Reports
         private int pageNumber;
         private bool headerDone;
 
+        /// <summary>
+        /// Prepares a printer for the given report.
+        /// </summary>
         public ReportPrinter(ReportDocument report)
         {
             this.report = report ?? throw new ArgumentNullException(nameof(report));
@@ -44,6 +50,9 @@ namespace App.Reports
             get { return PrinterSettings.InstalledPrinters.Cast<string>().Any(p => p == PdfPrinterName); }
         }
 
+        /// <summary>
+        /// Shows the Windows print dialog and prints if the user confirms. Returns true if the report was printed.
+        /// </summary>
         public bool ShowPrintDialog(IWin32Window owner)
         {
             using (PrintDialog dialog = new PrintDialog { Document = document, UseEXDialog = true })
@@ -57,6 +66,9 @@ namespace App.Reports
             }
         }
 
+        /// <summary>
+        /// Saves the report as a PDF file at the given path.
+        /// </summary>
         public void ExportPdf(string path)
         {
             if (string.IsNullOrWhiteSpace(path))
@@ -81,6 +93,9 @@ namespace App.Reports
             document.Print();
         }
 
+        /// <summary>
+        /// Releases the print document and fonts.
+        /// </summary>
         public void Dispose()
         {
             document.Dispose();
@@ -91,6 +106,9 @@ namespace App.Reports
             cellFont.Dispose();
         }
 
+        /// <summary>
+        /// Draws one page of the report and tells Windows whether more pages follow.
+        /// </summary>
         private void PrintPage(object sender, PrintPageEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -98,6 +116,7 @@ namespace App.Reports
             float y = area.Top;
             pageNumber++;
 
+            // The title, subtitle and summary facts are printed once, at the top of the first page.
             if (!headerDone)
             {
                 g.DrawString(report.Title, titleFont, Brushes.Black, area.Left, y);
@@ -114,6 +133,7 @@ namespace App.Reports
 
                 if (report.Facts.Count > 0)
                 {
+                    // Facts are laid out four to a row.
                     float columnWidth = area.Width / (float)Math.Min(4, report.Facts.Count);
                     for (int i = 0; i < report.Facts.Count; i++)
                     {
@@ -131,12 +151,14 @@ namespace App.Reports
                 headerDone = true;
             }
 
+            // tableIndex and rowIndex remember where the last page stopped, so the next page continues from there.
             while (tableIndex < report.Tables.Count)
             {
                 ReportTable table = report.Tables[tableIndex];
                 float rowHeight = cellFont.GetHeight(g) + 10;
                 if (rowIndex == 0)
                 {
+                    // Don't start a table at the bottom of a page with room for only its title; move it to the next page.
                     if (y + headingFont.GetHeight(g) + rowHeight * 3 > area.Bottom)
                     {
                         e.HasMorePages = true;
@@ -157,6 +179,7 @@ namespace App.Reports
 
                 while (rowIndex < table.Rows.Count)
                 {
+                    // The page is full: ask Windows for another page and continue from this row.
                     if (y + rowHeight > area.Bottom - 20)
                     {
                         e.HasMorePages = true;
@@ -176,6 +199,9 @@ namespace App.Reports
             e.HasMorePages = false;
         }
 
+        /// <summary>
+        /// Draws one table row and returns its bottom position.
+        /// </summary>
         private float DrawRow(Graphics g, IList<string> values, float[] widths, float left, float y, float height, Font font, bool header)
         {
             if (header)
@@ -203,6 +229,9 @@ namespace App.Reports
             return y + height;
         }
 
+        /// <summary>
+        /// Works out column widths from the longest text in each column, scaled to fit the page.
+        /// </summary>
         private float[] ColumnWidths(Graphics g, ReportTable table, float total)
         {
             float[] widths = new float[table.Headers.Count];
@@ -224,6 +253,9 @@ namespace App.Reports
             return widths.Select(w => w * scale).ToArray();
         }
 
+        /// <summary>
+        /// Draws the page number and print date at the bottom of the page.
+        /// </summary>
         private void DrawFooter(Graphics g, Rectangle area)
         {
             string text = "SCAIS · " + report.Title + " · page " + pageNumber;

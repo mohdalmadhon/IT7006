@@ -4,6 +4,9 @@ using System.Linq;
 
 namespace App.Models
 {
+    /// <summary>
+    /// A student's course selection for a semester, sent to the adviser for review.
+    /// </summary>
     public class CoursePlan
     {
         public Guid Id { get; set; }
@@ -19,6 +22,9 @@ namespace App.Models
             get { return Status == null; }
         }
 
+        /// <summary>
+        /// Adds a course to the plan if it is not already in it.
+        /// </summary>
         public void AddCourse(Course course)
         {
             if (course == null)
@@ -31,6 +37,9 @@ namespace App.Models
             }
         }
 
+        /// <summary>
+        /// Removes a course from the plan.
+        /// </summary>
         public void RemoveCourse(Course course)
         {
             if (course != null)
@@ -39,12 +48,18 @@ namespace App.Models
             }
         }
 
+        /// <summary>
+        /// Marks the plan as approved, with optional adviser remarks.
+        /// </summary>
         public void Approve(string remarks = null)
         {
             Status = PlanStatus.Approved;
             AdviserRemarks = remarks;
         }
 
+        /// <summary>
+        /// Marks the plan as declined, with optional adviser remarks.
+        /// </summary>
         public void Decline(string remarks = null)
         {
             Status = PlanStatus.Declined;

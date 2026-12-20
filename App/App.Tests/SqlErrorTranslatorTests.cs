@@ -4,9 +4,15 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
+    /// <summary>
+    /// Tests for translating SQL Server errors into friendly messages.
+    /// </summary>
     [TestClass]
     public class SqlErrorTranslatorTests
     {
+        /// <summary>
+        /// Checks Classify: maps sql server error numbers.
+        /// </summary>
         [DataTestMethod]
         [DataRow(2627, DataErrorKind.Duplicate)]
         [DataRow(2601, DataErrorKind.Duplicate)]
@@ -25,6 +31,9 @@ namespace App.Tests
             Assert.AreEqual(expected, SqlErrorTranslator.Classify(number));
         }
 
+        /// <summary>
+        /// Checks MessageFor: includes the action that failed.
+        /// </summary>
         [TestMethod]
         public void MessageFor_IncludesTheActionThatFailed()
         {
@@ -34,6 +43,9 @@ namespace App.Tests
             StringAssert.Contains(message, "already exists");
         }
 
+        /// <summary>
+        /// Checks MessageFor: connection failed, tells the user what to check.
+        /// </summary>
         [TestMethod]
         public void MessageFor_ConnectionFailed_TellsTheUserWhatToCheck()
         {
@@ -43,6 +55,9 @@ namespace App.Tests
             StringAssert.Contains(message, "SCAIS.mdf");
         }
 
+        /// <summary>
+        /// Checks MessageFor: every kind, returns amessage.
+        /// </summary>
         [TestMethod]
         public void MessageFor_EveryKind_ReturnsAMessage()
         {
@@ -52,6 +67,9 @@ namespace App.Tests
             }
         }
 
+        /// <summary>
+        /// Checks DataAccessException: keeps kind message and cause.
+        /// </summary>
         [TestMethod]
         public void DataAccessException_KeepsKindMessageAndCause()
         {

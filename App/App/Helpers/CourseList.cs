@@ -4,11 +4,17 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
+    /// <summary>
+    /// A list of courses with a status pill on each row.
+    /// </summary>
     public class CourseList : Panel
     {
         private readonly Font emptyFont = Theme.Mono(8.5f, FontStyle.Bold);
         private string emptyText = "Nothing here yet";
 
+        /// <summary>
+        /// Creates the list.
+        /// </summary>
         public CourseList()
         {
             SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
@@ -22,6 +28,9 @@ namespace App.Helpers
             set { emptyText = value ?? string.Empty; Invalidate(); }
         }
 
+        /// <summary>
+        /// Replaces the rows in the list.
+        /// </summary>
         public void SetItems(IEnumerable<CourseListItem> items)
         {
             SuspendLayout();
@@ -41,6 +50,9 @@ namespace App.Helpers
             Invalidate();
         }
 
+        /// <summary>
+        /// Releases the list font.
+        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -50,6 +62,9 @@ namespace App.Helpers
             base.Dispose(disposing);
         }
 
+        /// <summary>
+        /// Draws the empty message when there are no rows.
+        /// </summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
@@ -60,6 +75,9 @@ namespace App.Helpers
             }
         }
 
+        /// <summary>
+        /// One row of the course list.
+        /// </summary>
         private class Row : Control
         {
             private readonly CourseListItem item;
@@ -67,6 +85,9 @@ namespace App.Helpers
             private readonly Font nameFont = Theme.Sans(10f);
             private readonly Font pillFont = Theme.Mono(7.5f, FontStyle.Bold);
 
+            /// <summary>
+            /// Creates a row for one course.
+            /// </summary>
             public Row(CourseListItem item)
             {
                 this.item = item;
@@ -77,6 +98,9 @@ namespace App.Helpers
                 BackColor = Theme.Surface;
             }
 
+            /// <summary>
+            /// Releases the row fonts.
+            /// </summary>
             protected override void Dispose(bool disposing)
             {
                 if (disposing)
@@ -88,6 +112,9 @@ namespace App.Helpers
                 base.Dispose(disposing);
             }
 
+            /// <summary>
+            /// Draws the course code, name, status pill and divider.
+            /// </summary>
             protected override void OnPaint(PaintEventArgs e)
             {
                 Graphics g = e.Graphics;
@@ -111,8 +138,14 @@ namespace App.Helpers
         }
     }
 
+    /// <summary>
+    /// One course shown in a CourseList.
+    /// </summary>
     public class CourseListItem
     {
+        /// <summary>
+        /// Creates a list item.
+        /// </summary>
         public CourseListItem(string code, string name, string status)
         {
             Code = code ?? string.Empty;

@@ -2,25 +2,36 @@
 
 namespace App.Data
 {
+    /// <summary>
+    /// Turns SQL Server error numbers into kinds of problems and messages for the user.
+    /// </summary>
     public static class SqlErrorTranslator
     {
+        /// <summary>
+        /// Returns the kind of problem for a SQL Server error number.
+        /// </summary>
         public static DataErrorKind Classify(int sqlErrorNumber)
         {
             switch (sqlErrorNumber)
             {
+                // Unique key or primary key violation: the value already exists.
                 case 2601:
                 case 2627:
                     return DataErrorKind.Duplicate;
+                // Foreign key violation: the row is still used by other records.
                 case 547:
                     return DataErrorKind.InUse;
+                // NULL in a required column, wrong type, or text too long.
                 case 515:
                 case 245:
                 case 8114:
                 case 8152:
                 case 2628:
                     return DataErrorKind.InvalidData;
+                // The command took too long.
                 case -2:
                     return DataErrorKind.Timeout;
+                // Network or login errors: LocalDB is not running or cannot be reached.
                 case -1:
                 case 2:
                 case 26:
@@ -38,6 +49,9 @@ namespace App.Data
             }
         }
 
+        /// <summary>
+        /// Returns a friendly message for a kind of problem and the action that failed.
+        /// </summary>
         public static string MessageFor(DataErrorKind kind, string action)
         {
             switch (kind)
@@ -59,6 +73,9 @@ namespace App.Data
             }
         }
 
+        /// <summary>
+        /// Turns a SqlException into a DataAccessException with a friendly message.
+        /// </summary>
         public static DataAccessException Translate(SqlException exception, string action)
         {
             DataErrorKind kind = Classify(exception.Number);

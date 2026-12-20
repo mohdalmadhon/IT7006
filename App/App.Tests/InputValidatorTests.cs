@@ -4,9 +4,15 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
+    /// <summary>
+    /// Tests for the input validation rules.
+    /// </summary>
     [TestClass]
     public class InputValidatorTests
     {
+        /// <summary>
+        /// Checks IsValidEmail: accepts valid addresses.
+        /// </summary>
         [DataTestMethod]
         [DataRow("fatima.ahmed@bit.edu.bh")]
         [DataRow("  hassan.ali@bit.edu.bh  ")]
@@ -16,6 +22,9 @@ namespace App.Tests
             Assert.IsTrue(InputValidator.IsValidEmail(email));
         }
 
+        /// <summary>
+        /// Checks IsValidEmail: rejects invalid addresses.
+        /// </summary>
         [DataTestMethod]
         [DataRow("")]
         [DataRow("   ")]
@@ -29,6 +38,9 @@ namespace App.Tests
             Assert.IsFalse(InputValidator.IsValidEmail(email));
         }
 
+        /// <summary>
+        /// Checks IsValidPhone: accepts bahrain numbers.
+        /// </summary>
         [DataTestMethod]
         [DataRow("+97333000001")]
         [DataRow("+973 3300 0001")]
@@ -38,6 +50,9 @@ namespace App.Tests
             Assert.IsTrue(InputValidator.IsValidPhone(phone));
         }
 
+        /// <summary>
+        /// Checks IsValidPhone: rejects other numbers.
+        /// </summary>
         [DataTestMethod]
         [DataRow("")]
         [DataRow("33000001")]
@@ -49,6 +64,9 @@ namespace App.Tests
             Assert.IsFalse(InputValidator.IsValidPhone(phone));
         }
 
+        /// <summary>
+        /// Checks IsValidPersonId: accepts year zero number format.
+        /// </summary>
         [DataTestMethod]
         [DataRow("202301234")]
         [DataRow("202001001")]
@@ -57,6 +75,9 @@ namespace App.Tests
             Assert.IsTrue(InputValidator.IsValidPersonId(id));
         }
 
+        /// <summary>
+        /// Checks IsValidPersonId: rejects wrong format.
+        /// </summary>
         [DataTestMethod]
         [DataRow("")]
         [DataRow("2023012345")]
@@ -68,6 +89,9 @@ namespace App.Tests
             Assert.IsFalse(InputValidator.IsValidPersonId(id));
         }
 
+        /// <summary>
+        /// Checks IsValidPersonId: rejects future year.
+        /// </summary>
         [TestMethod]
         public void IsValidPersonId_RejectsFutureYear()
         {
@@ -76,6 +100,9 @@ namespace App.Tests
             Assert.IsFalse(InputValidator.IsValidPersonId(nextYear));
         }
 
+        /// <summary>
+        /// Checks IsValidCourseCode: checks two letters and four digits.
+        /// </summary>
         [DataTestMethod]
         [DataRow("IT6002", true)]
         [DataRow("MA5002", true)]
@@ -88,6 +115,9 @@ namespace App.Tests
             Assert.AreEqual(expected, InputValidator.IsValidCourseCode(code));
         }
 
+        /// <summary>
+        /// Checks IsValidName: checks letters and length.
+        /// </summary>
         [DataTestMethod]
         [DataRow("Fatima", true)]
         [DataRow("Al-Madhoon", true)]
@@ -101,6 +131,9 @@ namespace App.Tests
             Assert.AreEqual(expected, InputValidator.IsValidName(name));
         }
 
+        /// <summary>
+        /// Checks IsStrongPassword: needs length case and digit.
+        /// </summary>
         [DataTestMethod]
         [DataRow("Password123", true)]
         [DataRow("password123", false)]
@@ -113,6 +146,9 @@ namespace App.Tests
             Assert.AreEqual(expected, InputValidator.IsStrongPassword(password));
         }
 
+        /// <summary>
+        /// Checks IsValidDateOfBirth: accepts adults and rejects children or impossible ages.
+        /// </summary>
         [TestMethod]
         public void IsValidDateOfBirth_AcceptsAdultsAndRejectsChildrenOrImpossibleAges()
         {
@@ -123,6 +159,9 @@ namespace App.Tests
             Assert.IsFalse(InputValidator.IsValidDateOfBirth(today.AddYears(-101)));
         }
 
+        /// <summary>
+        /// Checks HasMaxLength: compares trimmed length.
+        /// </summary>
         [TestMethod]
         public void HasMaxLength_ComparesTrimmedLength()
         {

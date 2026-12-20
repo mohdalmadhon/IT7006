@@ -3,11 +3,17 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Student
 {
+    /// <summary>
+    /// Main window for students, with pages for record, status, eligible courses and plans.
+    /// </summary>
     public class StudentDashboard : DashboardShell
     {
         private const int CoursePlanIndex = 4;
         private const int MyPlansIndex = 5;
 
+        /// <summary>
+        /// Builds the student menu and pages.
+        /// </summary>
         public StudentDashboard(StudentModel student)
             : base(student, "Student")
         {

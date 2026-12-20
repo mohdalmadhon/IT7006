@@ -7,8 +7,14 @@ using App.Models;
 
 namespace App.Forms.Adviser
 {
+    /// <summary>
+    /// Shows an advisee's full course history in a read-only dialog.
+    /// </summary>
     public class HistoryDialog : BrutalDialog
     {
+        /// <summary>
+        /// Creates the dialog for the given student and enrollments.
+        /// </summary>
         public HistoryDialog(string studentName, IEnumerable<Enrollment> history)
             : base("Academic history · " + studentName, string.Empty, 980)
         {

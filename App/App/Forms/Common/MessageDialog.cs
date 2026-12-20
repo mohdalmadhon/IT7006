@@ -4,8 +4,14 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
+    /// <summary>
+    /// Shows a message with a single button.
+    /// </summary>
     public class MessageDialog : BrutalDialog
     {
+        /// <summary>
+        /// Creates the message dialog.
+        /// </summary>
         public MessageDialog(string title, string message, string buttonText, AlertKind kind)
             : base(title, buttonText, 660)
         {
@@ -30,6 +36,9 @@ namespace App.Forms.Common
             BodyHeight = 196;
         }
 
+        /// <summary>
+        /// Shows a message dialog and waits for the user to close it.
+        /// </summary>
         public static void Show(IWin32Window owner, string title, string message, string buttonText, AlertKind kind)
         {
             using (MessageDialog dialog = new MessageDialog(title, message, buttonText, kind))

@@ -8,8 +8,14 @@ using App.Services;
 
 namespace App.Forms.Student
 {
+    /// <summary>
+    /// Shows why a course is eligible or blocked, with its prerequisites and corequisites.
+    /// </summary>
     public class CourseDetailsDialog : BrutalDialog
     {
+        /// <summary>
+        /// Creates the dialog for one eligibility result.
+        /// </summary>
         public CourseDetailsDialog(EligibilityResult result, PlanningData data, string trackName)
             : base(result.Course.Code + " " + result.Course.Name, string.Empty, 740)
         {

@@ -7,6 +7,9 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
+    /// <summary>
+    /// Tests for the eligibility rules (Strategy pattern).
+    /// </summary>
     [TestClass]
     public class EligibilityValidatorTests
     {
@@ -16,6 +19,9 @@ namespace App.Tests
         private Course administration;
         private EligibilityValidator validator;
 
+        /// <summary>
+        /// Creates the validator and sample courses for each test.
+        /// </summary>
         [TestInitialize]
         public void SetUp()
         {
@@ -30,21 +36,33 @@ namespace App.Tests
             validator = new EligibilityValidator();
         }
 
+        /// <summary>
+        /// Creates a test course with the given code.
+        /// </summary>
         private static Course NewCourse(string code)
         {
             return new Course { Id = Guid.NewGuid(), Code = code, Name = code };
         }
 
+        /// <summary>
+        /// Adds a requisite rule between two test courses.
+        /// </summary>
         private static void Require(Course course, Course required, RequisiteType type)
         {
             course.Requisites.Add(new CourseRequisite { RequiredCourse = required, Type = type });
         }
 
+        /// <summary>
+        /// Creates a test enrollment with the given status.
+        /// </summary>
         private static Enrollment Took(Course course, EnrollmentStatus status)
         {
             return new Enrollment { Course = course, Status = status };
         }
 
+        /// <summary>
+        /// Checks Evaluate: prerequisite completed makes course eligible.
+        /// </summary>
         [TestMethod]
         public void Evaluate_PrerequisiteCompletedMakesCourseEligible()
         {
@@ -53,6 +71,9 @@ namespace App.Tests
             Assert.IsTrue(validator.Evaluate(database2, context, true).IsEligible);
         }
 
+        /// <summary>
+        /// Checks Evaluate: missing prerequisite blocks course.
+        /// </summary>
         [TestMethod]
         public void Evaluate_MissingPrerequisiteBlocksCourse()
         {
@@ -63,6 +84,9 @@ namespace App.Tests
             Assert.AreSame(database2, result.Missing.Single().RequiredCourse);
         }
 
+        /// <summary>
+        /// Checks Evaluate: prerequisite in progress does not count.
+        /// </summary>
         [TestMethod]
         public void Evaluate_PrerequisiteInProgressDoesNotCount()
         {
@@ -74,6 +98,9 @@ namespace App.Tests
             StringAssert.Contains(result.Summary, "still taking");
         }
 
+        /// <summary>
+        /// Checks Evaluate: failed prerequisite does not count.
+        /// </summary>
         [TestMethod]
         public void Evaluate_FailedPrerequisiteDoesNotCount()
         {
@@ -82,6 +109,9 @@ namespace App.Tests
             Assert.IsFalse(validator.Evaluate(database2, context, true).IsEligible);
         }
 
+        /// <summary>
+        /// Checks Evaluate: corequisite can be skipped for listings.
+        /// </summary>
         [TestMethod]
         public void Evaluate_CorequisiteCanBeSkippedForListings()
         {
@@ -91,6 +121,9 @@ namespace App.Tests
             Assert.IsFalse(validator.Evaluate(warehousing, context, true).IsEligible);
         }
 
+        /// <summary>
+        /// Checks Evaluate: corequisite in progress counts.
+        /// </summary>
         [TestMethod]
         public void Evaluate_CorequisiteInProgressCounts()
         {
@@ -103,6 +136,9 @@ namespace App.Tests
             Assert.IsTrue(validator.Evaluate(warehousing, context, true).IsEligible);
         }
 
+        /// <summary>
+        /// Checks Evaluate: completed course is not eligible again.
+        /// </summary>
         [TestMethod]
         public void Evaluate_CompletedCourseIsNotEligibleAgain()
         {
@@ -114,6 +150,9 @@ namespace App.Tests
             Assert.IsNotNull(result.BlockedReason);
         }
 
+        /// <summary>
+        /// Checks Evaluate: failed course can be retaken.
+        /// </summary>
         [TestMethod]
         public void Evaluate_FailedCourseCanBeRetaken()
         {
@@ -123,6 +162,9 @@ namespace App.Tests
             Assert.IsTrue(context.HasFailed(database1.Id));
         }
 
+        /// <summary>
+        /// Checks CheckPlan: corequisite in the same plan is accepted.
+        /// </summary>
         [TestMethod]
         public void CheckPlan_CorequisiteInTheSamePlanIsAccepted()
         {
@@ -133,6 +175,9 @@ namespace App.Tests
             Assert.IsTrue(results.All(r => r.IsEligible));
         }
 
+        /// <summary>
+        /// Checks CheckPlan: corequisite missing from the plan is reported.
+        /// </summary>
         [TestMethod]
         public void CheckPlan_CorequisiteMissingFromThePlanIsReported()
         {
@@ -144,6 +189,9 @@ namespace App.Tests
             Assert.IsFalse(result.CorequisitesMet);
         }
 
+        /// <summary>
+        /// Checks Validator: uses the rules it is given.
+        /// </summary>
         [TestMethod]
         public void Validator_UsesTheRulesItIsGiven()
         {

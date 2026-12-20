@@ -4,6 +4,9 @@ using System.Text;
 
 namespace App.Helpers
 {
+    /// <summary>
+    /// Writes errors to a log file for troubleshooting.
+    /// </summary>
     public static class ErrorLogger
     {
         private static readonly object padlock = new object();
@@ -16,6 +19,9 @@ namespace App.Helpers
             get { return Path.Combine(LogFolder, "errors-" + DateTime.Now.ToString("yyyy-MM-dd") + ".log"); }
         }
 
+        /// <summary>
+        /// Appends an exception and its context to the log file.
+        /// </summary>
         public static void Log(Exception exception, string context = null)
         {
             if (exception == null)

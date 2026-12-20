@@ -12,6 +12,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Student
 {
+    /// <summary>
+    /// Lists every course offered next semester and whether the student can take it.
+    /// </summary>
     public class EligibleCoursesPage : DashboardPage, IPageHeading
     {
         private readonly StudentModel student;
@@ -21,6 +24,9 @@ namespace App.Forms.Student
         private Semester selected;
         private int filter;
 
+        /// <summary>
+        /// Builds the page for the given student.
+        /// </summary>
         public EligibleCoursesPage(StudentModel student)
         {
             this.student = student;
@@ -47,6 +53,9 @@ namespace App.Forms.Student
             }
         }
 
+        /// <summary>
+        /// Loads the data and builds the eligible and blocked course lists.
+        /// </summary>
         private void Build()
         {
             ClearRows();
@@ -151,6 +160,9 @@ namespace App.Forms.Student
             RefreshHeading();
         }
 
+        /// <summary>
+        /// Opens the details dialog for a course.
+        /// </summary>
         private void ShowDetails(EligibilityResult result, PlanningData data)
         {
             using (CourseDetailsDialog dialog = new CourseDetailsDialog(result, data, trackName))

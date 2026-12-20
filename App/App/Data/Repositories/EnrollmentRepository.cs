@@ -6,6 +6,9 @@ using App.Models;
 
 namespace App.Data.Repositories
 {
+    /// <summary>
+    /// Reads and saves enrollments (a student's course attempts).
+    /// </summary>
     public class EnrollmentRepository : RepositoryBase, IRepository<Enrollment>
     {
         private const string SelectEnrollments =
@@ -16,6 +19,9 @@ namespace App.Data.Repositories
               JOIN courses c ON c.ID = e.course_id
               JOIN semesters s ON s.ID = e.semester_id";
 
+        /// <summary>
+        /// Returns the enrollment with the given ID.
+        /// </summary>
         public Enrollment GetById(Guid id)
         {
             return Query("load the enrollment", connection =>
@@ -29,6 +35,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns every enrollment.
+        /// </summary>
         public List<Enrollment> GetAll()
         {
             return Query("load the enrollments", connection =>
@@ -40,6 +49,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns a student's enrollments with course and semester details.
+        /// </summary>
         public List<Enrollment> GetByStudent(string studentId)
         {
             if (string.IsNullOrWhiteSpace(studentId))
@@ -58,6 +70,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves a new enrollment.
+        /// </summary>
         public void Add(Enrollment item)
         {
             if (item == null)
@@ -81,6 +96,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves changes to an enrollment.
+        /// </summary>
         public void Update(Enrollment item)
         {
             if (item == null)
@@ -101,6 +119,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Deletes an enrollment.
+        /// </summary>
         public void Delete(Guid id)
         {
             Execute("delete the enrollment", connection =>
@@ -113,6 +134,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Turns the status column into an enrollment status.
+        /// </summary>
         public static EnrollmentStatus ParseStatus(string value)
         {
             switch (value)
@@ -128,6 +152,9 @@ namespace App.Data.Repositories
             }
         }
 
+        /// <summary>
+        /// Turns an enrollment status into the value stored in the database.
+        /// </summary>
         public static string FormatStatus(EnrollmentStatus status)
         {
             switch (status)
@@ -143,6 +170,9 @@ namespace App.Data.Repositories
             }
         }
 
+        /// <summary>
+        /// Reads enrollments from a command's results.
+        /// </summary>
         private static List<Enrollment> ReadEnrollments(SqlCommand command)
         {
             List<Enrollment> enrollments = new List<Enrollment>();
@@ -164,6 +194,9 @@ namespace App.Data.Repositories
             return enrollments;
         }
 
+        /// <summary>
+        /// Adds the enrollment's values as SQL parameters.
+        /// </summary>
         private static void AddParameters(SqlCommand command, Enrollment enrollment)
         {
             if (enrollment.Course == null || enrollment.Semester == null)

@@ -5,6 +5,9 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
+    /// <summary>
+    /// A sidebar menu button with an icon, label and count badge.
+    /// </summary>
     public class NavButton : Control
     {
         private readonly Font iconFont = Theme.Sans(11f);
@@ -14,6 +17,9 @@ namespace App.Helpers
         private bool hovering;
         private int badge;
 
+        /// <summary>
+        /// Creates the button.
+        /// </summary>
         public NavButton()
         {
             SetStyle(ControlStyles.UserPaint
@@ -46,6 +52,9 @@ namespace App.Helpers
             set { badge = Math.Max(0, value); Invalidate(); }
         }
 
+        /// <summary>
+        /// Releases the button fonts.
+        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -56,6 +65,9 @@ namespace App.Helpers
             base.Dispose(disposing);
         }
 
+        /// <summary>
+        /// Shows the hover colour.
+        /// </summary>
         protected override void OnMouseEnter(EventArgs e)
         {
             hovering = true;
@@ -63,6 +75,9 @@ namespace App.Helpers
             base.OnMouseEnter(e);
         }
 
+        /// <summary>
+        /// Removes the hover colour.
+        /// </summary>
         protected override void OnMouseLeave(EventArgs e)
         {
             hovering = false;
@@ -70,6 +85,9 @@ namespace App.Helpers
             base.OnMouseLeave(e);
         }
 
+        /// <summary>
+        /// Opens the page when Enter or Space is pressed.
+        /// </summary>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Space)
@@ -80,24 +98,36 @@ namespace App.Helpers
             base.OnKeyDown(e);
         }
 
+        /// <summary>
+        /// Redraws the button when its text changes.
+        /// </summary>
         protected override void OnTextChanged(EventArgs e)
         {
             Invalidate();
             base.OnTextChanged(e);
         }
 
+        /// <summary>
+        /// Shows the keyboard focus outline.
+        /// </summary>
         protected override void OnGotFocus(EventArgs e)
         {
             Invalidate();
             base.OnGotFocus(e);
         }
 
+        /// <summary>
+        /// Removes the keyboard focus outline.
+        /// </summary>
         protected override void OnLostFocus(EventArgs e)
         {
             Invalidate();
             base.OnLostFocus(e);
         }
 
+        /// <summary>
+        /// Draws the button in its normal, hover or active state.
+        /// </summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;

@@ -5,6 +5,9 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
+    /// <summary>
+    /// A drop-down list with the SCAIS look.
+    /// </summary>
     public class BrutalComboBox : UserControl
     {
         private readonly ComboBox list = new ComboBox();
@@ -14,8 +17,14 @@ namespace App.Helpers
         private int shadowOffset = 4;
         private bool focused;
 
+        /// <summary>
+        /// Raised when a different option is selected.
+        /// </summary>
         public event EventHandler SelectedIndexChanged;
 
+        /// <summary>
+        /// Creates the drop-down.
+        /// </summary>
         public BrutalComboBox()
         {
             SetStyle(ControlStyles.UserPaint
@@ -92,6 +101,9 @@ namespace App.Helpers
             set { shadowOffset = value; PerformLayout(); Invalidate(); }
         }
 
+        /// <summary>
+        /// Replaces the options in the list.
+        /// </summary>
         public void SetOptions(IEnumerable<ListOption> options)
         {
             list.BeginUpdate();
@@ -107,6 +119,9 @@ namespace App.Helpers
             }
         }
 
+        /// <summary>
+        /// Selects the option with the given value. Returns false if there is none.
+        /// </summary>
         public bool SelectValue(object value)
         {
             for (int i = 0; i < list.Items.Count; i++)
@@ -122,11 +137,17 @@ namespace App.Helpers
             return false;
         }
 
+        /// <summary>
+        /// Moves the cursor to the drop-down.
+        /// </summary>
         public new bool Focus()
         {
             return list.Focus();
         }
 
+        /// <summary>
+        /// Greys out the drop-down when disabled.
+        /// </summary>
         protected override void OnEnabledChanged(EventArgs e)
         {
             list.Enabled = Enabled;
@@ -137,6 +158,9 @@ namespace App.Helpers
             base.OnEnabledChanged(e);
         }
 
+        /// <summary>
+        /// Positions the inner list inside the border.
+        /// </summary>
         protected override void OnLayout(LayoutEventArgs e)
         {
             base.OnLayout(e);
@@ -149,6 +173,9 @@ namespace App.Helpers
             list.Width = clip.Width + 2;
         }
 
+        /// <summary>
+        /// Draws the border, shadow and arrow.
+        /// </summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.Clear(surroundColor);

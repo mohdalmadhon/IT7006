@@ -10,6 +10,9 @@ using App.Services;
 
 namespace App.Forms.Common
 {
+    /// <summary>
+    /// Settings page: appearance (theme, accent colour, text size), account details and keyboard shortcuts.
+    /// </summary>
     public class SettingsPage : DashboardPage
     {
         private static readonly string[][] Shortcuts =
@@ -27,6 +30,9 @@ namespace App.Forms.Common
         private readonly AppearanceStore store = new AppearanceStore();
         private readonly AppearanceSettings settings;
 
+        /// <summary>
+        /// Builds the settings page for the signed-in user.
+        /// </summary>
         public SettingsPage(User user)
         {
             this.user = user;
@@ -54,6 +60,9 @@ namespace App.Forms.Common
             AddColumns(56f, BuildAppearanceCard(), right);
         }
 
+        /// <summary>
+        /// Builds the appearance card with the theme, accent and text size options.
+        /// </summary>
         private Control BuildAppearanceCard()
         {
             Panel body = new Panel { BackColor = Theme.Surface, AutoScroll = true };
@@ -129,6 +138,9 @@ namespace App.Forms.Common
             return card;
         }
 
+        /// <summary>
+        /// Builds the card with the user's account details.
+        /// </summary>
         private Control BuildAccountCard()
         {
             Panel body = new Panel { BackColor = Theme.Surface };
@@ -143,6 +155,9 @@ namespace App.Forms.Common
             return Card("Account", body);
         }
 
+        /// <summary>
+        /// Builds the card listing the keyboard shortcuts.
+        /// </summary>
         private static Control BuildShortcutsCard()
         {
             DataGridView grid = GridStyle.Create("Shortcut", "Action");
@@ -160,6 +175,9 @@ namespace App.Forms.Common
             return Card("Keyboard shortcuts", grid);
         }
 
+        /// <summary>
+        /// Builds one titled section of the appearance card.
+        /// </summary>
         private static Panel Section(string title, string description, Control control, int height)
         {
             Panel section = new Panel { Dock = DockStyle.Top, Height = height, BackColor = Theme.Surface };
@@ -189,6 +207,9 @@ namespace App.Forms.Common
             return section;
         }
 
+        /// <summary>
+        /// Saves the appearance for this user, applies it and rebuilds the window so every page uses it.
+        /// </summary>
         private void Save()
         {
             if (user != null)
@@ -205,6 +226,9 @@ namespace App.Forms.Common
             }
         }
 
+        /// <summary>
+        /// Returns the readable name of a role.
+        /// </summary>
         private static string RoleName(UserType type)
         {
             switch (type)
@@ -218,6 +242,9 @@ namespace App.Forms.Common
             }
         }
 
+        /// <summary>
+        /// A round colour swatch used to pick the accent colour.
+        /// </summary>
         private class SwatchButton : Control
         {
             private readonly Color color;
@@ -225,6 +252,9 @@ namespace App.Forms.Common
             private bool selected;
             private bool hovering;
 
+            /// <summary>
+            /// Creates a swatch for a named colour.
+            /// </summary>
             public SwatchButton(string name, Color color)
             {
                 this.color = color;
@@ -244,6 +274,9 @@ namespace App.Forms.Common
                 set { selected = value; Invalidate(); }
             }
 
+            /// <summary>
+            /// Highlights the swatch when the mouse is over it.
+            /// </summary>
             protected override void OnMouseEnter(EventArgs e)
             {
                 hovering = true;
@@ -251,6 +284,9 @@ namespace App.Forms.Common
                 base.OnMouseEnter(e);
             }
 
+            /// <summary>
+            /// Removes the highlight when the mouse leaves.
+            /// </summary>
             protected override void OnMouseLeave(EventArgs e)
             {
                 hovering = false;
@@ -258,6 +294,9 @@ namespace App.Forms.Common
                 base.OnMouseLeave(e);
             }
 
+            /// <summary>
+            /// Releases the swatch font.
+            /// </summary>
             protected override void Dispose(bool disposing)
             {
                 if (disposing)
@@ -267,6 +306,9 @@ namespace App.Forms.Common
                 base.Dispose(disposing);
             }
 
+            /// <summary>
+            /// Draws the colour circle, its ring and its name.
+            /// </summary>
             protected override void OnPaint(PaintEventArgs e)
             {
                 Graphics g = e.Graphics;

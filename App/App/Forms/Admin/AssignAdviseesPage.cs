@@ -12,6 +12,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Admin
 {
+    /// <summary>
+    /// Lets the administrator assign advisees to an adviser.
+    /// </summary>
     public class AssignAdviseesPage : DashboardPage
     {
         private readonly HashSet<string> selected = new HashSet<string>();
@@ -27,12 +30,18 @@ namespace App.Forms.Admin
         private Label afterLabel;
         private AlertBox messageBox;
 
+        /// <summary>
+        /// Builds the page and loads students and advisers.
+        /// </summary>
         public AssignAdviseesPage()
         {
             Reload();
             Build();
         }
 
+        /// <summary>
+        /// Reloads students and advisers from the database.
+        /// </summary>
         private void Reload()
         {
             List<User> users = new UserRepository().GetAll();
@@ -42,6 +51,9 @@ namespace App.Forms.Admin
             selected.RemoveWhere(id => !students.Any(s => s.StudentId == id && string.IsNullOrEmpty(s.AdviserId)));
         }
 
+        /// <summary>
+        /// Builds the page layout.
+        /// </summary>
         private void Build()
         {
             searchBox = SearchBox("Search students");
@@ -82,6 +94,9 @@ namespace App.Forms.Admin
             Refill();
         }
 
+        /// <summary>
+        /// Builds the card with the adviser picker and the assign button.
+        /// </summary>
         private Control BuildAssignCard()
         {
             Panel body = new Panel { BackColor = Theme.Surface };
@@ -132,6 +147,9 @@ namespace App.Forms.Admin
             return Card("Assign to", body);
         }
 
+        /// <summary>
+        /// Refills the student grid using the current search and filter.
+        /// </summary>
         private void Refill()
         {
             object track = trackBox.SelectedValue;
@@ -149,6 +167,9 @@ namespace App.Forms.Admin
             UpdateSummary();
         }
 
+        /// <summary>
+        /// Updates the text showing how many students are selected.
+        /// </summary>
         private void UpdateSummary()
         {
             selectedLabel.Text = selected.Count + (selected.Count == 1 ? " student" : " students");
@@ -167,6 +188,9 @@ namespace App.Forms.Admin
             messageBox.Visible = false;
         }
 
+        /// <summary>
+        /// Shows a message above the grid.
+        /// </summary>
         private void ShowMessage(AlertKind kind, string title, string details)
         {
             messageBox.Kind = kind;
@@ -175,6 +199,9 @@ namespace App.Forms.Admin
             messageBox.Visible = true;
         }
 
+        /// <summary>
+        /// Assigns the ticked students to the chosen adviser.
+        /// </summary>
         private void Assign()
         {
             AdviserModel adviser = adviserBox.SelectedValue as AdviserModel;
@@ -203,6 +230,9 @@ namespace App.Forms.Admin
                 count + (count == 1 ? " student was" : " students were") + " assigned to " + adviser.GetFullName() + ".");
         }
 
+        /// <summary>
+        /// Returns the student stored in a grid row.
+        /// </summary>
         private static StudentModel Tagged(DataGridViewRow row)
         {
             return GridStyle.TagOf<StudentModel>(row);

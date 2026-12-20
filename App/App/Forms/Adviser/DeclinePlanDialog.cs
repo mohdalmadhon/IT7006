@@ -5,11 +5,17 @@ using App.Helpers;
 
 namespace App.Forms.Adviser
 {
+    /// <summary>
+    /// Asks the adviser for remarks before declining a plan.
+    /// </summary>
     public class DeclinePlanDialog : BrutalDialog
     {
         private readonly BrutalTextBox remarksBox = new BrutalTextBox { Multiline = true, MaxLength = 500 };
         private readonly Label errorLabel = new Label();
 
+        /// <summary>
+        /// Creates the dialog, prefilled with any remarks already typed.
+        /// </summary>
         public DeclinePlanDialog(string remarks)
             : base("Decline plan", "DECLINE PLAN", 720)
         {
@@ -56,6 +62,9 @@ namespace App.Forms.Adviser
             get { return remarksBox.Text.Trim(); }
         }
 
+        /// <summary>
+        /// Checks that remarks were entered before the dialog closes.
+        /// </summary>
         protected override bool Save()
         {
             if (InputValidator.IsEmpty(remarksBox.Text))

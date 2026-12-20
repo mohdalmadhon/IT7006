@@ -6,8 +6,14 @@ using App.Models;
 
 namespace App.Data.Repositories
 {
+    /// <summary>
+    /// Reads and saves departments.
+    /// </summary>
     public class DepartmentRepository : RepositoryBase, IRepository<Department>
     {
+        /// <summary>
+        /// Returns the department with the given ID.
+        /// </summary>
         public Department GetById(Guid id)
         {
             return Query("load the department", connection =>
@@ -23,6 +29,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Returns every department.
+        /// </summary>
         public List<Department> GetAll()
         {
             return Query("load the departments", connection =>
@@ -40,6 +49,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves a new department.
+        /// </summary>
         public void Add(Department item)
         {
             if (item == null)
@@ -62,6 +74,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Saves changes to a department.
+        /// </summary>
         public void Update(Department item)
         {
             if (item == null)
@@ -80,6 +95,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Deletes a department.
+        /// </summary>
         public void Delete(Guid id)
         {
             Execute("delete the department", connection =>
@@ -92,6 +110,9 @@ namespace App.Data.Repositories
             });
         }
 
+        /// <summary>
+        /// Creates a department from a data reader.
+        /// </summary>
         private static Department Map(SqlDataReader reader)
         {
             return new Department

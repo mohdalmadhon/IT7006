@@ -7,16 +7,25 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
+    /// <summary>
+    /// Tests for the GPA, progression and plan status reports.
+    /// </summary>
     [TestClass]
     public class ReportTests
     {
         private static readonly Guid DatabaseTrack = Guid.NewGuid();
 
+        /// <summary>
+        /// Creates a test course, optionally in a track.
+        /// </summary>
         private static Course NewCourse(string code, Guid? track = null)
         {
             return new Course { Id = Guid.NewGuid(), Code = code, Name = code, SpecializationId = track };
         }
 
+        /// <summary>
+        /// Creates a test enrollment with a status and grade.
+        /// </summary>
         private static Enrollment Took(Course course, EnrollmentStatus status, string grade, string studentId = "202301234")
         {
             return new Enrollment
@@ -29,6 +38,9 @@ namespace App.Tests
             };
         }
 
+        /// <summary>
+        /// Checks GradePoints: maps letter grades.
+        /// </summary>
         [TestMethod]
         public void GradePoints_MapsLetterGrades()
         {
@@ -38,6 +50,9 @@ namespace App.Tests
             Assert.IsNull(ProgressionReport.GradePoints(null));
         }
 
+        /// <summary>
+        /// Checks CalculateGpa: averages graded courses including fails.
+        /// </summary>
         [TestMethod]
         public void CalculateGpa_AveragesGradedCoursesIncludingFails()
         {
@@ -57,12 +72,18 @@ namespace App.Tests
             Assert.AreEqual(2.33, gpa);
         }
 
+        /// <summary>
+        /// Checks CalculateGpa: is null without grades.
+        /// </summary>
         [TestMethod]
         public void CalculateGpa_IsNullWithoutGrades()
         {
             Assert.IsNull(ProgressionReport.CalculateGpa(new Enrollment[0]));
         }
 
+        /// <summary>
+        /// Checks SemesterName: alternates spring and fall.
+        /// </summary>
         [TestMethod]
         public void SemesterName_AlternatesSpringAndFall()
         {
@@ -72,6 +93,9 @@ namespace App.Tests
             Assert.AreEqual("Spring 2028", ProgressionReport.SemesterName(2027, 2, 1));
         }
 
+        /// <summary>
+        /// Checks Build: places chained courses in later semesters.
+        /// </summary>
         [TestMethod]
         public void Build_PlacesChainedCoursesInLaterSemesters()
         {
@@ -91,6 +115,9 @@ namespace App.Tests
             Assert.AreEqual(3, report.TrackTotal);
         }
 
+        /// <summary>
+        /// Checks Build: uses course load when there is no chain.
+        /// </summary>
         [TestMethod]
         public void Build_UsesCourseLoadWhenThereIsNoChain()
         {
@@ -103,6 +130,9 @@ namespace App.Tests
             Assert.AreEqual(0, report.Percent);
         }
 
+        /// <summary>
+        /// Checks Build: reports completed when nothing is left.
+        /// </summary>
         [TestMethod]
         public void Build_ReportsCompletedWhenNothingIsLeft()
         {
@@ -115,6 +145,9 @@ namespace App.Tests
             Assert.AreEqual(100, report.Percent);
         }
 
+        /// <summary>
+        /// Checks PlanStatus: counts each status and missing plans.
+        /// </summary>
         [TestMethod]
         public void PlanStatus_CountsEachStatusAndMissingPlans()
         {

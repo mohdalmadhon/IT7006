@@ -10,17 +10,26 @@ using App.Services;
 
 namespace App.Forms.Admin
 {
+    /// <summary>
+    /// Shows each specialization with its curriculum flowchart.
+    /// </summary>
     public class SpecializationsPage : DashboardPage
     {
         private List<Specialization> specializations = new List<Specialization>();
         private List<Course> courses = new List<Course>();
         private Guid? selectedId;
 
+        /// <summary>
+        /// Builds the page and loads the specializations.
+        /// </summary>
         public SpecializationsPage()
         {
             Reload();
         }
 
+        /// <summary>
+        /// Reloads specializations and courses from the database.
+        /// </summary>
         private void Reload()
         {
             specializations = new SpecializationRepository().GetAll();
@@ -32,6 +41,9 @@ namespace App.Forms.Admin
             Build();
         }
 
+        /// <summary>
+        /// Builds the page for the selected specialization.
+        /// </summary>
         private void Build()
         {
             ClearRows();
@@ -81,6 +93,9 @@ namespace App.Forms.Admin
             };
         }
 
+        /// <summary>
+        /// Opens the dialog to add a specialization.
+        /// </summary>
         private void AddSpecialization()
         {
             using (SpecializationDialog dialog = new SpecializationDialog(specializations))
@@ -97,6 +112,9 @@ namespace App.Forms.Admin
             }
         }
 
+        /// <summary>
+        /// Opens the dialog to assign a course to a track.
+        /// </summary>
         private void AssignCourse()
         {
             using (AssignCourseDialog dialog = new AssignCourseDialog(courses, specializations, selectedId))

@@ -9,6 +9,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Student
 {
+    /// <summary>
+    /// Shows the student's academic record: every course taken, with grade and status.
+    /// </summary>
     public class AcademicRecordPage : DashboardPage
     {
         private readonly List<Enrollment> enrollments;
@@ -16,6 +19,9 @@ namespace App.Forms.Student
         private readonly BrutalComboBox semesterBox = new BrutalComboBox();
         private readonly DataGridView grid;
 
+        /// <summary>
+        /// Builds the page for the given student.
+        /// </summary>
         public AcademicRecordPage(StudentModel student)
         {
             enrollments = new EnrollmentRepository().GetByStudent(student.StudentId);
@@ -46,6 +52,9 @@ namespace App.Forms.Student
             Refill();
         }
 
+        /// <summary>
+        /// Refills the record grid using the current search and filter.
+        /// </summary>
         private void Refill()
         {
             object semesterId = semesterBox.SelectedValue;

@@ -4,6 +4,9 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
+    /// <summary>
+    /// A labelled input with room for an error message under it.
+    /// </summary>
     public class FieldSlot : Panel
     {
         public const int SlotHeight = 112;
@@ -12,6 +15,9 @@ namespace App.Forms.Common
         private readonly Label messageLabel = new Label();
         private string hint = string.Empty;
 
+        /// <summary>
+        /// Creates a slot with a caption above the input.
+        /// </summary>
         public FieldSlot(string caption, Control input)
         {
             Input = input;
@@ -74,6 +80,9 @@ namespace App.Forms.Common
             }
         }
 
+        /// <summary>
+        /// Shows an error message and a red border.
+        /// </summary>
         public void ShowError(string message)
         {
             HasError = true;
@@ -82,12 +91,18 @@ namespace App.Forms.Common
             SetState(FieldState.Error);
         }
 
+        /// <summary>
+        /// Shows a green border to mark the value as valid.
+        /// </summary>
         public void ShowValid()
         {
             ClearError();
             SetState(FieldState.Valid);
         }
 
+        /// <summary>
+        /// Removes any error or valid marking.
+        /// </summary>
         public void ClearError()
         {
             if (HasError)
@@ -99,6 +114,9 @@ namespace App.Forms.Common
             messageLabel.Text = hint;
         }
 
+        /// <summary>
+        /// Applies the border state to the input.
+        /// </summary>
         private void SetState(FieldState state)
         {
             BrutalTextBox textBox = Input as BrutalTextBox;
