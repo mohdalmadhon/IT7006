@@ -19,9 +19,13 @@ namespace App.Forms.Common
         private readonly Label subtitleLabel = new Label();
         private readonly Label chipLabel = new Label();
         private readonly Panel contentHost = new Panel();
+        private readonly List<ToastPanel> toasts = new List<ToastPanel>();
+        private readonly ToolTip tips = new ToolTip();
         private int currentPage = -1;
 
         public event EventHandler LogoutRequested;
+
+        public event EventHandler<int> RebuildRequested;
 
         public DashboardShell()
             : this(null, "User")
@@ -62,6 +66,10 @@ namespace App.Forms.Common
                 Margin = new Padding(0, 0, 0, 4)
             };
             button.Click += (sender, e) => ShowPage(index);
+            if (index < 9)
+            {
+                tips.SetToolTip(button, menuLabel + "  (Ctrl+" + (index + 1) + ")");
+            }
             nav.Controls.Add(button);
             pages.Add(new PageEntry
             {
@@ -95,6 +103,34 @@ namespace App.Forms.Common
             }
 
             PageEntry page = pages[index];
+            Label loading = new Label
+            {
+                Text = "Loading " + page.Heading + "…",
+                Dock = DockStyle.Fill,
+                Font = Theme.Mono(9.5f, FontStyle.Bold),
+                ForeColor = Theme.Sub,
+                BackColor = Theme.Background,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+            contentHost.SuspendLayout();
+            foreach (Control old in contentHost.Controls.Cast<Control>().ToList())
+            {
+                contentHost.Controls.Remove(old);
+                old.Dispose();
+            }
+            contentHost.Controls.Add(loading);
+            contentHost.ResumeLayout(true);
+            UpdateHeading(page.Heading, page.Subtitle);
+            for (int i = 0; i < pages.Count; i++)
+            {
+                pages[i].Button.Active = i == index;
+            }
+            currentPage = index;
+            if (Visible)
+            {
+                Refresh();
+            }
+
             Control content;
             Cursor previousCursor = Cursor;
             Cursor = Cursors.WaitCursor;
@@ -107,6 +143,11 @@ namespace App.Forms.Common
                 ErrorLogger.Log(ex, "Opening " + page.Heading);
                 content = new NoticePage("Couldn't load this page", ex.Message, AlertKind.Error);
             }
+            catch (Exception ex) when (!(ex is OutOfMemoryException))
+            {
+                ErrorLogger.Log(ex, "Opening " + page.Heading);
+                content = new NoticePage("Something went wrong on this page", ErrorHandler.FriendlyMessage(ex), AlertKind.Error);
+            }
             finally
             {
                 Cursor = previousCursor;
@@ -114,11 +155,8 @@ namespace App.Forms.Common
 
             content.Dock = DockStyle.Fill;
             contentHost.SuspendLayout();
-            foreach (Control old in contentHost.Controls.Cast<Control>().ToList())
-            {
-                contentHost.Controls.Remove(old);
-                old.Dispose();
-            }
+            contentHost.Controls.Remove(loading);
+            loading.Dispose();
             contentHost.Controls.Add(content);
             contentHost.ResumeLayout(true);
 
@@ -126,16 +164,169 @@ namespace App.Forms.Common
             string heading = custom != null && !string.IsNullOrEmpty(custom.Heading) ? custom.Heading : page.Heading;
             string subtitle = custom != null && custom.Subtitle != null ? custom.Subtitle : page.Subtitle;
             UpdateHeading(heading, subtitle);
-            for (int i = 0; i < pages.Count; i++)
-            {
-                pages[i].Button.Active = i == index;
-            }
-            currentPage = index;
+        }
+
+        public int StartPage { get; set; }
+
+        public int CurrentPageIndex
+        {
+            get { return currentPage; }
         }
 
         public void Navigate(int index)
         {
             BeginInvoke((Action)(() => ShowPage(index)));
+        }
+
+        public void RequestRebuild()
+        {
+            RebuildRequested?.Invoke(this, Math.Max(0, currentPage));
+        }
+
+        public static void ShowToastFrom(Control source, string title, string details, AlertKind kind = AlertKind.Success)
+        {
+            DashboardShell shell = source == null || source.IsDisposed ? null : source.FindForm() as DashboardShell;
+            if (shell != null && !shell.IsDisposed)
+            {
+                shell.ShowToast(title, details, kind);
+            }
+        }
+
+        public void ShowToast(string title, string details, AlertKind kind)
+        {
+            ToastPanel toast = new ToastPanel(title, details, kind)
+            {
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Right
+            };
+            int stacked = toasts.Sum(t => t.Height + 12);
+            int target = ClientSize.Height - 24 - stacked - toast.Height;
+            toast.Location = new Point(ClientSize.Width - 24 - toast.Width, ClientSize.Height);
+            Controls.Add(toast);
+            toast.BringToFront();
+            toasts.Add(toast);
+            toast.Click += (sender, e) => RemoveToast(toast);
+
+            Timer slide = new Timer { Interval = 15 };
+            slide.Tick += (sender, e) =>
+            {
+                if (toast.IsDisposed)
+                {
+                    slide.Stop();
+                    slide.Dispose();
+                    return;
+                }
+                int next = toast.Top - Math.Max(3, (toast.Top - target) / 3);
+                if (next <= target)
+                {
+                    next = target;
+                    slide.Stop();
+                    slide.Dispose();
+                }
+                toast.Top = next;
+            };
+            slide.Start();
+
+            Timer life = new Timer { Interval = 3400 };
+            life.Tick += (sender, e) =>
+            {
+                life.Stop();
+                life.Dispose();
+                RemoveToast(toast);
+            };
+            life.Start();
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            Keys key = keyData & Keys.KeyCode;
+            Keys modifiers = keyData & Keys.Modifiers;
+
+            if (modifiers == Keys.Control)
+            {
+                int number = -1;
+                if (key >= Keys.D1 && key <= Keys.D9)
+                {
+                    number = key - Keys.D1;
+                }
+                else if (key >= Keys.NumPad1 && key <= Keys.NumPad9)
+                {
+                    number = key - Keys.NumPad1;
+                }
+                if (number >= 0 && number < pages.Count)
+                {
+                    Navigate(number);
+                    return true;
+                }
+                if (key == Keys.F && FocusSearch())
+                {
+                    return true;
+                }
+                if (key == Keys.Oemcomma && pages.Count > 0)
+                {
+                    Navigate(pages.Count - 1);
+                    return true;
+                }
+            }
+            else if (modifiers == (Keys.Control | Keys.Shift) && key == Keys.L)
+            {
+                BeginInvoke((Action)(() => LogoutButton_Click(this, EventArgs.Empty)));
+                return true;
+            }
+            else if (keyData == Keys.F5 && currentPage >= 0)
+            {
+                Navigate(currentPage);
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                tips.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        private void RemoveToast(ToastPanel toast)
+        {
+            if (!toasts.Remove(toast))
+            {
+                return;
+            }
+            Controls.Remove(toast);
+            toast.Dispose();
+        }
+
+        private bool FocusSearch()
+        {
+            BrutalTextBox box = FindSearchBox(contentHost);
+            if (box == null)
+            {
+                return false;
+            }
+            box.Focus();
+            box.SelectAll();
+            return true;
+        }
+
+        private static BrutalTextBox FindSearchBox(Control parent)
+        {
+            foreach (Control child in parent.Controls)
+            {
+                BrutalTextBox box = child as BrutalTextBox;
+                if (box != null && box.IsSearchBox && box.Visible && box.Enabled)
+                {
+                    return box;
+                }
+                BrutalTextBox nested = FindSearchBox(child);
+                if (nested != null)
+                {
+                    return nested;
+                }
+            }
+            return null;
         }
 
         public void UpdateHeading(string heading, string subtitle)
@@ -150,7 +341,7 @@ namespace App.Forms.Common
             base.OnLoad(e);
             if (currentPage < 0 && pages.Count > 0)
             {
-                ShowPage(0);
+                ShowPage(StartPage >= 0 && StartPage < pages.Count ? StartPage : 0);
             }
             PositionChip();
         }
@@ -349,7 +540,7 @@ namespace App.Forms.Common
                 {
                     e.Graphics.DrawEllipse(pen, avatar);
                 }
-                TextRenderer.DrawText(e.Graphics, initials, initialsFont, avatar, Theme.Main,
+                TextRenderer.DrawText(e.Graphics, initials, initialsFont, avatar, ColorTranslator.FromHtml("#1A1A1A"),
                     TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
 
                 int textLeft = avatar.Right + 10;

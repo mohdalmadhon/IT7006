@@ -11,6 +11,8 @@ namespace App.Helpers
         private string caption = string.Empty;
         private string valueText = string.Empty;
         private string note = string.Empty;
+        private bool clickable;
+        private bool hovering;
 
         public StatCard()
         {
@@ -37,6 +39,34 @@ namespace App.Helpers
             set { note = value ?? string.Empty; Invalidate(); }
         }
 
+        public bool Clickable
+        {
+            get { return clickable; }
+            set
+            {
+                clickable = value;
+                Cursor = value ? Cursors.Hand : Cursors.Default;
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseEnter(System.EventArgs e)
+        {
+            hovering = true;
+            if (clickable)
+            {
+                FillColor = Theme.Hover;
+            }
+            base.OnMouseEnter(e);
+        }
+
+        protected override void OnMouseLeave(System.EventArgs e)
+        {
+            hovering = false;
+            FillColor = Theme.Surface;
+            base.OnMouseLeave(e);
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -59,6 +89,11 @@ namespace App.Helpers
             TextRenderer.DrawText(e.Graphics, caption, captionFont, new Rectangle(left, face.Y + 14, width, 18), Theme.Sub, flags);
             TextRenderer.DrawText(e.Graphics, valueText, valueFont, new Rectangle(left, face.Y + 34, width, 46), Theme.Main, flags | TextFormatFlags.VerticalCenter);
             TextRenderer.DrawText(e.Graphics, note, noteFont, new Rectangle(left, face.Bottom - 30, width, 18), Theme.Sub, flags);
+            if (clickable)
+            {
+                TextRenderer.DrawText(e.Graphics, "→", captionFont, new Rectangle(face.Right - 34, face.Y + 12, 22, 20),
+                    hovering ? Theme.Accent : Theme.Sub, TextFormatFlags.Right | TextFormatFlags.SingleLine);
+            }
         }
     }
 }

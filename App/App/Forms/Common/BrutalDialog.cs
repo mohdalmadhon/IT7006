@@ -14,6 +14,7 @@ namespace App.Forms.Common
 
         private readonly Label titleLabel = new Label();
         private TableLayoutPanel fields;
+        private Control firstInput;
         private int fieldRows;
 
         public BrutalDialog()
@@ -131,6 +132,10 @@ namespace App.Forms.Common
             }
 
             FieldSlot slot = new FieldSlot(caption, input) { Dock = DockStyle.Fill };
+            if (firstInput == null)
+            {
+                firstInput = input;
+            }
             fields.Controls.Add(slot, column, row);
             if (columnSpan > 1)
             {
@@ -138,6 +143,22 @@ namespace App.Forms.Common
             }
             BodyHeight = 18 + fieldRows * FieldSlot.SlotHeight + 6;
             return slot;
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            AcceptButton = PrimaryAction.Visible ? PrimaryAction : SecondaryAction;
+            BrutalTextBox textBox = firstInput as BrutalTextBox;
+            BrutalComboBox comboBox = firstInput as BrutalComboBox;
+            if (textBox != null && textBox.Enabled)
+            {
+                textBox.Focus();
+            }
+            else if (comboBox != null && comboBox.Enabled)
+            {
+                comboBox.Focus();
+            }
         }
 
         protected virtual bool Save()

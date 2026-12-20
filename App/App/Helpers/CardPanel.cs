@@ -56,6 +56,29 @@ namespace App.Helpers
             }
         }
 
+        public void SetAction(string text, System.Action onClick)
+        {
+            BrutalButton button = new BrutalButton
+            {
+                Text = text,
+                FillColor = Theme.Surface,
+                TextColor = Theme.Main,
+                Font = Theme.Mono(8f, FontStyle.Bold),
+                ShadowOffset = 3,
+                BackColor = Theme.Surface,
+                Dock = DockStyle.Right,
+                Width = TextRenderer.MeasureText(text, Theme.Mono(8f, FontStyle.Bold)).Width + 34,
+                Margin = new Padding(0)
+            };
+            button.Click += (sender, e) => onClick();
+            Panel holder = new Panel { Dock = DockStyle.Right, Width = button.Width + 4, BackColor = Theme.Surface, Padding = new Padding(0, 4, 0, 4) };
+            holder.Controls.Add(button);
+            header.Controls.Add(holder);
+            holder.BringToFront();
+            titleLabel.BringToFront();
+            header.Visible = true;
+        }
+
         public string Badge
         {
             get { return badge.Text; }

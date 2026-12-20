@@ -169,6 +169,22 @@ namespace App.Forms.Common
             };
         }
 
+        protected static StatCard Stat(string caption, string value, string note, Action open)
+        {
+            StatCard card = Stat(caption, value, note);
+            if (open != null)
+            {
+                card.Clickable = true;
+                card.Click += (sender, e) => open();
+            }
+            return card;
+        }
+
+        protected void Toast(string title, string details)
+        {
+            DashboardShell.ShowToastFrom(this, title, details, AlertKind.Success);
+        }
+
         protected static CardPanel Card(string title, Control content)
         {
             CardPanel card = new CardPanel
@@ -229,9 +245,10 @@ namespace App.Forms.Common
         {
             return new BrutalTextBox
             {
-                Placeholder = "⌕  " + placeholder,
+                Placeholder = "⌕  " + placeholder + "   (Ctrl+F)",
                 BackColor = Theme.Background,
-                SurroundColor = Theme.Background
+                SurroundColor = Theme.Background,
+                IsSearchBox = true
             };
         }
 
