@@ -32,7 +32,7 @@ namespace App.Helpers
             grid.MultiSelect = false;
             grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
-            grid.GridColor = Color.FromArgb(222, 222, 222);
+            grid.GridColor = Theme.Line;
             grid.EnableHeadersVisualStyles = false;
             grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             grid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
@@ -53,6 +53,21 @@ namespace App.Helpers
             grid.DefaultCellStyle.SelectionForeColor = Theme.Main;
             grid.DefaultCellStyle.Font = Theme.Sans(9.75f);
             grid.DefaultCellStyle.Padding = new Padding(6, 0, 6, 0);
+
+            grid.CellMouseEnter += (sender, e) =>
+            {
+                if (e.RowIndex >= 0 && e.RowIndex < grid.Rows.Count)
+                {
+                    grid.Rows[e.RowIndex].DefaultCellStyle.BackColor = Theme.Hover;
+                }
+            };
+            grid.CellMouseLeave += (sender, e) =>
+            {
+                if (e.RowIndex >= 0 && e.RowIndex < grid.Rows.Count)
+                {
+                    grid.Rows[e.RowIndex].DefaultCellStyle.BackColor = Color.Empty;
+                }
+            };
         }
 
         public static void UseMonoFont(DataGridView grid, params int[] columnIndexes)
@@ -170,8 +185,8 @@ namespace App.Helpers
                 bool enabled = isEnabled == null || isEnabled(row);
                 bool ticked = isChecked(row);
                 Rectangle box = new Rectangle(e.CellBounds.X + 14, e.CellBounds.Y + (e.CellBounds.Height - 20) / 2, 20, 20);
-                Color border = enabled ? Theme.Main : Theme.Blend(Theme.Main, Color.White, 0.6f);
-                Color fill = ticked ? (enabled ? Theme.Accent : Theme.Blend(Theme.Accent, Color.White, 0.5f)) : Theme.Surface;
+                Color border = enabled ? Theme.Main : Theme.Blend(Theme.Main, Theme.Surface, 0.6f);
+                Color fill = ticked ? (enabled ? Theme.Accent : Theme.Disabled(Theme.Accent)) : Theme.Surface;
                 Theme.DrawBox(e.Graphics, box, 0, fill, border, border);
                 if (ticked)
                 {

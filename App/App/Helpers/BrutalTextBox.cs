@@ -18,6 +18,7 @@ namespace App.Helpers
         private const int CueBannerMessage = 0x1501;
 
         private readonly TextBox input = new TextBox();
+        private readonly Label hintLabel = new Label();
         private FieldState state = FieldState.Normal;
         private Color surroundColor = Theme.Surface;
         private string placeholder = string.Empty;
@@ -38,12 +39,22 @@ namespace App.Helpers
             input.BackColor = Theme.Surface;
             input.ForeColor = Theme.Main;
             input.Font = Theme.Mono(10.5f, FontStyle.Bold);
-            input.TextChanged += (sender, e) => OnTextChanged(e);
+            input.TextChanged += (sender, e) => { UpdateHint(); OnTextChanged(e); };
             input.KeyDown += (sender, e) => OnKeyDown(e);
-            input.GotFocus += (sender, e) => { focused = true; Invalidate(); };
-            input.LostFocus += (sender, e) => { focused = false; Invalidate(); };
+            input.GotFocus += (sender, e) => { focused = true; UpdateHint(); Invalidate(); };
+            input.LostFocus += (sender, e) => { focused = false; UpdateHint(); Invalidate(); };
             input.HandleCreated += (sender, e) => ApplyPlaceholder();
             Controls.Add(input);
+
+            hintLabel.AutoSize = false;
+            hintLabel.BackColor = Theme.Surface;
+            hintLabel.ForeColor = Theme.Sub;
+            hintLabel.Font = Theme.Mono(9.5f);
+            hintLabel.Visible = false;
+            hintLabel.Cursor = Cursors.IBeam;
+            hintLabel.Click += (sender, e) => input.Focus();
+            Controls.Add(hintLabel);
+            hintLabel.BringToFront();
 
             BackColor = Theme.Surface;
             Size = new Size(300, 50);
@@ -65,7 +76,9 @@ namespace App.Helpers
             set
             {
                 placeholder = value ?? string.Empty;
+                hintLabel.Text = placeholder;
                 ApplyPlaceholder();
+                UpdateHint();
             }
         }
 
@@ -84,9 +97,12 @@ namespace App.Helpers
                 input.AcceptsReturn = value;
                 input.WordWrap = value;
                 input.ScrollBars = value ? ScrollBars.Vertical : ScrollBars.None;
+                UpdateHint();
                 PerformLayout();
             }
         }
+
+        public bool IsSearchBox { get; set; }
 
         public int MaxLength
         {
@@ -146,6 +162,7 @@ namespace App.Helpers
             {
                 input.Height = Math.Max(20, face.Height - 20);
                 input.Location = new Point(face.X + padding, face.Y + 10);
+                hintLabel.Bounds = new Rectangle(input.Left + 2, input.Top + 1, Math.Max(10, input.Width - 4), 22);
             }
             else
             {
@@ -171,10 +188,15 @@ namespace App.Helpers
             }
             if (!Enabled)
             {
-                border = Theme.Blend(border, Color.White, 0.5f);
+                border = Theme.Disabled(border);
             }
             Theme.DrawBox(e.Graphics, Theme.FaceRect(ClientSize, shadowOffset), shadowOffset,
                 input.BackColor, border, border);
+        }
+
+        private void UpdateHint()
+        {
+            hintLabel.Visible = input.Multiline && !focused && input.TextLength == 0 && placeholder.Length > 0;
         }
 
         private void ApplyPlaceholder()

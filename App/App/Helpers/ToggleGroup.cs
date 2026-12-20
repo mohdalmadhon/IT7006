@@ -55,7 +55,7 @@ namespace App.Helpers
             {
                 bool active = i == index;
                 buttons[i].FillColor = active ? Theme.Main : Theme.Surface;
-                buttons[i].TextColor = active ? Color.White : Theme.Main;
+                buttons[i].TextColor = active ? Theme.Surface : Theme.Main;
             }
             if (changed)
             {

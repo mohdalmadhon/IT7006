@@ -148,7 +148,7 @@ namespace App.Forms.Adviser
 
             RequirementBars bars = new RequirementBars { Dock = DockStyle.Top };
             bars.AddBar("Core courses", report.CoreDone, report.CoreTotal, Theme.Accent);
-            bars.AddBar(track + " track", report.TrackDone, report.TrackTotal, System.Drawing.ColorTranslator.FromHtml("#9B59B6"));
+            bars.AddBar(track + " track", report.TrackDone, report.TrackTotal, Theme.Purple);
             Panel barsBody = new Panel { BackColor = Theme.Surface };
             barsBody.Controls.Add(bars);
 

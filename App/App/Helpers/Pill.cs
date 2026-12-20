@@ -7,9 +7,20 @@ namespace App.Helpers
 {
     public static class Pill
     {
-        public static readonly Color GreenSoft = ColorTranslator.FromHtml("#DFF5E8");
-        public static readonly Color GraySoft = ColorTranslator.FromHtml("#EFEFEC");
-        public static readonly Color PurpleSoft = ColorTranslator.FromHtml("#EADCF5");
+        public static Color GreenSoft
+        {
+            get { return Theme.SuccessSoft; }
+        }
+
+        public static Color GraySoft
+        {
+            get { return Theme.GraySoft; }
+        }
+
+        public static Color PurpleSoft
+        {
+            get { return Theme.PurpleSoft; }
+        }
 
         public static Color FillFor(string text)
         {

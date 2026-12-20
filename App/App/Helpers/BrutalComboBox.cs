@@ -167,7 +167,7 @@ namespace App.Helpers
             }
             if (!Enabled)
             {
-                border = Theme.Blend(border, Color.White, 0.5f);
+                border = Theme.Disabled(border);
             }
             Theme.DrawBox(e.Graphics, Theme.FaceRect(ClientSize, shadowOffset), shadowOffset,
                 clip.BackColor, border, border);

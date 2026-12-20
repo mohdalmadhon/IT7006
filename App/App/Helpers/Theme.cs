@@ -8,19 +8,95 @@ namespace App.Helpers
 {
     public static class Theme
     {
-        public static readonly Color Background = ColorTranslator.FromHtml("#F4F4F2");
-        public static readonly Color Surface = Color.White;
-        public static readonly Color Main = ColorTranslator.FromHtml("#323232");
-        public static readonly Color Sub = ColorTranslator.FromHtml("#666666");
-        public static readonly Color Accent = ColorTranslator.FromHtml("#2D8CF0");
-        public static readonly Color Danger = ColorTranslator.FromHtml("#D9534F");
-        public static readonly Color Error = ColorTranslator.FromHtml("#E74C3C");
-        public static readonly Color ErrorSoft = ColorTranslator.FromHtml("#FDECEA");
-        public static readonly Color Success = ColorTranslator.FromHtml("#2ECC71");
-        public static readonly Color SuccessSoft = ColorTranslator.FromHtml("#DFF5E8");
-        public static readonly Color Warning = ColorTranslator.FromHtml("#F0AD4E");
-        public static readonly Color WarningSoft = ColorTranslator.FromHtml("#FFF4E0");
-        public static readonly Color InfoSoft = ColorTranslator.FromHtml("#E7F2FE");
+        private static readonly Dictionary<string, Color> AccentColors = new Dictionary<string, Color>
+        {
+            { "Blue", ColorTranslator.FromHtml("#2D8CF0") },
+            { "Green", ColorTranslator.FromHtml("#27AE60") },
+            { "Purple", ColorTranslator.FromHtml("#8E44AD") },
+            { "Orange", ColorTranslator.FromHtml("#E67E22") },
+            { "Pink", ColorTranslator.FromHtml("#E84393") }
+        };
+
+        static Theme()
+        {
+            Apply(AppearanceSettings.Default);
+        }
+
+        public static Color Background { get; private set; }
+        public static Color Surface { get; private set; }
+        public static Color Main { get; private set; }
+        public static Color Sub { get; private set; }
+        public static Color Line { get; private set; }
+        public static Color Hover { get; private set; }
+        public static Color Accent { get; private set; }
+        public static Color Danger { get; private set; }
+        public static Color Error { get; private set; }
+        public static Color ErrorSoft { get; private set; }
+        public static Color Success { get; private set; }
+        public static Color SuccessSoft { get; private set; }
+        public static Color Warning { get; private set; }
+        public static Color WarningSoft { get; private set; }
+        public static Color InfoSoft { get; private set; }
+        public static Color GraySoft { get; private set; }
+        public static Color Purple { get; private set; }
+        public static Color PurpleSoft { get; private set; }
+        public static float Scale { get; private set; }
+        public static AppearanceSettings Current { get; private set; }
+
+        public static IEnumerable<string> AccentNames
+        {
+            get { return AccentColors.Keys; }
+        }
+
+        public static Color AccentColor(string name)
+        {
+            Color color;
+            return name != null && AccentColors.TryGetValue(name, out color) ? color : AccentColors["Blue"];
+        }
+
+        public static void Apply(AppearanceSettings settings)
+        {
+            settings = settings ?? AppearanceSettings.Default;
+            Current = settings;
+            bool dark = settings.Mode == ThemeMode.Dark;
+
+            Background = ColorTranslator.FromHtml(dark ? "#16171A" : "#F4F4F2");
+            Surface = dark ? ColorTranslator.FromHtml("#212226") : Color.White;
+            Main = ColorTranslator.FromHtml(dark ? "#E6E6E3" : "#323232");
+            Sub = ColorTranslator.FromHtml(dark ? "#A3A3A0" : "#666666");
+            Line = ColorTranslator.FromHtml(dark ? "#34363B" : "#DEDEDE");
+            Hover = ColorTranslator.FromHtml(dark ? "#2A2C31" : "#F7F7F4");
+            Accent = AccentColor(settings.AccentName);
+            Danger = ColorTranslator.FromHtml("#D9534F");
+            Error = ColorTranslator.FromHtml(dark ? "#FF6B5B" : "#E74C3C");
+            ErrorSoft = ColorTranslator.FromHtml(dark ? "#4A2424" : "#FDECEA");
+            Success = ColorTranslator.FromHtml("#2ECC71");
+            SuccessSoft = ColorTranslator.FromHtml(dark ? "#1F3D2B" : "#DFF5E8");
+            Warning = ColorTranslator.FromHtml("#F0AD4E");
+            WarningSoft = ColorTranslator.FromHtml(dark ? "#4A3B1C" : "#FFF4E0");
+            InfoSoft = dark ? Blend(Accent, Surface, 0.72f) : Blend(Accent, Color.White, 0.88f);
+            GraySoft = ColorTranslator.FromHtml(dark ? "#303136" : "#EFEFEC");
+            Purple = ColorTranslator.FromHtml("#9B59B6");
+            PurpleSoft = ColorTranslator.FromHtml(dark ? "#3B2A4D" : "#EADCF5");
+
+            switch (settings.Size)
+            {
+                case TextSize.Small:
+                    Scale = 0.92f;
+                    break;
+                case TextSize.Large:
+                    Scale = 1.1f;
+                    break;
+                default:
+                    Scale = 1f;
+                    break;
+            }
+        }
+
+        public static Color Disabled(Color color)
+        {
+            return Blend(color, Surface, 0.5f);
+        }
 
         public const int BorderWidth = 2;
         public const int Radius = 6;
@@ -31,17 +107,17 @@ namespace App.Helpers
 
         public static Font Mono(float size, FontStyle style = FontStyle.Regular)
         {
-            return new Font(MonoFamily, size, style);
+            return new Font(MonoFamily, size * Scale, style);
         }
 
         public static Font Sans(float size, FontStyle style = FontStyle.Regular)
         {
-            return new Font(SansFamily, size, style);
+            return new Font(SansFamily, size * Scale, style);
         }
 
         public static Font Heading(float size)
         {
-            return new Font(HeadingFamily, size, FontStyle.Bold);
+            return new Font(HeadingFamily, size * Scale, FontStyle.Bold);
         }
 
         public static Color Blend(Color from, Color to, float amount)

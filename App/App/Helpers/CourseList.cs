@@ -103,7 +103,7 @@ namespace App.Helpers
                 TextRenderer.DrawText(g, item.Name, nameFont, new Rectangle(0, 30, textWidth, 22), Theme.Main, flags);
                 Pill.Draw(g, new Rectangle(Width - pillWidth - 2, 14, pillWidth, 32), item.Status, pillFont);
 
-                using (Pen pen = new Pen(Color.FromArgb(222, 222, 222)))
+                using (Pen pen = new Pen(Theme.Line))
                 {
                     g.DrawLine(pen, 0, Height - 1, Width, Height - 1);
                 }

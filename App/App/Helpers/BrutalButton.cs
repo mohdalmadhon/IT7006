@@ -100,9 +100,9 @@ namespace App.Helpers
             Color text = textColor;
             if (!Enabled)
             {
-                fill = Theme.Blend(fillColor, Color.White, 0.5f);
-                border = Theme.Blend(Theme.Main, Color.White, 0.5f);
-                text = Theme.Blend(textColor, Color.White, 0.3f);
+                fill = Theme.Disabled(fillColor);
+                border = Theme.Disabled(Theme.Main);
+                text = Theme.Blend(textColor, Theme.Surface, 0.3f);
             }
             else if (hovering)
             {

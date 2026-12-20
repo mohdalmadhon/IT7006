@@ -5,7 +5,6 @@ using System.Drawing.Printing;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
-using App.Helpers;
 
 namespace App.Reports
 {
@@ -181,7 +180,7 @@ namespace App.Reports
         {
             if (header)
             {
-                using (SolidBrush shade = new SolidBrush(Theme.Background))
+                using (SolidBrush shade = new SolidBrush(Color.FromArgb(244, 244, 242)))
                 {
                     g.FillRectangle(shade, left, y, widths.Sum(), height);
                 }
