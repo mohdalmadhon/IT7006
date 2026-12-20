@@ -12,7 +12,7 @@ namespace App.Forms.Student
             : base(student, "Student")
         {
             AddPage("⌂", "Dashboard", "Welcome back, " + student.FirstName,
-                "Student · " + student.StudentId, () => new StudentHomePage(student));
+                "Student · " + student.StudentId, () => new StudentHomePage(student, Navigate));
             AddPage("▤", "Academic Record", "Academic Record", "All courses taken, with grades and semesters",
                 () => new AcademicRecordPage(student));
             AddPage("◐", "Course Status", "Course Status", "Completed, in progress and pending courses",
@@ -23,6 +23,8 @@ namespace App.Forms.Student
                 () => new CoursePlanPage(student, () => Navigate(MyPlansIndex)));
             AddPage("☰", "My Plans", "My Plans", "Decisions and remarks from your adviser",
                 () => new MyPlansPage(student, () => Navigate(CoursePlanIndex)));
+            AddPage("⚙", "Settings", "Settings", "Appearance, account and keyboard shortcuts",
+                () => new SettingsPage(student));
 
             SetChip(SemesterChip.ForToday());
         }

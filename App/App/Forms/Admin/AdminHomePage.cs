@@ -13,7 +13,7 @@ namespace App.Forms.Admin
 {
     public class AdminHomePage : DashboardPage
     {
-        public AdminHomePage()
+        public AdminHomePage(Action<int> navigate)
         {
             List<User> users = new UserRepository().GetAll();
             List<StudentModel> students = users.OfType<StudentModel>().ToList();
@@ -26,12 +26,16 @@ namespace App.Forms.Admin
             Dictionary<Guid, string> tracks = new SpecializationRepository().GetAll().ToDictionary(s => s.Id, s => s.Name);
 
             AddStats(
-                Stat("STUDENTS", students.Count.ToString(), "active accounts"),
-                Stat("ADVISERS", advisers.ToString(), "faculty"),
-                Stat("COURSES", courses.ToString(), "in the catalog"),
-                Stat("UNASSIGNED", unassigned.Count.ToString(), "students without an adviser"));
+                Stat("STUDENTS", students.Count.ToString(), "active accounts", () => navigate(1)),
+                Stat("ADVISERS", advisers.ToString(), "faculty", () => navigate(1)),
+                Stat("COURSES", courses.ToString(), "in the catalog", () => navigate(2)),
+                Stat("UNASSIGNED", unassigned.Count.ToString(), "students without an adviser", () => navigate(3)));
 
-            AddColumns(45f, BuildAttentionCard(unassigned.Count, next, offered), BuildUnassignedCard(unassigned, tracks));
+            CardPanel attentionCard = (CardPanel)BuildAttentionCard(unassigned.Count, next, offered);
+            attentionCard.SetAction("OFFERINGS  →", () => navigate(4));
+            CardPanel unassignedCard = (CardPanel)BuildUnassignedCard(unassigned, tracks);
+            unassignedCard.SetAction("ASSIGN  →", () => navigate(3));
+            AddColumns(45f, attentionCard, unassignedCard);
         }
 
         private static Control BuildAttentionCard(int unassignedCount, Semester next, int offered)

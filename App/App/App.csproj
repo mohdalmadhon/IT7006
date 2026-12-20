@@ -213,6 +213,7 @@
     <Compile Include="Helpers\RequirementBars.cs" />
     <Compile Include="Helpers\AppearanceSettings.cs" />
     <Compile Include="Forms\Common\ToastPanel.cs" />
+    <Compile Include="Forms\Common\SettingsPage.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>

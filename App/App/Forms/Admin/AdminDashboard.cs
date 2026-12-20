@@ -9,7 +9,7 @@ namespace App.Forms.Admin
             : base(admin, "Administrator")
         {
             AddPage("⌂", "Dashboard", "Administration", "System overview",
-                () => new AdminHomePage());
+                () => new AdminHomePage(Navigate));
             AddPage("◉", "User Accounts", "User Accounts", "Students, advisers and administrators",
                 () => new UserAccountsPage(admin));
             AddPage("▦", "Course Catalog", "Course Catalog", "Courses, specializations and requisite rules",
@@ -20,6 +20,8 @@ namespace App.Forms.Admin
                 () => new CourseOfferingsPage());
             AddPage("⌬", "Specializations", "Specializations & Curriculum", "Tracks and their curriculum flowchart",
                 () => new SpecializationsPage());
+            AddPage("⚙", "Settings", "Settings", "Appearance, account and keyboard shortcuts",
+                () => new SettingsPage(admin));
 
             SetChip(SemesterChip.ForToday());
         }

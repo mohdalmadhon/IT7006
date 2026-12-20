@@ -11,6 +11,7 @@ namespace App
     public class ScaisContext : ApplicationContext
     {
         private readonly LoginService loginService = new LoginService();
+        private readonly AppearanceStore appearance = new AppearanceStore();
         private Form currentForm;
 
         public ScaisContext()
@@ -54,6 +55,7 @@ namespace App
 
         private void ShowLogin(string noticeTitle, string noticeDetails, AlertKind noticeKind)
         {
+            Theme.Apply(appearance.Load(Guid.Empty));
             LoginForm login = new LoginForm(loginService);
             if (!string.IsNullOrEmpty(noticeTitle))
             {
@@ -65,11 +67,34 @@ namespace App
 
         private void ShowDashboard(User user)
         {
+            ShowDashboard(user, 0, null);
+        }
+
+        private void ShowDashboard(User user, int startPage, Form previous)
+        {
+            Theme.Apply(appearance.Load(user.Id));
             Form dashboard = user.OpenDashboard();
             IDashboard logoutSource = dashboard as IDashboard;
             if (logoutSource != null)
             {
                 logoutSource.LogoutRequested += (sender, e) => LogOut();
+            }
+
+            DashboardShell shell = dashboard as DashboardShell;
+            if (shell != null)
+            {
+                shell.StartPage = startPage;
+                shell.RebuildRequested += (sender, page) => ShowDashboard(user, page, currentForm);
+            }
+
+            if (previous != null && !previous.IsDisposed)
+            {
+                dashboard.StartPosition = FormStartPosition.Manual;
+                dashboard.Bounds = previous.WindowState == FormWindowState.Normal ? previous.Bounds : previous.RestoreBounds;
+                if (previous.WindowState == FormWindowState.Maximized)
+                {
+                    dashboard.WindowState = FormWindowState.Maximized;
+                }
             }
             SwitchTo(dashboard);
         }

@@ -17,7 +17,7 @@ namespace App.Forms.Adviser
         {
             adviserId = adviser.AdviserId;
             AddPage("⌂", "Dashboard", "Good to see you, " + adviser.FirstName,
-                "Adviser · " + adviser.AdviserId, () => new AdviserHomePage(adviser));
+                "Adviser · " + adviser.AdviserId, () => new AdviserHomePage(adviser, Navigate));
             AddPage("◉", "My Advisees", "My Advisees", "Students assigned to you",
                 () => new MyAdviseesPage(adviser));
             AddPage("★", "Recommend Courses", "Recommend Courses", "Eligible courses for an advisee",
@@ -26,6 +26,8 @@ namespace App.Forms.Adviser
                 () => new ReviewPlansPage(adviser, RefreshReviewBadge));
             AddPage("▥", "Reports", "Reports", "Progression and plan status reports",
                 () => new ReportsPage(adviser));
+            AddPage("⚙", "Settings", "Settings", "Appearance, account and keyboard shortcuts",
+                () => new SettingsPage(adviser));
 
             SetChip(SemesterChip.ForToday());
             RefreshReviewBadge();

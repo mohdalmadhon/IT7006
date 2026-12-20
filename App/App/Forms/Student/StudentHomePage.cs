@@ -12,7 +12,7 @@ namespace App.Forms.Student
 {
     public class StudentHomePage : DashboardPage
     {
-        public StudentHomePage(StudentModel student)
+        public StudentHomePage(StudentModel student, Action<int> navigate)
         {
             SemesterRepository semesterRepository = new SemesterRepository();
             List<Enrollment> enrollments = new EnrollmentRepository().GetByStudent(student.StudentId);
@@ -33,12 +33,16 @@ namespace App.Forms.Student
             string trackName = track == null ? "No" : track.Name;
 
             AddStats(
-                Stat("COMPLETED", completed.Count.ToString(), "courses passed"),
-                Stat("IN PROGRESS", inProgress.Count.ToString(), current == null ? "this semester" : current.Name),
-                Stat("PENDING", pending.ToString(), "still to take"),
-                Stat("TRACK PROGRESS", progress + "%", trackName + " specialization"));
+                Stat("COMPLETED", completed.Count.ToString(), "courses passed", () => navigate(1)),
+                Stat("IN PROGRESS", inProgress.Count.ToString(), current == null ? "this semester" : current.Name, () => navigate(2)),
+                Stat("PENDING", pending.ToString(), "still to take", () => navigate(2)),
+                Stat("TRACK PROGRESS", progress + "%", trackName + " specialization", () => navigate(2)));
 
-            AddColumns(52f, BuildPlanCard(student, next), BuildResultsCard(enrollments));
+            CardPanel planCard = (CardPanel)BuildPlanCard(student, next);
+            planCard.SetAction("COURSE PLAN  →", () => navigate(4));
+            CardPanel resultsCard = (CardPanel)BuildResultsCard(enrollments);
+            resultsCard.SetAction("FULL RECORD  →", () => navigate(1));
+            AddColumns(52f, planCard, resultsCard);
         }
 
         private static Control BuildPlanCard(StudentModel student, Semester next)

@@ -13,7 +13,7 @@ namespace App.Forms.Adviser
 {
     public class AdviserHomePage : DashboardPage
     {
-        public AdviserHomePage(AdviserModel adviser)
+        public AdviserHomePage(AdviserModel adviser, Action<int> navigate)
         {
             CoursePlanRepository planRepository = new CoursePlanRepository();
             List<StudentModel> advisees = new UserRepository().GetStudentsByAdviser(adviser.AdviserId);
@@ -40,12 +40,16 @@ namespace App.Forms.Adviser
 
             string cycle = next == null ? "next semester" : next.Name;
             AddStats(
-                Stat("ADVISEES", advisees.Count.ToString(), "assigned to you"),
-                Stat("PLANS TO REVIEW", pending.Count.ToString(), cycle),
-                Stat("APPROVED", approved.ToString(), cycle),
-                Stat("NOT SUBMITTED", notSubmitted.ToString(), "need a reminder"));
+                Stat("ADVISEES", advisees.Count.ToString(), "assigned to you", () => navigate(1)),
+                Stat("PLANS TO REVIEW", pending.Count.ToString(), cycle, () => navigate(3)),
+                Stat("APPROVED", approved.ToString(), cycle, () => navigate(4)),
+                Stat("NOT SUBMITTED", notSubmitted.ToString(), "need a reminder", () => navigate(4)));
 
-            AddColumns(52f, BuildPendingCard(pending), BuildAdviseesCard(advisees, tracks));
+            CardPanel pendingCard = (CardPanel)BuildPendingCard(pending);
+            pendingCard.SetAction("REVIEW PLANS  →", () => navigate(3));
+            CardPanel adviseesCard = (CardPanel)BuildAdviseesCard(advisees, tracks);
+            adviseesCard.SetAction("ALL ADVISEES  →", () => navigate(1));
+            AddColumns(52f, pendingCard, adviseesCard);
         }
 
         private static Control BuildPendingCard(List<CoursePlan> pending)
