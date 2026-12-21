@@ -1,8 +1,6 @@
 ﻿namespace App.Models
 {
-    /// <summary>
-    /// The three user roles. The values match the IDs in the users_type table.
-    /// </summary>
+    // The three user roles
     public enum UserType
     {
         Admin = 1,
@@ -10,9 +8,7 @@
         Student = 3
     }
 
-    /// <summary>
-    /// Status of an enrollment: completed, in progress, pending or failed.
-    /// </summary>
+    // Status of an enrollment: completed, in progress, pending or failed
     public enum EnrollmentStatus
     {
         Pending,
@@ -21,18 +17,14 @@
         Failed
     }
 
-    /// <summary>
-    /// Adviser decision on a course plan: pending (no decision yet), approved or declined.
-    /// </summary>
+    // Adviser decision on a course plan: pending (no decision yet), approved or declined
     public enum PlanStatus
     {
         Approved,
         Declined
     }
 
-    /// <summary>
-    /// Kind of requisite: prerequisite (PRE) or corequisite (CO).
-    /// </summary>
+    // Kind of requisite: prerequisite (PRE) or corequisite (CO)
     public enum RequisiteType
     {
         Prerequisite,

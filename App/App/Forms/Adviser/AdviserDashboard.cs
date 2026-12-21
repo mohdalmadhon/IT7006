@@ -6,42 +6,34 @@ using AdviserModel = App.Models.Adviser;
 
 namespace App.Forms.Adviser
 {
-    /// <summary>
-    /// Main window for advisers, with pages for advisees, recommendations, plan reviews and reports.
-    /// </summary>
+    // Main window for advisers, with pages for advisees, recommendations, plan reviews and reports
     public class AdviserDashboard : DashboardShell
     {
         private const int ReviewPlansIndex = 3;
 
         private readonly string adviserId;
 
-        /// <summary>
-        /// Builds the adviser menu and pages.
-        /// </summary>
         public AdviserDashboard(AdviserModel adviser)
             : base(adviser, "Adviser")
         {
             adviserId = adviser.AdviserId;
             AddPage("⌂", "Dashboard", "Good to see you, " + adviser.FirstName,
                 "Adviser · " + adviser.AdviserId, () => new AdviserHomePage(adviser, Navigate));
-            AddPage("◉", "My Advisees", "My Advisees", "Students assigned to you",
+            AddPage("◉", "My Advisees", "My Advisees", null,
                 () => new MyAdviseesPage(adviser));
-            AddPage("★", "Recommend Courses", "Recommend Courses", "Eligible courses for an advisee",
+            AddPage("★", "Recommend Courses", "Recommend Courses", null,
                 () => new RecommendCoursesPage(adviser));
-            AddPage("✎", "Review Plans", "Review Plans", "Plans submitted by your advisees",
+            AddPage("✎", "Review Plans", "Review Plans", null,
                 () => new ReviewPlansPage(adviser, RefreshReviewBadge));
-            AddPage("▥", "Reports", "Reports", "Progression and plan status reports",
+            AddPage("▥", "Reports", "Reports", null,
                 () => new ReportsPage(adviser));
-            AddPage("⚙", "Settings", "Settings", "Appearance, account and keyboard shortcuts",
+            AddPage("⚙", "Settings", "Settings", null,
                 () => new SettingsPage(adviser));
 
             SetChip(SemesterChip.ForToday());
             RefreshReviewBadge();
         }
 
-        /// <summary>
-        /// Updates the number of plans waiting for review shown next to "Review Plans".
-        /// </summary>
         public void RefreshReviewBadge()
         {
             try

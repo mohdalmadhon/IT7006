@@ -6,9 +6,7 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
-    /// <summary>
-    /// A small message that appears in the corner of the window after an action, such as "Changes saved".
-    /// </summary>
+    // A small message that appears in the corner of the window after an action, such as "Changes saved"
     public class ToastPanel : Control
     {
         private const int Shadow = 5;
@@ -20,9 +18,6 @@ namespace App.Forms.Common
         private readonly string details;
         private readonly AlertKind kind;
 
-        /// <summary>
-        /// Creates a toast with a title, details and kind.
-        /// </summary>
         public ToastPanel(string title, string details, AlertKind kind)
         {
             this.title = title ?? string.Empty;
@@ -38,9 +33,6 @@ namespace App.Forms.Common
             Cursor = Cursors.Hand;
         }
 
-        /// <summary>
-        /// Releases the toast fonts.
-        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -52,9 +44,7 @@ namespace App.Forms.Common
             base.Dispose(disposing);
         }
 
-        /// <summary>
-        /// Draws the toast box, shadow, icon and text.
-        /// </summary>
+        // Draws the toast box, shadow, icon and text
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;

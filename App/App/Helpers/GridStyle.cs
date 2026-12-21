@@ -5,14 +5,9 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// Creates and styles data grids so every table in the app looks the same.
-    /// </summary>
+    // Creates and styles data grids so every table in the app looks the same
     public static class GridStyle
     {
-        /// <summary>
-        /// Creates a read-only grid with the given column headers.
-        /// </summary>
         public static DataGridView Create(params string[] headers)
         {
             DataGridView grid = new DataGridView();
@@ -24,9 +19,7 @@ namespace App.Helpers
             return grid;
         }
 
-        /// <summary>
-        /// Applies the SCAIS style, including row hover, to a grid.
-        /// </summary>
+        // Applies the SCAIS style, including row hover, to a grid
         public static void Apply(DataGridView grid)
         {
             grid.Dock = DockStyle.Fill;
@@ -79,9 +72,6 @@ namespace App.Helpers
             };
         }
 
-        /// <summary>
-        /// Shows the given columns in the monospace font.
-        /// </summary>
         public static void UseMonoFont(DataGridView grid, params int[] columnIndexes)
         {
             foreach (int index in columnIndexes)
@@ -93,9 +83,7 @@ namespace App.Helpers
             }
         }
 
-        /// <summary>
-        /// Draws the given columns as coloured status pills.
-        /// </summary>
+        // Draws the given columns as coloured status pills
         public static void UsePills(DataGridView grid, params int[] columnIndexes)
         {
             HashSet<int> columns = new HashSet<int>(columnIndexes);
@@ -121,9 +109,7 @@ namespace App.Helpers
             };
         }
 
-        /// <summary>
-        /// Adds a button column that runs an action for the clicked row. Returns the column index.
-        /// </summary>
+        // Adds a button column that runs an action for the clicked row
         public static int AddAction(DataGridView grid, string text, Color fill, Color textColor, int width, Action<DataGridViewRow> onClick)
         {
             DataGridViewTextBoxColumn column = new DataGridViewTextBoxColumn
@@ -182,9 +168,7 @@ namespace App.Helpers
             return index;
         }
 
-        /// <summary>
-        /// Adds a checkbox column. isEnabled can stop some rows from being ticked.
-        /// </summary>
+        // Adds a checkbox column
         public static void UseCheckBoxes(DataGridView grid, int columnIndex, Func<DataGridViewRow, bool> isChecked,
             Func<DataGridViewRow, bool> isEnabled, Action<DataGridViewRow> toggle)
         {
@@ -239,9 +223,6 @@ namespace App.Helpers
             };
         }
 
-        /// <summary>
-        /// Paints the cell background before custom drawing.
-        /// </summary>
         private static void PaintCellBackground(DataGridViewCellPaintingEventArgs e)
         {
             bool selected = (e.State & DataGridViewElementStates.Selected) != 0;
@@ -252,9 +233,6 @@ namespace App.Helpers
             e.Paint(e.CellBounds, DataGridViewPaintParts.Border);
         }
 
-        /// <summary>
-        /// Shows a message in the grid when it has no rows.
-        /// </summary>
         public static void ShowWhenEmpty(DataGridView grid, Func<string> message)
         {
             Font font = Theme.Mono(9f, FontStyle.Bold);
@@ -273,9 +251,6 @@ namespace App.Helpers
             grid.RowsAdded += (sender, e) => grid.Invalidate();
         }
 
-        /// <summary>
-        /// Returns the object stored in a row's Tag, or null.
-        /// </summary>
         public static T TagOf<T>(DataGridViewRow row) where T : class
         {
             return row == null ? null : row.Tag as T;

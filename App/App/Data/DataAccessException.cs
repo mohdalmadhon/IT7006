@@ -2,9 +2,7 @@
 
 namespace App.Data
 {
-    /// <summary>
-    /// The kinds of database problems the app explains to the user.
-    /// </summary>
+    // The kinds of database problems the app explains to the user
     public enum DataErrorKind
     {
         ConnectionFailed,
@@ -16,14 +14,9 @@ namespace App.Data
         Unknown
     }
 
-    /// <summary>
-    /// A database error translated into a message the user can understand.
-    /// </summary>
+    // A database error translated into a message the user can understand
     public class DataAccessException : Exception
     {
-        /// <summary>
-        /// Creates the exception with its kind, message and the original error.
-        /// </summary>
         public DataAccessException(DataErrorKind kind, string message, Exception innerException)
             : base(message, innerException)
         {

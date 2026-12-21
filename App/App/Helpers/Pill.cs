@@ -5,9 +5,7 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// Draws the small rounded status labels ("pills") used in grids and lists.
-    /// </summary>
+    // Draws the small rounded status labels ("pills") used in grids and lists
     public static class Pill
     {
         public static Color GreenSoft
@@ -25,9 +23,7 @@ namespace App.Helpers
             get { return Theme.PurpleSoft; }
         }
 
-        /// <summary>
-        /// Returns the background colour for a status text.
-        /// </summary>
+        // Returns the background colour for a status text
         public static Color FillFor(string text)
         {
             switch ((text ?? string.Empty).Trim().ToUpperInvariant())
@@ -56,17 +52,12 @@ namespace App.Helpers
             }
         }
 
-        /// <summary>
-        /// Draws a pill with the colour for its text. Returns the area it used.
-        /// </summary>
         public static Rectangle Draw(Graphics g, Rectangle area, string text, Font font)
         {
             return Draw(g, area, text, font, FillFor(text));
         }
 
-        /// <summary>
-        /// Draws a pill with the given colour. Returns the area it used.
-        /// </summary>
+        // Draws a pill with the given colour
         public static Rectangle Draw(Graphics g, Rectangle area, string text, Font font, Color fill)
         {
             text = (text ?? string.Empty).ToUpperInvariant();

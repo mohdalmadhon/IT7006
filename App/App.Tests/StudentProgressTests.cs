@@ -7,26 +7,18 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
-    /// <summary>
-    /// Tests for sorting a student's curriculum into completed, in-progress and pending courses.
-    /// </summary>
+    // Tests for sorting a student's curriculum into completed, in-progress and pending courses
     [TestClass]
     public class StudentProgressTests
     {
         private static readonly Guid DatabaseTrack = Guid.NewGuid();
         private static readonly Guid NetworkingTrack = Guid.NewGuid();
 
-        /// <summary>
-        /// Creates a test course, optionally in a track.
-        /// </summary>
         private static Course NewCourse(string code, Guid? track = null)
         {
             return new Course { Id = Guid.NewGuid(), Code = code, Name = code, SpecializationId = track };
         }
 
-        /// <summary>
-        /// Creates a test enrollment with a status and year.
-        /// </summary>
         private static Enrollment Take(Course course, EnrollmentStatus status, int year)
         {
             return new Enrollment
@@ -37,9 +29,6 @@ namespace App.Tests
             };
         }
 
-        /// <summary>
-        /// Checks CurriculumFor: includes core and own track only.
-        /// </summary>
         [TestMethod]
         public void CurriculumFor_IncludesCoreAndOwnTrackOnly()
         {
@@ -52,9 +41,6 @@ namespace App.Tests
             CollectionAssert.AreEqual(new[] { core, database }, curriculum);
         }
 
-        /// <summary>
-        /// Checks Calculate: sorts courses into completed in progress and pending.
-        /// </summary>
         [TestMethod]
         public void Calculate_SortsCoursesIntoCompletedInProgressAndPending()
         {
@@ -72,9 +58,6 @@ namespace App.Tests
             Assert.AreEqual(33, progress.Percent);
         }
 
-        /// <summary>
-        /// Checks Calculate: failed course is pending retake.
-        /// </summary>
         [TestMethod]
         public void Calculate_FailedCourseIsPendingRetake()
         {
@@ -88,9 +71,6 @@ namespace App.Tests
             Assert.AreEqual(1, progress.Failed.Count);
         }
 
-        /// <summary>
-        /// Checks Calculate: pass after fail counts as completed.
-        /// </summary>
         [TestMethod]
         public void Calculate_PassAfterFailCountsAsCompleted()
         {
@@ -106,9 +86,6 @@ namespace App.Tests
             Assert.IsFalse(progress.Items.Single().IsRetake);
         }
 
-        /// <summary>
-        /// Checks Calculate: empty curriculum gives zero percent.
-        /// </summary>
         [TestMethod]
         public void Calculate_EmptyCurriculumGivesZeroPercent()
         {

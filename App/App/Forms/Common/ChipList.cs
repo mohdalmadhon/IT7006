@@ -5,16 +5,11 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
-    /// <summary>
-    /// A row of small labels ("chips") that wraps onto new lines.
-    /// </summary>
+    // A row of small labels ("chips") that wraps onto new lines
     public class ChipList : FlowLayoutPanel
     {
         private string emptyText = "No courses selected yet";
 
-        /// <summary>
-        /// Creates an empty chip list.
-        /// </summary>
         public ChipList()
         {
             BackColor = Theme.Surface;
@@ -30,9 +25,7 @@ namespace App.Forms.Common
             set { emptyText = value ?? string.Empty; }
         }
 
-        /// <summary>
-        /// Replaces the chips with the given texts.
-        /// </summary>
+        // Replaces the chips with the given texts
         public void SetChips(IEnumerable<string> chips)
         {
             SuspendLayout();
@@ -60,9 +53,7 @@ namespace App.Forms.Common
             Height = System.Math.Max(48, bottom + 4);
         }
 
-        /// <summary>
-        /// Creates one chip label.
-        /// </summary>
+        // Creates one chip label
         private static Control MakeChip(string text, bool boxed)
         {
             Font font = Theme.Mono(8.5f, FontStyle.Bold);

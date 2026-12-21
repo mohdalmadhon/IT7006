@@ -10,9 +10,7 @@ using App.Models;
 
 namespace App.Forms.Admin
 {
-    /// <summary>
-    /// Adds a new semester with its year, number and dates.
-    /// </summary>
+    // Adds a new semester with its year, number and dates
     public class NewSemesterDialog : BrutalDialog
     {
         private static readonly string[] DateFormats = { "dd/MM/yyyy", "d/M/yyyy" };
@@ -27,9 +25,6 @@ namespace App.Forms.Admin
         private readonly FieldSlot startSlot;
         private readonly FieldSlot endSlot;
 
-        /// <summary>
-        /// Creates the dialog. existing is used to stop duplicate semesters.
-        /// </summary>
         public NewSemesterDialog(List<Semester> existing)
             : base("New semester", "CREATE SEMESTER", 720)
         {
@@ -56,9 +51,7 @@ namespace App.Forms.Admin
 
         public Semester CreatedSemester { get; private set; }
 
-        /// <summary>
-        /// Validates the dates and saves the semester.
-        /// </summary>
+        // Validates the dates and saves the semester
         protected override bool Save()
         {
             bool valid = true;
@@ -129,9 +122,6 @@ namespace App.Forms.Admin
             }
         }
 
-        /// <summary>
-        /// Reads a date from a text box, showing an error if it is not valid.
-        /// </summary>
         private static bool Parse(BrutalTextBox box, FieldSlot slot, string label, out DateTime value)
         {
             if (InputValidator.IsEmpty(box.Text))

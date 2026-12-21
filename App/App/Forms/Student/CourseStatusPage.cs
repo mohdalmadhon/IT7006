@@ -9,14 +9,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Student
 {
-    /// <summary>
-    /// Shows the student's courses in three columns: completed, in progress and pending.
-    /// </summary>
+    // Shows the student's courses in three columns: completed, in progress and pending
     public class CourseStatusPage : DashboardPage, IPageHeading
     {
-        /// <summary>
-        /// Builds the page for the given student.
-        /// </summary>
         public CourseStatusPage(StudentModel student)
         {
             List<Enrollment> enrollments = new EnrollmentRepository().GetByStudent(student.StudentId);
@@ -49,9 +44,6 @@ namespace App.Forms.Student
 
         public string Subtitle { get; }
 
-        /// <summary>
-        /// Builds one status column with a list of courses.
-        /// </summary>
         private static CardPanel Column(string title, List<CourseProgressItem> items, string status, string emptyText)
         {
             CourseList list = new CourseList { EmptyText = emptyText };

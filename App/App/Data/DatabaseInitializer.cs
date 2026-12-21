@@ -10,9 +10,7 @@ using System.Text.RegularExpressions;
 
 namespace App.Data
 {
-    /// <summary>
-    /// Creates the SCAIS database from the SQL scripts when it is missing, empty or built from older scripts.
-    /// </summary>
+    // Creates the SCAIS database from the SQL scripts when it is missing, empty or built from older scripts
     public static class DatabaseInitializer
     {
         private const string ServerConnection =
@@ -20,15 +18,13 @@ namespace App.Data
 
         private static readonly string[] Scripts = { "SCAIS_Schema.sql", "SCAIS_Seed.sql" };
 
-        /// <summary>
-        /// Builds the database if needed. Returns true if a new database was created.
-        /// </summary>
+        // Builds the database if needed
         public static bool EnsureDatabase()
         {
             string databasePath = GetDatabasePath();
             string folder = Path.GetDirectoryName(databasePath);
             string fingerprint = TryScriptFingerprint(folder);
-            // Keep the existing database unless it is missing, empty, or was built from older SQL scripts.
+            // Keep the existing database unless it is missing, empty, or was built from older SQL scripts
             bool hasDatabase = File.Exists(databasePath) && new FileInfo(databasePath).Length > 0;
             if (hasDatabase && (fingerprint == null
                 || string.Equals(ReadFingerprint(FingerprintPath(databasePath)), fingerprint, StringComparison.Ordinal)))
@@ -57,16 +53,13 @@ namespace App.Data
 
             if (fingerprint != null)
             {
-                // Remember which scripts built this database so it is only rebuilt when they change.
+                // Remember which scripts built this database so it is only rebuilt when they change
                 WriteFingerprint(FingerprintPath(databasePath), fingerprint);
                 CopyToProjectFolder(databasePath, fingerprint);
             }
             return true;
         }
 
-        /// <summary>
-        /// Returns a SHA-256 fingerprint of the SQL scripts, ignoring line-ending differences.
-        /// </summary>
         public static string ScriptFingerprint(string folder)
         {
             StringBuilder text = new StringBuilder();
@@ -82,9 +75,6 @@ namespace App.Data
             }
         }
 
-        /// <summary>
-        /// Returns the script fingerprint, or null if the scripts cannot be read.
-        /// </summary>
         private static string TryScriptFingerprint(string folder)
         {
             try
@@ -101,18 +91,12 @@ namespace App.Data
             }
         }
 
-        /// <summary>
-        /// Returns the path of the file that stores which scripts built the database.
-        /// </summary>
         private static string FingerprintPath(string databasePath)
         {
             return Path.Combine(Path.GetDirectoryName(databasePath),
                 Path.GetFileNameWithoutExtension(databasePath) + ".seed");
         }
 
-        /// <summary>
-        /// Reads the stored fingerprint, or returns null if it is missing.
-        /// </summary>
         private static string ReadFingerprint(string path)
         {
             try
@@ -129,9 +113,6 @@ namespace App.Data
             }
         }
 
-        /// <summary>
-        /// Saves the fingerprint next to the database file.
-        /// </summary>
         private static void WriteFingerprint(string path, string fingerprint)
         {
             try
@@ -146,9 +127,7 @@ namespace App.Data
             }
         }
 
-        /// <summary>
-        /// Returns the full path of the database file from the connection string.
-        /// </summary>
+        // Returns the full path of the database file from the connection string
         public static string GetDatabasePath()
         {
             ConnectionStringSettings settings = ConfigurationManager.ConnectionStrings["SCAIS"];
@@ -169,14 +148,12 @@ namespace App.Data
             return Path.GetFullPath(Path.IsPathRooted(relative) ? relative : Path.Combine(dataDirectory, relative));
         }
 
-        /// <summary>
-        /// Creates a new database file in LocalDB, runs the schema and seed scripts, then detaches it.
-        /// </summary>
+        // Creates a new database file in LocalDB, runs the schema and seed scripts, then detaches it
         private static void Create(string databasePath)
         {
             string folder = Path.GetDirectoryName(databasePath);
             string logPath = Path.Combine(folder, Path.GetFileNameWithoutExtension(databasePath) + "_log.ldf");
-            // A unique temporary name avoids clashing with any database LocalDB still remembers.
+            // A unique temporary name avoids clashing with any database LocalDB still remembers
             string databaseName = "SCAIS_" + Guid.NewGuid().ToString("N");
             List<string> scripts = LoadScripts(folder);
             Directory.CreateDirectory(folder);
@@ -184,7 +161,7 @@ namespace App.Data
             using (SqlConnection master = new SqlConnection(ServerConnection))
             {
                 master.Open();
-                // Free the file if LocalDB still has an old database attached to it.
+                // Free the file if LocalDB still has an old database attached to it
                 RemoveStaleRegistrations(master, databasePath);
                 DeleteIfExists(databasePath);
                 DeleteIfExists(logPath);
@@ -200,7 +177,7 @@ namespace App.Data
             using (SqlConnection database = new SqlConnection(builder.ConnectionString))
             {
                 database.Open();
-                // Run the schema script, then the seed script, one GO batch at a time.
+                // Run the schema script, then the seed script, one GO batch at a time
                 foreach (string script in scripts)
                 {
                     foreach (string batch in Regex.Split(script, @"^\s*GO\s*$", RegexOptions.Multiline | RegexOptions.IgnoreCase))
@@ -213,7 +190,7 @@ namespace App.Data
                 }
             }
 
-            // Close pooled connections and detach the database so the app can attach the file itself.
+            // Close pooled connections and detach the database so the app can attach the file itself
             SqlConnection.ClearAllPools();
             using (SqlConnection master = new SqlConnection(ServerConnection))
             {
@@ -223,9 +200,6 @@ namespace App.Data
             }
         }
 
-        /// <summary>
-        /// Reads the schema and seed scripts from the database folder.
-        /// </summary>
         private static List<string> LoadScripts(string folder)
         {
             List<string> scripts = new List<string>();
@@ -241,9 +215,7 @@ namespace App.Data
             return scripts;
         }
 
-        /// <summary>
-        /// Detaches or drops any LocalDB database still registered to the same file.
-        /// </summary>
+        // Detaches or drops any LocalDB database still registered to the same file
         private static void RemoveStaleRegistrations(SqlConnection master, string databasePath)
         {
             List<string> names = new List<string>();
@@ -289,9 +261,7 @@ namespace App.Data
             }
         }
 
-        /// <summary>
-        /// Copies a newly built database back into the project's Database folder so it can be committed.
-        /// </summary>
+        // Copies a newly built database back into the project's Database folder so it can be committed
         private static void CopyToProjectFolder(string databasePath, string fingerprint)
         {
             try
@@ -320,9 +290,6 @@ namespace App.Data
             }
         }
 
-        /// <summary>
-        /// Runs one SQL statement.
-        /// </summary>
         private static void Run(SqlConnection connection, string sql)
         {
             using (SqlCommand command = new SqlCommand(sql, connection))
@@ -332,9 +299,6 @@ namespace App.Data
             }
         }
 
-        /// <summary>
-        /// Deletes a file if it exists.
-        /// </summary>
         private static void DeleteIfExists(string path)
         {
             if (File.Exists(path))
@@ -343,17 +307,11 @@ namespace App.Data
             }
         }
 
-        /// <summary>
-        /// Wraps a database name in square brackets.
-        /// </summary>
         private static string Quote(string name)
         {
             return "[" + name.Replace("]", "]]") + "]";
         }
 
-        /// <summary>
-        /// Escapes single quotes for use inside a SQL string.
-        /// </summary>
         private static string Escape(string value)
         {
             return value.Replace("'", "''");

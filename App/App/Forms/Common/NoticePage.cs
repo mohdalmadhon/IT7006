@@ -4,14 +4,9 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
-    /// <summary>
-    /// A full-page message, used when a page cannot be shown.
-    /// </summary>
+    // A full-page message, used when a page cannot be shown
     public class NoticePage : UserControl
     {
-        /// <summary>
-        /// Creates the page with a title, details and alert kind.
-        /// </summary>
         public NoticePage(string title, string details, AlertKind kind)
         {
             BackColor = Theme.Background;
@@ -28,9 +23,6 @@ namespace App.Forms.Common
             Controls.Add(alert);
         }
 
-        /// <summary>
-        /// Creates a page saying that a feature is not finished yet.
-        /// </summary>
         public static NoticePage ComingSoon(string page, string stage, string owner)
         {
             return new NoticePage(

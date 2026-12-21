@@ -5,15 +5,10 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
-    /// <summary>
-    /// Tests for the model classes.
-    /// </summary>
+    // Tests for the model classes
     [TestClass]
     public class ModelTests
     {
-        /// <summary>
-        /// Checks EachUserSubclass: reports its own type.
-        /// </summary>
         [TestMethod]
         public void EachUserSubclass_ReportsItsOwnType()
         {
@@ -22,9 +17,6 @@ namespace App.Tests
             Assert.AreEqual(UserType.Admin, new Admin().Type);
         }
 
-        /// <summary>
-        /// Checks UserTypeValues: match users type table ids.
-        /// </summary>
         [TestMethod]
         public void UserTypeValues_MatchUsersTypeTableIds()
         {
@@ -33,9 +25,6 @@ namespace App.Tests
             Assert.AreEqual(3, (int)UserType.Student);
         }
 
-        /// <summary>
-        /// Checks GetFullName: joins first and last name.
-        /// </summary>
         [TestMethod]
         public void GetFullName_JoinsFirstAndLastName()
         {
@@ -44,9 +33,6 @@ namespace App.Tests
             Assert.AreEqual("Fatima Ahmed", user.GetFullName());
         }
 
-        /// <summary>
-        /// Checks GetFullName: without last name, has no trailing space.
-        /// </summary>
         [TestMethod]
         public void GetFullName_WithoutLastName_HasNoTrailingSpace()
         {
@@ -55,9 +41,6 @@ namespace App.Tests
             Assert.AreEqual("Sara", user.GetFullName());
         }
 
-        /// <summary>
-        /// Checks CheckPassword: with correct password, returns true.
-        /// </summary>
         [TestMethod]
         public void CheckPassword_WithCorrectPassword_ReturnsTrue()
         {
@@ -66,9 +49,6 @@ namespace App.Tests
             Assert.IsTrue(user.CheckPassword("Password123"));
         }
 
-        /// <summary>
-        /// Checks CheckPassword: with wrong password, returns false.
-        /// </summary>
         [TestMethod]
         public void CheckPassword_WithWrongPassword_ReturnsFalse()
         {
@@ -78,9 +58,6 @@ namespace App.Tests
             Assert.IsFalse(user.CheckPassword(string.Empty));
         }
 
-        /// <summary>
-        /// Checks CheckPassword: when no hash stored, returns false.
-        /// </summary>
         [TestMethod]
         public void CheckPassword_WhenNoHashStored_ReturnsFalse()
         {
@@ -89,9 +66,6 @@ namespace App.Tests
             Assert.IsFalse(user.CheckPassword("Password123"));
         }
 
-        /// <summary>
-        /// Checks UserSession: with past expiry, is expired.
-        /// </summary>
         [TestMethod]
         public void UserSession_WithPastExpiry_IsExpired()
         {
@@ -100,9 +74,6 @@ namespace App.Tests
             Assert.IsTrue(session.IsExpired);
         }
 
-        /// <summary>
-        /// Checks UserSession: with future expiry, is not expired.
-        /// </summary>
         [TestMethod]
         public void UserSession_WithFutureExpiry_IsNotExpired()
         {
@@ -111,9 +82,6 @@ namespace App.Tests
             Assert.IsFalse(session.IsExpired);
         }
 
-        /// <summary>
-        /// Checks Address: to string, joins street city country.
-        /// </summary>
         [TestMethod]
         public void Address_ToString_JoinsStreetCityCountry()
         {

@@ -4,18 +4,13 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// A card with a title, an optional count badge and an optional action button.
-    /// </summary>
+    // A card with a title, an optional count badge and an optional action button
     public class CardPanel : BrutalPanel
     {
         private readonly Panel header = new Panel();
         private readonly Label titleLabel = new Label();
         private readonly CountBadge badge = new CountBadge();
 
-        /// <summary>
-        /// Creates the card.
-        /// </summary>
         public CardPanel()
         {
             FillColor = Theme.Surface;
@@ -62,9 +57,7 @@ namespace App.Helpers
             }
         }
 
-        /// <summary>
-        /// Adds a small button to the card header, such as "Review plans".
-        /// </summary>
+        // Adds a small button to the card header, such as "Review plans"
         public void SetAction(string text, System.Action onClick)
         {
             BrutalButton button = new BrutalButton
@@ -98,16 +91,11 @@ namespace App.Helpers
             }
         }
 
-        /// <summary>
-        /// The small count shown next to a card title.
-        /// </summary>
+        // The small count shown next to a card title
         private class CountBadge : Control
         {
             private readonly Font font = Theme.Mono(8.5f, FontStyle.Bold);
 
-            /// <summary>
-            /// Creates the badge.
-            /// </summary>
             public CountBadge()
             {
                 SetStyle(ControlStyles.UserPaint
@@ -117,18 +105,12 @@ namespace App.Helpers
                 BackColor = Theme.Surface;
             }
 
-            /// <summary>
-            /// Resizes the badge to fit its text.
-            /// </summary>
             protected override void OnTextChanged(System.EventArgs e)
             {
                 Invalidate();
                 base.OnTextChanged(e);
             }
 
-            /// <summary>
-            /// Releases the badge font.
-            /// </summary>
             protected override void Dispose(bool disposing)
             {
                 if (disposing)
@@ -138,9 +120,6 @@ namespace App.Helpers
                 base.Dispose(disposing);
             }
 
-            /// <summary>
-            /// Draws the badge.
-            /// </summary>
             protected override void OnPaint(PaintEventArgs e)
             {
                 e.Graphics.Clear(BackColor);

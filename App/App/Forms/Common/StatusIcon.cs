@@ -5,17 +5,12 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
-    /// <summary>
-    /// A round icon showing success, warning or error.
-    /// </summary>
+    // A round icon showing success, warning or error
     public class StatusIcon : Control
     {
         private readonly Font font = Theme.Heading(20f);
         private AlertKind kind = AlertKind.Error;
 
-        /// <summary>
-        /// Creates the icon.
-        /// </summary>
         public StatusIcon()
         {
             SetStyle(ControlStyles.UserPaint
@@ -32,9 +27,6 @@ namespace App.Forms.Common
             set { kind = value; Invalidate(); }
         }
 
-        /// <summary>
-        /// Releases the icon font.
-        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -44,9 +36,7 @@ namespace App.Forms.Common
             base.Dispose(disposing);
         }
 
-        /// <summary>
-        /// Draws the icon circle and symbol.
-        /// </summary>
+        // Draws the icon circle and symbol
         protected override void OnPaint(PaintEventArgs e)
         {
             Color fill = Theme.ErrorSoft;

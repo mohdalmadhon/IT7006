@@ -3,18 +3,13 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// A panel with a border and hard drop shadow, the base of cards.
-    /// </summary>
+    // A panel with a border and hard drop shadow, the base of cards
     public class BrutalPanel : Panel
     {
         private Color fillColor = Theme.Surface;
         private Color borderColor = Theme.Main;
         private int shadowOffset = 6;
 
-        /// <summary>
-        /// Creates the panel.
-        /// </summary>
         public BrutalPanel()
         {
             SetStyle(ControlStyles.UserPaint
@@ -42,9 +37,6 @@ namespace App.Helpers
             set { shadowOffset = value; Invalidate(); }
         }
 
-        /// <summary>
-        /// Draws the shadow, face and border.
-        /// </summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.Clear(BackColor);

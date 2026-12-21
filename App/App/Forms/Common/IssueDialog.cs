@@ -5,14 +5,9 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
-    /// <summary>
-    /// Shows a problem to the user with an alert and an optional list of details.
-    /// </summary>
+    // Shows a problem to the user with an alert and an optional list of details
     public class IssueDialog : BrutalDialog
     {
-        /// <summary>
-        /// Creates the dialog with an alert and details.
-        /// </summary>
         public IssueDialog(string title, AlertKind kind, string alertTitle, string alertDetails,
             string firstHeader, string secondHeader, IEnumerable<KeyValuePair<string, string>> rows,
             string note, string cancelText, string confirmText, bool danger)

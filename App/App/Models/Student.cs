@@ -4,9 +4,7 @@ using App.Forms.Student;
 
 namespace App.Models
 {
-    /// <summary>
-    /// A student (advisee) with a declared specialization and an optional adviser.
-    /// </summary>
+    // A student (advisee) with a declared specialization and an optional adviser
     public class Student : User
     {
         public string StudentId { get; set; }
@@ -18,9 +16,6 @@ namespace App.Models
             get { return UserType.Student; }
         }
 
-        /// <summary>
-        /// Opens the student dashboard.
-        /// </summary>
         public override Form OpenDashboard()
         {
             return new StudentDashboard(this);

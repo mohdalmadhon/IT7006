@@ -6,9 +6,7 @@ using System.Drawing.Text;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// Colours, fonts and drawing helpers shared by every screen. Apply switches between light and dark themes.
-    /// </summary>
+    // Colours, fonts and drawing helpers shared by every screen
     public static class Theme
     {
         private static readonly Dictionary<string, Color> AccentColors = new Dictionary<string, Color>
@@ -51,25 +49,20 @@ namespace App.Helpers
             get { return AccentColors.Keys; }
         }
 
-        /// <summary>
-        /// Returns the colour for an accent name, or blue if the name is unknown.
-        /// </summary>
         public static Color AccentColor(string name)
         {
             Color color;
             return name != null && AccentColors.TryGetValue(name, out color) ? color : AccentColors["Blue"];
         }
 
-        /// <summary>
-        /// Sets every theme colour and the text scale from the user's appearance settings.
-        /// </summary>
+        // Sets every theme colour and the text scale from the user's appearance settings
         public static void Apply(AppearanceSettings settings)
         {
             settings = settings ?? AppearanceSettings.Default;
             Current = settings;
             bool dark = settings.Mode == ThemeMode.Dark;
 
-            // Every screen reads its colours from these properties, so changing them here re-themes the whole app.
+            // Every screen reads its colours from these properties, so changing them here re-themes the whole app
             Background = ColorTranslator.FromHtml(dark ? "#16171A" : "#F4F4F2");
             Surface = dark ? ColorTranslator.FromHtml("#212226") : Color.White;
             Main = ColorTranslator.FromHtml(dark ? "#E6E6E3" : "#323232");
@@ -84,13 +77,13 @@ namespace App.Helpers
             SuccessSoft = ColorTranslator.FromHtml(dark ? "#1F3D2B" : "#DFF5E8");
             Warning = ColorTranslator.FromHtml("#F0AD4E");
             WarningSoft = ColorTranslator.FromHtml(dark ? "#4A3B1C" : "#FFF4E0");
-            // The information colour is a soft version of the accent colour.
+            // The information colour is a soft version of the accent colour
             InfoSoft = dark ? Blend(Accent, Surface, 0.72f) : Blend(Accent, Color.White, 0.88f);
             GraySoft = ColorTranslator.FromHtml(dark ? "#303136" : "#EFEFEC");
             Purple = ColorTranslator.FromHtml("#9B59B6");
             PurpleSoft = ColorTranslator.FromHtml(dark ? "#3B2A4D" : "#EADCF5");
 
-            // Text size scales every font created through Mono, Sans and Heading.
+            // Text size scales every font created through Mono, Sans and Heading
             switch (settings.Size)
             {
                 case TextSize.Small:
@@ -105,9 +98,6 @@ namespace App.Helpers
             }
         }
 
-        /// <summary>
-        /// Returns the greyed-out version of a colour for disabled controls.
-        /// </summary>
         public static Color Disabled(Color color)
         {
             return Blend(color, Surface, 0.5f);
@@ -120,33 +110,21 @@ namespace App.Helpers
         private static readonly string SansFamily = PickFamily("Hedvig Letters Sans", "Segoe UI");
         private static readonly string HeadingFamily = PickFamily("Liter", "Segoe UI Semibold", "Segoe UI");
 
-        /// <summary>
-        /// Returns the monospace font at the given size, scaled by the text size setting.
-        /// </summary>
         public static Font Mono(float size, FontStyle style = FontStyle.Regular)
         {
             return new Font(MonoFamily, size * Scale, style);
         }
 
-        /// <summary>
-        /// Returns the sans-serif font at the given size, scaled by the text size setting.
-        /// </summary>
         public static Font Sans(float size, FontStyle style = FontStyle.Regular)
         {
             return new Font(SansFamily, size * Scale, style);
         }
 
-        /// <summary>
-        /// Returns the bold heading font at the given size, scaled by the text size setting.
-        /// </summary>
         public static Font Heading(float size)
         {
             return new Font(HeadingFamily, size * Scale, FontStyle.Bold);
         }
 
-        /// <summary>
-        /// Mixes two colours. amount 0 gives from and 1 gives to.
-        /// </summary>
         public static Color Blend(Color from, Color to, float amount)
         {
             amount = Math.Max(0f, Math.Min(1f, amount));
@@ -156,9 +134,6 @@ namespace App.Helpers
                 (int)(from.B + (to.B - from.B) * amount));
         }
 
-        /// <summary>
-        /// Returns a rounded rectangle path.
-        /// </summary>
         public static GraphicsPath RoundedRect(Rectangle bounds, int radius)
         {
             GraphicsPath path = new GraphicsPath();
@@ -176,9 +151,6 @@ namespace App.Helpers
             return path;
         }
 
-        /// <summary>
-        /// Returns the area of a box without its shadow.
-        /// </summary>
         public static Rectangle FaceRect(Size size, int shadowOffset)
         {
             int inset = BorderWidth / 2;
@@ -187,9 +159,7 @@ namespace App.Helpers
                 Math.Max(1, size.Height - shadowOffset - BorderWidth));
         }
 
-        /// <summary>
-        /// Draws a box with a hard shadow and border.
-        /// </summary>
+        // Draws a box with a hard shadow and border
         public static void DrawBox(Graphics g, Rectangle face, int shadowOffset, Color fill, Color border, Color shadow)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
@@ -216,9 +186,7 @@ namespace App.Helpers
             }
         }
 
-        /// <summary>
-        /// Returns the first installed font family from the list.
-        /// </summary>
+        // Returns the first installed font family from the list
         private static string PickFamily(params string[] names)
         {
             HashSet<string> installed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

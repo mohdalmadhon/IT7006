@@ -5,9 +5,7 @@ using System.Text;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// Saves the session token on this computer using a file store.
-    /// </summary>
+    // Saves the session token on this computer using a file store
     public static class SessionStore
     {
         private static readonly string FolderPath = Path.Combine(
@@ -15,9 +13,6 @@ namespace App.Helpers
         private static readonly string FilePath = Path.Combine(FolderPath, "session.dat");
         private static readonly byte[] Entropy = Encoding.UTF8.GetBytes("SCAIS.Session.v1");
 
-        /// <summary>
-        /// Saves the token.
-        /// </summary>
         public static void Save(string token)
         {
             Directory.CreateDirectory(FolderPath);
@@ -25,9 +20,7 @@ namespace App.Helpers
             File.WriteAllBytes(FilePath, encrypted);
         }
 
-        /// <summary>
-        /// Returns the saved token, or null.
-        /// </summary>
+        // Returns the saved token, or null
         public static string Load()
         {
             if (!File.Exists(FilePath))
@@ -50,9 +43,6 @@ namespace App.Helpers
             }
         }
 
-        /// <summary>
-        /// Deletes the saved token.
-        /// </summary>
         public static void Clear()
         {
             try

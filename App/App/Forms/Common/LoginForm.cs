@@ -9,9 +9,7 @@ using App.Services;
 
 namespace App.Forms.Common
 {
-    /// <summary>
-    /// The single login screen for all three roles.
-    /// </summary>
+    // The single login screen for all three roles
     public partial class LoginForm : Form
     {
         private const string LoginButtonText = "LOG IN  →";
@@ -19,22 +17,13 @@ namespace App.Forms.Common
         private readonly LoginService loginService;
         private bool busy;
 
-        /// <summary>
-        /// Raised after a successful login with the signed-in user.
-        /// </summary>
         public event EventHandler<User> LoggedIn;
 
-        /// <summary>
-        /// Creates the form with the default login service.
-        /// </summary>
         public LoginForm()
             : this(new LoginService())
         {
         }
 
-        /// <summary>
-        /// Creates the form with the given login service (used by tests and the application context).
-        /// </summary>
         public LoginForm(LoginService loginService)
         {
             InitializeComponent();
@@ -50,9 +39,6 @@ namespace App.Forms.Common
             LayoutCard();
         }
 
-        /// <summary>
-        /// Shows a notice above the login fields, such as "Your session expired".
-        /// </summary>
         public void ShowNotice(string title, string details, AlertKind kind)
         {
             alertBox.Kind = kind;
@@ -61,17 +47,12 @@ namespace App.Forms.Common
             alertBox.Visible = true;
         }
 
-        /// <summary>
-        /// Hides the notice.
-        /// </summary>
         private void HideNotice()
         {
             alertBox.Visible = false;
         }
 
-        /// <summary>
-        /// Validates the fields, logs in on a background thread and opens the dashboard for the user's role.
-        /// </summary>
+        // Validates the fields, logs in on a background thread and opens the dashboard for the user's role
         private async void LoginButton_Click(object sender, EventArgs e)
         {
             if (busy)
@@ -82,7 +63,7 @@ namespace App.Forms.Common
             HideNotice();
             string email = emailBox.Text.Trim();
             string password = passwordBox.Text;
-            // Check the fields on screen first, so empty or badly formatted input never reaches the database.
+            // Check the fields on screen first, so empty or badly formatted input never reaches the database
             if (!ValidateInputs(email, password))
             {
                 return;
@@ -91,7 +72,7 @@ namespace App.Forms.Common
             SetBusy(true);
             try
             {
-                // loginService.Login(email, password)); => Log in on a background thread so the window stays responsive while the database is queried.
+                // Log in on a background thread so the window stays responsive while the database is queried
                 User user = await Task.Run(() => loginService.Login(email, password));
                 if (user == null)
                 {
@@ -103,7 +84,7 @@ namespace App.Forms.Common
                     return;
                 }
 
-                // The application context opens the dashboard that matches the user's role.
+                // The application context opens the dashboard that matches the user's role
                 LoggedIn?.Invoke(this, user);
             }
             catch (DataAccessException ex)
@@ -125,9 +106,6 @@ namespace App.Forms.Common
             }
         }
 
-        /// <summary>
-        /// Returns the title shown for each kind of database error.
-        /// </summary>
         private static string TitleFor(DataErrorKind kind)
         {
             switch (kind)
@@ -142,9 +120,7 @@ namespace App.Forms.Common
             }
         }
 
-        /// <summary>
-        /// Checks the email and password fields and shows errors under them.
-        /// </summary>
+        // Checks the email and password fields and shows errors under them
         private bool ValidateInputs(string email, string password)
         {
             bool emailValid = true;
@@ -183,9 +159,6 @@ namespace App.Forms.Common
             return emailValid && passwordValid;
         }
 
-        /// <summary>
-        /// Shows an error under a field.
-        /// </summary>
         private static void SetFieldError(BrutalTextBox box, Label label, string message)
         {
             box.State = FieldState.Error;
@@ -193,9 +166,6 @@ namespace App.Forms.Common
             label.Visible = true;
         }
 
-        /// <summary>
-        /// Removes the error from a field.
-        /// </summary>
         private static void ClearFieldError(BrutalTextBox box, Label label)
         {
             if (box.State != FieldState.Normal)
@@ -205,9 +175,6 @@ namespace App.Forms.Common
             label.Visible = false;
         }
 
-        /// <summary>
-        /// Disables the form and changes the button text while logging in.
-        /// </summary>
         private void SetBusy(bool value)
         {
             busy = value;
@@ -218,9 +185,6 @@ namespace App.Forms.Common
             UseWaitCursor = value;
         }
 
-        /// <summary>
-        /// Centres the login card in the window.
-        /// </summary>
         private void LayoutCard()
         {
             const int paddingX = 36;

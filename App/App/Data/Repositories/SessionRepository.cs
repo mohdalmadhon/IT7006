@@ -5,14 +5,10 @@ using App.Models;
 
 namespace App.Data.Repositories
 {
-    /// <summary>
-    /// Reads and saves login sessions.
-    /// </summary>
+    // Reads and saves login sessions
     public class SessionRepository : RepositoryBase, ISessionRepository
     {
-        /// <summary>
-        /// Saves a new session.
-        /// </summary>
+        // Saves a new session
         public void Add(UserSession session)
         {
             if (session == null)
@@ -38,9 +34,7 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Returns the session with the given token hash.
-        /// </summary>
+        // Returns the session with the given token hash
         public UserSession GetByTokenHash(string tokenHash)
         {
             if (string.IsNullOrEmpty(tokenHash))
@@ -72,9 +66,6 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Deletes one session.
-        /// </summary>
         public void Delete(Guid sessionId)
         {
             Execute("end the session", connection =>
@@ -87,9 +78,6 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Deletes a user's expired sessions.
-        /// </summary>
         public void DeleteExpired(Guid userId)
         {
             Execute("clear old sessions", connection =>

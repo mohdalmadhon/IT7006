@@ -4,14 +4,9 @@ using App.Models;
 
 namespace App.Rules
 {
-    /// <summary>
-    /// The outcome of checking one course: whether it is eligible, why it is blocked, and each requisite check.
-    /// </summary>
+    // The outcome of checking one course: whether it is eligible, why it is blocked, and each requisite check
     public class EligibilityResult
     {
-        /// <summary>
-        /// Creates a result for a course. A null blocked reason means the course is eligible.
-        /// </summary>
         public EligibilityResult(Course course, string blockedReason, IEnumerable<RequisiteCheck> checks)
         {
             Course = course;

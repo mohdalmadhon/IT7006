@@ -8,9 +8,7 @@ using App.Services;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// Draws a specialization's courses in year columns with arrows for prerequisites.
-    /// </summary>
+    // Draws a specialization's courses in year columns with arrows for prerequisites
     public class CurriculumFlowchart : Control
     {
         private const int BoxWidth = 230;
@@ -29,9 +27,6 @@ namespace App.Helpers
         private List<Course>[] columns = EmptyColumns();
         private string trackName = string.Empty;
 
-        /// <summary>
-        /// Creates the flowchart.
-        /// </summary>
         public CurriculumFlowchart()
         {
             SetStyle(ControlStyles.UserPaint
@@ -42,9 +37,7 @@ namespace App.Helpers
             Size = GetPreferredSize(Size.Empty);
         }
 
-        /// <summary>
-        /// Shows the curriculum of a track.
-        /// </summary>
+        // Shows the curriculum of a track
         public void SetCurriculum(string track, IEnumerable<Course> curriculum)
         {
             trackName = track ?? string.Empty;
@@ -64,9 +57,6 @@ namespace App.Helpers
             Invalidate();
         }
 
-        /// <summary>
-        /// Returns the size needed to show every column.
-        /// </summary>
         public override Size GetPreferredSize(Size proposedSize)
         {
             int rows = Math.Max(1, columns.Max(c => c.Count));
@@ -75,9 +65,6 @@ namespace App.Helpers
             return new Size(width, height);
         }
 
-        /// <summary>
-        /// Releases the flowchart fonts.
-        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -92,9 +79,7 @@ namespace App.Helpers
             base.Dispose(disposing);
         }
 
-        /// <summary>
-        /// Draws the year columns, course boxes and requisite arrows.
-        /// </summary>
+        // Draws the year columns, course boxes and requisite arrows
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -133,9 +118,6 @@ namespace App.Helpers
                 new Rectangle(track.Right + 20, legendY, 360, 32), Theme.Sub, flags | TextFormatFlags.VerticalCenter);
         }
 
-        /// <summary>
-        /// Returns four empty year columns.
-        /// </summary>
         private static List<Course>[] EmptyColumns()
         {
             List<Course>[] result = new List<Course>[CurriculumLayout.Years];

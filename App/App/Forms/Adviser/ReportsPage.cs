@@ -14,9 +14,7 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Adviser
 {
-    /// <summary>
-    /// Adviser reports page: course progression report and plan status report, with print and PDF export.
-    /// </summary>
+    // Adviser reports page: course progression report and plan status report, with print and PDF export
     public class ReportsPage : DashboardPage, IPageHeading
     {
         private readonly AdviserModel adviser;
@@ -33,9 +31,6 @@ namespace App.Forms.Adviser
         private Semester planSemester;
         private ReportDocument document;
 
-        /// <summary>
-        /// Builds the reports page for the given adviser.
-        /// </summary>
         public ReportsPage(AdviserModel adviser)
         {
             this.adviser = adviser;
@@ -59,9 +54,7 @@ namespace App.Forms.Adviser
 
         public string Subtitle { get; private set; }
 
-        /// <summary>
-        /// Rebuilds the page for the selected report type.
-        /// </summary>
+        // Rebuilds the page for the selected report type
         private void Build()
         {
             ClearRows();
@@ -133,13 +126,11 @@ namespace App.Forms.Adviser
             RefreshHeading();
         }
 
-        /// <summary>
-        /// Builds the course progression report: GPA, completed courses and an expected path to graduation.
-        /// </summary>
+        // Builds the course progression report: GPA, completed courses and an expected path to graduation
         private void BuildProgression()
         {
             Heading = "Progression Report";
-            Subtitle = "Course progression of one advisee against the curriculum";
+            Subtitle = null;
             if (student == null)
             {
                 ShowEmpty("No advisees yet", "Reports appear once the administrator assigns students to you.");
@@ -201,9 +192,7 @@ namespace App.Forms.Adviser
             }
         }
 
-        /// <summary>
-        /// Builds the plan status report: which advisees submitted plans and what was decided.
-        /// </summary>
+        // Builds the plan status report: which advisees submitted plans and what was decided
         private void BuildPlanStatus()
         {
             Heading = "Advisee Plan Status Report";
@@ -255,9 +244,6 @@ namespace App.Forms.Adviser
             }
         }
 
-        /// <summary>
-        /// Shows a message instead of a report when there is nothing to report.
-        /// </summary>
         private void ShowEmpty(string title, string details)
         {
             document = null;
@@ -266,9 +252,7 @@ namespace App.Forms.Adviser
             AddFill(Card(null, empty));
         }
 
-        /// <summary>
-        /// Finds the semester the progression report should start from.
-        /// </summary>
+        // Finds the semester the progression report should start from
         private void StartSemester(out int year, out int number)
         {
             if (next != null)
@@ -292,18 +276,13 @@ namespace App.Forms.Adviser
             }
         }
 
-        /// <summary>
-        /// Returns the name of a student's specialization.
-        /// </summary>
         private string TrackName(StudentModel s)
         {
             string name;
             return tracks.TryGetValue(s.SpecializationId, out name) ? name : "Core";
         }
 
-        /// <summary>
-        /// Prints the report currently shown.
-        /// </summary>
+        // Prints the report currently shown
         private void Print()
         {
             if (document == null)
@@ -325,9 +304,7 @@ namespace App.Forms.Adviser
             }
         }
 
-        /// <summary>
-        /// Asks for a file name and saves the report currently shown as a PDF.
-        /// </summary>
+        // Asks for a file name and saves the report currently shown as a PDF
         private void ExportPdf()
         {
             if (document == null)

@@ -9,18 +9,13 @@ using App.Models;
 
 namespace App.Forms.Admin
 {
-    /// <summary>
-    /// Assigns a course to a specialization track or makes it a core course.
-    /// </summary>
+    // Assigns a course to a specialization track or makes it a core course
     public class AssignCourseDialog : BrutalDialog
     {
         private readonly BrutalComboBox courseBox = new BrutalComboBox();
         private readonly BrutalComboBox specializationBox = new BrutalComboBox();
         private readonly FieldSlot courseSlot;
 
-        /// <summary>
-        /// Creates the dialog with the course and track lists.
-        /// </summary>
         public AssignCourseDialog(List<Course> courses, List<Specialization> specializations, Guid? selectedTrack)
             : base("Assign course to track", "ASSIGN", 680)
         {
@@ -46,9 +41,7 @@ namespace App.Forms.Admin
 
         public Guid? AssignedTrack { get; private set; }
 
-        /// <summary>
-        /// Saves the course's new track.
-        /// </summary>
+        // Saves the course's new track
         protected override bool Save()
         {
             Course course = courseBox.SelectedValue as Course;
@@ -78,9 +71,6 @@ namespace App.Forms.Admin
             }
         }
 
-        /// <summary>
-        /// Shows which track the selected course belongs to now.
-        /// </summary>
         private void ShowCurrentTrack(FieldSlot slot)
         {
             Course course = courseBox.SelectedValue as Course;

@@ -10,9 +10,7 @@ using App.Models;
 
 namespace App.Forms.Admin
 {
-    /// <summary>
-    /// Lets the administrator choose which courses are offered in each semester.
-    /// </summary>
+    // Lets the administrator choose which courses are offered in each semester
     public class CourseOfferingsPage : DashboardPage
     {
         private readonly HashSet<Guid> selected = new HashSet<Guid>();
@@ -26,9 +24,6 @@ namespace App.Forms.Admin
         private Label countLabel;
         private AlertBox messageBox;
 
-        /// <summary>
-        /// Builds the page and loads the semesters.
-        /// </summary>
         public CourseOfferingsPage()
         {
             semesters = new SemesterRepository().GetAll();
@@ -37,9 +32,7 @@ namespace App.Forms.Admin
             Build();
         }
 
-        /// <summary>
-        /// Builds the page for the selected semester.
-        /// </summary>
+        // Builds the page for the selected semester
         private void Build()
         {
             ClearRows();
@@ -161,9 +154,7 @@ namespace App.Forms.Admin
             TryRun("Load offerings", LoadOfferings);
         }
 
-        /// <summary>
-        /// Ticks the courses already offered in the selected semester.
-        /// </summary>
+        // Ticks the courses already offered in the selected semester
         private void LoadOfferings()
         {
             selected.Clear();
@@ -191,17 +182,11 @@ namespace App.Forms.Admin
             UpdateCount();
         }
 
-        /// <summary>
-        /// Updates the number of courses ticked.
-        /// </summary>
         private void UpdateCount()
         {
             countLabel.Text = selected.Count + " OF " + courses.Count + " COURSES SELECTED";
         }
 
-        /// <summary>
-        /// Shows a message above the grid.
-        /// </summary>
         private void ShowMessage(AlertKind kind, string title, string details)
         {
             messageBox.Kind = kind;
@@ -210,9 +195,6 @@ namespace App.Forms.Admin
             messageBox.Visible = true;
         }
 
-        /// <summary>
-        /// Saves the ticked courses as the offerings for the selected semester.
-        /// </summary>
         private void SaveOfferings()
         {
             if (semester == null)
@@ -231,9 +213,6 @@ namespace App.Forms.Admin
             }
         }
 
-        /// <summary>
-        /// Opens the dialog to add a new semester.
-        /// </summary>
         private void NewSemester()
         {
             using (NewSemesterDialog dialog = new NewSemesterDialog(semesters))
@@ -250,9 +229,6 @@ namespace App.Forms.Admin
             }
         }
 
-        /// <summary>
-        /// Returns the course stored in a grid row.
-        /// </summary>
         private static Course Tagged(DataGridViewRow row)
         {
             return GridStyle.TagOf<Course>(row);

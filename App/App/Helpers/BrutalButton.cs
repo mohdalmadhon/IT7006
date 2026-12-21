@@ -4,9 +4,7 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// A flat button with a hard drop shadow that presses down when clicked.
-    /// </summary>
+    // A flat button with a hard drop shadow that presses down when clicked
     public class BrutalButton : Button
     {
         private Color fillColor = Theme.Accent;
@@ -15,9 +13,6 @@ namespace App.Helpers
         private bool hovering;
         private bool pressed;
 
-        /// <summary>
-        /// Creates the button.
-        /// </summary>
         public BrutalButton()
         {
             SetStyle(ControlStyles.UserPaint
@@ -50,9 +45,6 @@ namespace App.Helpers
             set { shadowOffset = value; Invalidate(); }
         }
 
-        /// <summary>
-        /// Shows the hover colour.
-        /// </summary>
         protected override void OnMouseEnter(EventArgs e)
         {
             hovering = true;
@@ -60,9 +52,6 @@ namespace App.Helpers
             base.OnMouseEnter(e);
         }
 
-        /// <summary>
-        /// Removes the hover colour.
-        /// </summary>
         protected override void OnMouseLeave(EventArgs e)
         {
             hovering = false;
@@ -71,9 +60,6 @@ namespace App.Helpers
             base.OnMouseLeave(e);
         }
 
-        /// <summary>
-        /// Draws the button pressed down.
-        /// </summary>
         protected override void OnMouseDown(MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
@@ -84,9 +70,6 @@ namespace App.Helpers
             base.OnMouseDown(e);
         }
 
-        /// <summary>
-        /// Draws the button released.
-        /// </summary>
         protected override void OnMouseUp(MouseEventArgs e)
         {
             pressed = false;
@@ -94,18 +77,13 @@ namespace App.Helpers
             base.OnMouseUp(e);
         }
 
-        /// <summary>
-        /// Redraws the button greyed out or normal.
-        /// </summary>
         protected override void OnEnabledChanged(EventArgs e)
         {
             Invalidate();
             base.OnEnabledChanged(e);
         }
 
-        /// <summary>
-        /// Draws the shadow, face, border and text.
-        /// </summary>
+        // Draws the shadow, face, border and text
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;

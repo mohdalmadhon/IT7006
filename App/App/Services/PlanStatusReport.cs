@@ -6,9 +6,7 @@ using App.Rules;
 
 namespace App.Services
 {
-    /// <summary>
-    /// One advisee's row in the plan status report.
-    /// </summary>
+    // One advisee's row in the plan status report
     public class PlanStatusRow
     {
         public Student Student { get; set; }
@@ -33,9 +31,7 @@ namespace App.Services
         }
     }
 
-    /// <summary>
-    /// Plan status report: which advisees submitted a plan for a semester and what was decided.
-    /// </summary>
+    // Plan status report: which advisees submitted a plan for a semester and what was decided
     public class PlanStatusReport
     {
         public List<PlanStatusRow> Rows { get; private set; }
@@ -70,9 +66,7 @@ namespace App.Services
             get { return Rows.Count(r => r.Plan == null); }
         }
 
-        /// <summary>
-        /// Builds the report from the advisees and their plans for the semester.
-        /// </summary>
+        // Builds the report from the advisees and their plans for the semester
         public static PlanStatusReport Build(Semester semester, IEnumerable<Student> advisees, IEnumerable<CoursePlan> plans,
             IEnumerable<Enrollment> enrollments, IEnumerable<Course> allCourses, IDictionary<Guid, string> tracks)
         {
@@ -93,7 +87,7 @@ namespace App.Services
                     .FirstOrDefault();
 
                 int blocked = 0;
-                // For plans still waiting for review, count the courses that break a requisite rule.
+                // For plans still waiting for review, count the courses that break a requisite rule
                 if (plan != null && plan.Status == null)
                 {
                     List<Course> full = plan.Courses.Select(c =>

@@ -2,9 +2,7 @@
 
 namespace App.Forms.Common
 {
-    /// <summary>
-    /// Implemented by every dashboard so the application can listen for logout and rebuild requests.
-    /// </summary>
+    // Implemented by every dashboard so the application can listen for logout and rebuild requests
     public interface IDashboard
     {
         event EventHandler LogoutRequested;

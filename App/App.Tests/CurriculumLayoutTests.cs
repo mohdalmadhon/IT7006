@@ -6,31 +6,20 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
-    /// <summary>
-    /// Tests for placing curriculum courses in year columns.
-    /// </summary>
+    // Tests for placing curriculum courses in year columns
     [TestClass]
     public class CurriculumLayoutTests
     {
-        /// <summary>
-        /// Creates a test course with the given code.
-        /// </summary>
         private static Course NewCourse(string code)
         {
             return new Course { Id = Guid.NewGuid(), Code = code, Name = code };
         }
 
-        /// <summary>
-        /// Adds a requisite rule between two test courses.
-        /// </summary>
         private static void Require(Course course, Course required, RequisiteType type)
         {
             course.Requisites.Add(new CourseRequisite { RequiredCourse = required, Type = type });
         }
 
-        /// <summary>
-        /// Checks AssignYears: prerequisites move acourse one year later.
-        /// </summary>
         [TestMethod]
         public void AssignYears_PrerequisitesMoveACourseOneYearLater()
         {
@@ -47,9 +36,6 @@ namespace App.Tests
             Assert.AreEqual(3, years[database2.Id]);
         }
 
-        /// <summary>
-        /// Checks AssignYears: corequisites stay in the same year.
-        /// </summary>
         [TestMethod]
         public void AssignYears_CorequisitesStayInTheSameYear()
         {
@@ -62,9 +48,6 @@ namespace App.Tests
             Assert.AreEqual(years[database2.Id], years[warehousing.Id]);
         }
 
-        /// <summary>
-        /// Checks AssignYears: caps long chains at the last year.
-        /// </summary>
         [TestMethod]
         public void AssignYears_CapsLongChainsAtTheLastYear()
         {
@@ -84,9 +67,6 @@ namespace App.Tests
             Assert.AreEqual(CurriculumLayout.Years, years[chain[5].Id]);
         }
 
-        /// <summary>
-        /// Checks AssignYears: ignores requisites outside the curriculum.
-        /// </summary>
         [TestMethod]
         public void AssignYears_IgnoresRequisitesOutsideTheCurriculum()
         {

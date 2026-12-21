@@ -10,14 +10,9 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Student
 {
-    /// <summary>
-    /// Student home page: progress figures, next semester's plan and recent results.
-    /// </summary>
+    // Student home page: progress figures, next semester's plan and recent results
     public class StudentHomePage : DashboardPage
     {
-        /// <summary>
-        /// Builds the student home page. The stat cards and card buttons use navigate to open other pages.
-        /// </summary>
         public StudentHomePage(StudentModel student, Action<int> navigate)
         {
             SemesterRepository semesterRepository = new SemesterRepository();
@@ -51,9 +46,7 @@ namespace App.Forms.Student
             AddColumns(52f, planCard, resultsCard);
         }
 
-        /// <summary>
-        /// Builds the card describing the student's plan for next semester.
-        /// </summary>
+        // Builds the card describing the student's plan for next semester
         private static Control BuildPlanCard(StudentModel student, Semester next)
         {
             CoursePlan plan = null;
@@ -109,9 +102,7 @@ namespace App.Forms.Student
             return Card(title, body);
         }
 
-        /// <summary>
-        /// Builds the card listing the student's most recent results.
-        /// </summary>
+        // Builds the card listing the student's most recent results
         private static Control BuildResultsCard(List<Enrollment> enrollments)
         {
             DataGridView results = GridStyle.Create("Code", "Course", "Semester", "Grade", "Status");

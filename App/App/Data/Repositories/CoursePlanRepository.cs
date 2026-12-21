@@ -7,9 +7,7 @@ using App.Models;
 
 namespace App.Data.Repositories
 {
-    /// <summary>
-    /// Reads and saves course plans and the courses in them.
-    /// </summary>
+    // Reads and saves course plans and the courses in them
     public class CoursePlanRepository : RepositoryBase, IRepository<CoursePlan>
     {
         private const string SelectPlans =
@@ -22,9 +20,6 @@ namespace App.Data.Repositories
               JOIN users u ON u.ID = st.user_id
               JOIN semesters s ON s.ID = p.semester_id";
 
-        /// <summary>
-        /// Returns the plan with the given ID, with its courses.
-        /// </summary>
         public CoursePlan GetById(Guid id)
         {
             return Query("load the course plan", connection =>
@@ -38,9 +33,6 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Returns every plan.
-        /// </summary>
         public List<CoursePlan> GetAll()
         {
             return Query("load the course plans", connection =>
@@ -52,9 +44,6 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Returns a student's plans, newest first.
-        /// </summary>
         public List<CoursePlan> GetByStudent(string studentId)
         {
             if (string.IsNullOrWhiteSpace(studentId))
@@ -73,9 +62,6 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Returns plans from the adviser's advisees that have no decision yet.
-        /// </summary>
         public List<CoursePlan> GetPendingByAdviser(string adviserId)
         {
             if (string.IsNullOrWhiteSpace(adviserId))
@@ -94,9 +80,6 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Returns every plan from the adviser's advisees.
-        /// </summary>
         public List<CoursePlan> GetByAdviser(string adviserId)
         {
             if (string.IsNullOrWhiteSpace(adviserId))
@@ -115,9 +98,7 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Creates or replaces the student's plan for a semester in one transaction.
-        /// </summary>
+        // Creates or replaces the student's plan for a semester in one transaction
         public CoursePlan Submit(Student student, Semester semester, IEnumerable<Course> courses)
         {
             if (student == null)
@@ -140,7 +121,7 @@ namespace App.Data.Repositories
                 plan.AddCourse(course);
             }
 
-            // Everything runs in one transaction, so a plan is never saved without its courses.
+            // Everything runs in one transaction, so a plan is never saved without its courses
             Execute("submit the course plan", connection =>
             {
                 using (SqlTransaction transaction = connection.BeginTransaction())
@@ -155,7 +136,7 @@ namespace App.Data.Repositories
                         existing = command.ExecuteScalar();
                     }
 
-                    // Resubmitting replaces the student's earlier plan for the semester and clears the old decision.
+                    // Resubmitting replaces the student's earlier plan for the semester and clears the old decision
                     if (existing is Guid)
                     {
                         plan.Id = (Guid)existing;
@@ -183,7 +164,7 @@ namespace App.Data.Repositories
                         }
                     }
 
-                    // Save the chosen courses, then commit everything together.
+                    // Save the chosen courses, then commit everything together
                     WriteItems(connection, transaction, plan);
                     transaction.Commit();
                 }
@@ -191,9 +172,7 @@ namespace App.Data.Repositories
             return plan;
         }
 
-        /// <summary>
-        /// Saves a new plan and its courses.
-        /// </summary>
+        // Saves a new plan and its courses
         public void Add(CoursePlan item)
         {
             if (item == null)
@@ -235,9 +214,7 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Saves a plan's status, remarks and courses.
-        /// </summary>
+        // Saves a plan's status, remarks and courses
         public void Update(CoursePlan item)
         {
             if (item == null)
@@ -264,9 +241,6 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Deletes a plan and its courses.
-        /// </summary>
         public void Delete(Guid id)
         {
             Execute("delete the course plan", connection =>
@@ -283,9 +257,6 @@ namespace App.Data.Repositories
             });
         }
 
-        /// <summary>
-        /// Turns the status column into a plan status. NULL means pending.
-        /// </summary>
         public static PlanStatus? ParseStatus(string value)
         {
             if (value == "approved")
@@ -299,9 +270,6 @@ namespace App.Data.Repositories
             return null;
         }
 
-        /// <summary>
-        /// Turns a plan status into the value stored in the database.
-        /// </summary>
         public static object FormatStatus(PlanStatus? status)
         {
             if (status == PlanStatus.Approved)
@@ -315,9 +283,7 @@ namespace App.Data.Repositories
             return DBNull.Value;
         }
 
-        /// <summary>
-        /// Reads plans from a command's results.
-        /// </summary>
+        // Reads plans from a command's results
         private static List<CoursePlan> ReadPlans(SqlConnection connection, SqlCommand command)
         {
             List<CoursePlan> plans = new List<CoursePlan>();
@@ -349,9 +315,7 @@ namespace App.Data.Repositories
             return plans;
         }
 
-        /// <summary>
-        /// Loads the courses for each plan.
-        /// </summary>
+        // Loads the courses for each plan
         private static void LoadCourses(SqlConnection connection, List<CoursePlan> plans)
         {
             if (plans.Count == 0)
@@ -378,9 +342,6 @@ namespace App.Data.Repositories
             }
         }
 
-        /// <summary>
-        /// Replaces the courses saved for a plan.
-        /// </summary>
         private static void WriteItems(SqlConnection connection, SqlTransaction transaction, CoursePlan plan)
         {
             foreach (Course course in plan.Courses)

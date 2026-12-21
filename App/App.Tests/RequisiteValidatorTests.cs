@@ -6,9 +6,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
-    /// <summary>
-    /// Tests for checking requisite rules before they are saved.
-    /// </summary>
+    // Tests for checking requisite rules before they are saved
     [TestClass]
     public class RequisiteValidatorTests
     {
@@ -17,9 +15,6 @@ namespace App.Tests
         private Course warehousing;
         private List<Course> all;
 
-        /// <summary>
-        /// Creates sample courses for each test.
-        /// </summary>
         [TestInitialize]
         public void SetUp()
         {
@@ -31,63 +26,42 @@ namespace App.Tests
             all = new List<Course> { database1, database2, warehousing };
         }
 
-        /// <summary>
-        /// Checks Check: allows anew requisite.
-        /// </summary>
         [TestMethod]
         public void Check_AllowsANewRequisite()
         {
             Assert.IsNull(RequisiteValidator.Check(warehousing, database1, warehousing.Requisites, all));
         }
 
-        /// <summary>
-        /// Checks Check: rejects missing course.
-        /// </summary>
         [TestMethod]
         public void Check_RejectsMissingCourse()
         {
             Assert.IsNotNull(RequisiteValidator.Check(warehousing, null, warehousing.Requisites, all));
         }
 
-        /// <summary>
-        /// Checks Check: rejects the course itself.
-        /// </summary>
         [TestMethod]
         public void Check_RejectsTheCourseItself()
         {
             StringAssert.Contains(RequisiteValidator.Check(warehousing, warehousing, warehousing.Requisites, all), "itself");
         }
 
-        /// <summary>
-        /// Checks Check: rejects aduplicate.
-        /// </summary>
         [TestMethod]
         public void Check_RejectsADuplicate()
         {
             StringAssert.Contains(RequisiteValidator.Check(warehousing, database2, warehousing.Requisites, all), "already a requisite");
         }
 
-        /// <summary>
-        /// Checks Check: rejects adirect cycle.
-        /// </summary>
         [TestMethod]
         public void Check_RejectsADirectCycle()
         {
             StringAssert.Contains(RequisiteValidator.Check(database2, warehousing, database2.Requisites, all), "circular");
         }
 
-        /// <summary>
-        /// Checks Check: rejects an indirect cycle.
-        /// </summary>
         [TestMethod]
         public void Check_RejectsAnIndirectCycle()
         {
             StringAssert.Contains(RequisiteValidator.Check(database1, warehousing, database1.Requisites, all), "circular");
         }
 
-        /// <summary>
-        /// Checks Check: uses the draft instead of saved rules.
-        /// </summary>
         [TestMethod]
         public void Check_UsesTheDraftInsteadOfSavedRules()
         {

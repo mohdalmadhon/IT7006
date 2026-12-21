@@ -7,14 +7,9 @@ using App.Rules;
 
 namespace App.Services
 {
-    /// <summary>
-    /// Everything needed to plan a semester for a student: record, offered courses and eligibility results.
-    /// </summary>
+    // Everything needed to plan a semester for a student: record, offered courses and eligibility results
     public class PlanningData
     {
-        /// <summary>
-        /// Creates the data and evaluates every offered course.
-        /// </summary>
         private PlanningData(Student student, Semester semester, List<Enrollment> enrollments, List<Course> offered)
         {
             Student = student;
@@ -56,17 +51,11 @@ namespace App.Services
             get { return Results.Where(r => !r.IsEligible).ToList(); }
         }
 
-        /// <summary>
-        /// Loads the student's record and the semester's offered courses from the database.
-        /// </summary>
         public static PlanningData Load(Student student, Semester semester)
         {
             return Load(student, semester, new EnrollmentRepository().GetByStudent(student.StudentId));
         }
 
-        /// <summary>
-        /// Loads the semester's offered courses and uses the given enrollments.
-        /// </summary>
         public static PlanningData Load(Student student, Semester semester, List<Enrollment> enrollments)
         {
             if (student == null)
@@ -77,41 +66,26 @@ namespace App.Services
             return new PlanningData(student, semester, enrollments ?? new List<Enrollment>(), offered);
         }
 
-        /// <summary>
-        /// Builds planning data from courses already loaded.
-        /// </summary>
         public static PlanningData FromCourses(Student student, Semester semester, List<Enrollment> enrollments, List<Course> offered)
         {
             return new PlanningData(student, semester, enrollments ?? new List<Enrollment>(), offered ?? new List<Course>());
         }
 
-        /// <summary>
-        /// Returns the offered course with the given ID, or null.
-        /// </summary>
         public Course FindOffered(Guid courseId)
         {
             return Offered.FirstOrDefault(c => c.Id == courseId);
         }
 
-        /// <summary>
-        /// Returns the eligibility result for a course, or null if it is not offered.
-        /// </summary>
         public EligibilityResult ResultFor(Guid courseId)
         {
             return Results.FirstOrDefault(r => r.Course.Id == courseId);
         }
 
-        /// <summary>
-        /// Checks a set of courses as one plan.
-        /// </summary>
         public List<EligibilityResult> CheckPlan(IEnumerable<Course> courses)
         {
             return Validator.CheckPlan(courses, Context);
         }
 
-        /// <summary>
-        /// Returns the course's prerequisites as text, marking those the student has completed.
-        /// </summary>
         public string PrerequisiteText(Course course)
         {
             List<string> parts = course.Requisites
@@ -121,9 +95,6 @@ namespace App.Services
             return parts.Count == 0 ? "—" : string.Join(", ", parts);
         }
 
-        /// <summary>
-        /// Returns the course's corequisites as text.
-        /// </summary>
         public static string CorequisiteText(Course course)
         {
             List<string> parts = course.Requisites
@@ -133,9 +104,7 @@ namespace App.Services
             return parts.Count == 0 ? "—" : string.Join(", ", parts);
         }
 
-        /// <summary>
-        /// Explains why a course is recommended, for example "Next course in the Database track".
-        /// </summary>
+        // Explains why a course is recommended, for example "Next course in the Database track"
         public string RecommendationReason(EligibilityResult result, string trackName)
         {
             Course course = result.Course;

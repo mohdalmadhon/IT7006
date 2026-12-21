@@ -7,9 +7,7 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace App.Tests
 {
-    /// <summary>
-    /// Tests for login, session restore and logout using fake repositories.
-    /// </summary>
+    // Tests for login, session restore and logout using fake repositories
     [TestClass]
     public class LoginServiceTests
     {
@@ -22,9 +20,7 @@ namespace App.Tests
         private LoginService service;
         private Student fatima;
 
-        /// <summary>
-        /// Creates the fakes and the login service for each test.
-        /// </summary>
+        // Creates the fakes and the login service for each test
         [TestInitialize]
         public void SetUp()
         {
@@ -45,18 +41,12 @@ namespace App.Tests
             CurrentSession.Clear();
         }
 
-        /// <summary>
-        /// Clears the current session after each test.
-        /// </summary>
         [TestCleanup]
         public void TearDown()
         {
             CurrentSession.Clear();
         }
 
-        /// <summary>
-        /// Checks Login: with correct password, returns the user.
-        /// </summary>
         [TestMethod]
         public void Login_WithCorrectPassword_ReturnsTheUser()
         {
@@ -65,9 +55,6 @@ namespace App.Tests
             Assert.AreSame(fatima, user);
         }
 
-        /// <summary>
-        /// Checks Login: with correct password, starts atwenty four hour session.
-        /// </summary>
         [TestMethod]
         public void Login_WithCorrectPassword_StartsATwentyFourHourSession()
         {
@@ -80,9 +67,6 @@ namespace App.Tests
             Assert.IsTrue(minutesOff < 1, "Session should expire 24 hours from now.");
         }
 
-        /// <summary>
-        /// Checks Login: stores the token locally and only its hash in the database.
-        /// </summary>
         [TestMethod]
         public void Login_StoresTheTokenLocallyAndOnlyItsHashInTheDatabase()
         {
@@ -93,9 +77,6 @@ namespace App.Tests
             Assert.AreNotEqual(store.Token, sessions.Sessions[0].TokenHash);
         }
 
-        /// <summary>
-        /// Checks Login: creates adifferent token each time.
-        /// </summary>
         [TestMethod]
         public void Login_CreatesADifferentTokenEachTime()
         {
@@ -106,9 +87,6 @@ namespace App.Tests
             Assert.AreNotEqual(first, store.Token);
         }
 
-        /// <summary>
-        /// Checks Login: sets the current session.
-        /// </summary>
         [TestMethod]
         public void Login_SetsTheCurrentSession()
         {
@@ -118,9 +96,6 @@ namespace App.Tests
             Assert.IsTrue(CurrentSession.IsActive);
         }
 
-        /// <summary>
-        /// Checks Login: ignores email case and surrounding spaces.
-        /// </summary>
         [TestMethod]
         public void Login_IgnoresEmailCaseAndSurroundingSpaces()
         {
@@ -129,9 +104,6 @@ namespace App.Tests
             Assert.AreSame(fatima, user);
         }
 
-        /// <summary>
-        /// Checks Login: with wrong password, returns null and starts no session.
-        /// </summary>
         [TestMethod]
         public void Login_WithWrongPassword_ReturnsNullAndStartsNoSession()
         {
@@ -143,18 +115,12 @@ namespace App.Tests
             Assert.IsNull(CurrentSession.User);
         }
 
-        /// <summary>
-        /// Checks Login: with unknown email, returns null.
-        /// </summary>
         [TestMethod]
         public void Login_WithUnknownEmail_ReturnsNull()
         {
             Assert.IsNull(service.Login("nobody@bit.edu.bh", Password));
         }
 
-        /// <summary>
-        /// Checks Login: with empty input, returns null without querying the database.
-        /// </summary>
         [TestMethod]
         public void Login_WithEmptyInput_ReturnsNullWithoutQueryingTheDatabase()
         {
@@ -164,9 +130,6 @@ namespace App.Tests
             Assert.AreEqual(0, users.GetByEmailCalls);
         }
 
-        /// <summary>
-        /// Checks Login: clears the users expired sessions.
-        /// </summary>
         [TestMethod]
         public void Login_ClearsTheUsersExpiredSessions()
         {
@@ -184,9 +147,6 @@ namespace App.Tests
             Assert.AreEqual(1, sessions.Sessions.Count);
         }
 
-        /// <summary>
-        /// Checks Login: works for every role.
-        /// </summary>
         [TestMethod]
         public void Login_WorksForEveryRole()
         {
@@ -200,9 +160,6 @@ namespace App.Tests
             Assert.IsInstanceOfType(service.Login("sara.jaffar@bit.edu.bh", Password), typeof(Admin));
         }
 
-        /// <summary>
-        /// Checks RestoreSession: with valid saved token, returns the user.
-        /// </summary>
         [TestMethod]
         public void RestoreSession_WithValidSavedToken_ReturnsTheUser()
         {
@@ -218,9 +175,6 @@ namespace App.Tests
             Assert.AreSame(fatima, CurrentSession.User);
         }
 
-        /// <summary>
-        /// Checks RestoreSession: with no saved token, returns null.
-        /// </summary>
         [TestMethod]
         public void RestoreSession_WithNoSavedToken_ReturnsNull()
         {
@@ -231,9 +185,6 @@ namespace App.Tests
             Assert.IsFalse(expired);
         }
 
-        /// <summary>
-        /// Checks RestoreSession: after twenty four hours, reports expired and cleans up.
-        /// </summary>
         [TestMethod]
         public void RestoreSession_AfterTwentyFourHours_ReportsExpiredAndCleansUp()
         {
@@ -249,9 +200,6 @@ namespace App.Tests
             Assert.IsNull(store.Token);
         }
 
-        /// <summary>
-        /// Checks RestoreSession: with unknown token, clears the saved token.
-        /// </summary>
         [TestMethod]
         public void RestoreSession_WithUnknownToken_ClearsTheSavedToken()
         {
@@ -265,9 +213,6 @@ namespace App.Tests
             Assert.IsNull(store.Token);
         }
 
-        /// <summary>
-        /// Checks RestoreSession: when the user was deleted, ends the session.
-        /// </summary>
         [TestMethod]
         public void RestoreSession_WhenTheUserWasDeleted_EndsTheSession()
         {
@@ -282,9 +227,6 @@ namespace App.Tests
             Assert.IsNull(store.Token);
         }
 
-        /// <summary>
-        /// Checks Logout: ends the session everywhere.
-        /// </summary>
         [TestMethod]
         public void Logout_EndsTheSessionEverywhere()
         {
@@ -298,9 +240,6 @@ namespace App.Tests
             Assert.IsFalse(CurrentSession.IsActive);
         }
 
-        /// <summary>
-        /// Checks Logout: without asession, does not throw.
-        /// </summary>
         [TestMethod]
         public void Logout_WithoutASession_DoesNotThrow()
         {
@@ -309,9 +248,6 @@ namespace App.Tests
             Assert.IsNull(CurrentSession.User);
         }
 
-        /// <summary>
-        /// Checks Constructor: rejects missing dependencies.
-        /// </summary>
         [TestMethod]
         public void Constructor_RejectsMissingDependencies()
         {

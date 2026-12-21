@@ -2,9 +2,7 @@
 
 namespace App.Models
 {
-    /// <summary>
-    /// A user's postal address.
-    /// </summary>
+    // A user's postal address
     public class Address
     {
         public Guid Id { get; set; }
@@ -12,9 +10,6 @@ namespace App.Models
         public string City { get; set; }
         public string Street { get; set; }
 
-        /// <summary>
-        /// Returns the address as "street, city, country".
-        /// </summary>
         public override string ToString()
         {
             return string.Join(", ", new[] { Street, City, Country });

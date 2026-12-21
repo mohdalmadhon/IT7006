@@ -5,22 +5,14 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// A row of buttons where only one can be selected, like tabs.
-    /// </summary>
+    // A row of buttons where only one can be selected, like tabs
     public class ToggleGroup : FlowLayoutPanel
     {
         private readonly List<BrutalButton> buttons = new List<BrutalButton>();
         private int selectedIndex = -1;
 
-        /// <summary>
-        /// Raised when a different button is selected.
-        /// </summary>
         public event EventHandler SelectionChanged;
 
-        /// <summary>
-        /// Creates a button for each label and selects the first one.
-        /// </summary>
         public ToggleGroup(IEnumerable<string> labels)
         {
             WrapContents = false;
@@ -51,9 +43,7 @@ namespace App.Helpers
             get { return buttons.Count; }
         }
 
-        /// <summary>
-        /// Selects the button at the given position.
-        /// </summary>
+        // Selects the button at the given position
         public void Select(int index)
         {
             if (index < 0 || index >= buttons.Count)
@@ -75,9 +65,6 @@ namespace App.Helpers
             }
         }
 
-        /// <summary>
-        /// Adds one button to the group.
-        /// </summary>
         private void AddButton(string label)
         {
             int index = buttons.Count;

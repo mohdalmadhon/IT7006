@@ -6,9 +6,7 @@ using App.Helpers;
 
 namespace App.Forms.Common
 {
-    /// <summary>
-    /// Base dialog with the SCAIS look: a title, a grid of fields and primary and secondary buttons.
-    /// </summary>
+    // Base dialog with the SCAIS look: a title, a grid of fields and primary and secondary buttons
     public class BrutalDialog : Form
     {
         private const int HeaderHeight = 86;
@@ -20,17 +18,11 @@ namespace App.Forms.Common
         private Control firstInput;
         private int fieldRows;
 
-        /// <summary>
-        /// Creates an empty dialog (used by the designer).
-        /// </summary>
         public BrutalDialog()
             : this("SCAIS", "SAVE", 760)
         {
         }
 
-        /// <summary>
-        /// Creates a dialog with a title, primary button text and width.
-        /// </summary>
         public BrutalDialog(string title, string primaryText, int width)
         {
             SuspendLayout();
@@ -111,9 +103,7 @@ namespace App.Forms.Common
             set { ClientSize = new Size(ClientSize.Width, HeaderHeight + value + FooterHeight); }
         }
 
-        /// <summary>
-        /// Adds a labelled field to the dialog's grid and returns its slot for showing errors.
-        /// </summary>
+        // Adds a labelled field to the dialog's grid and returns its slot for showing errors
         protected FieldSlot AddField(string caption, Control input, int column, int row, int columnSpan = 1)
         {
             if (fields == null)
@@ -157,9 +147,6 @@ namespace App.Forms.Common
             return slot;
         }
 
-        /// <summary>
-        /// Makes Enter press the main button and puts the cursor in the first field.
-        /// </summary>
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
@@ -176,17 +163,11 @@ namespace App.Forms.Common
             }
         }
 
-        /// <summary>
-        /// Called when the primary button is pressed. Returns true to close the dialog. Subclasses override this to save.
-        /// </summary>
         protected virtual bool Save()
         {
             return true;
         }
 
-        /// <summary>
-        /// Shows a database error in the dialog. Returns false so the dialog stays open.
-        /// </summary>
         protected bool ShowDataError(DataAccessException error, string context)
         {
             ErrorLogger.Log(error, context);
@@ -194,9 +175,6 @@ namespace App.Forms.Common
             return false;
         }
 
-        /// <summary>
-        /// Creates a styled text box with a placeholder and maximum length.
-        /// </summary>
         protected static BrutalTextBox TextField(string placeholder, int maxLength)
         {
             return new BrutalTextBox
@@ -206,9 +184,7 @@ namespace App.Forms.Common
             };
         }
 
-        /// <summary>
-        /// Runs Save and closes the dialog if it succeeds.
-        /// </summary>
+        // Runs Save and closes the dialog if it succeeds
         private void PrimaryAction_Click(object sender, EventArgs e)
         {
             bool saved;

@@ -10,9 +10,7 @@ using App.Models;
 
 namespace App.Forms.Common
 {
-    /// <summary>
-    /// Base window for every dashboard: sidebar menu, user card, heading, page area, toasts and keyboard shortcuts.
-    /// </summary>
+    // Base window for every dashboard: sidebar menu, user card, heading, page area, toasts and keyboard shortcuts
     public class DashboardShell : Form, IDashboard
     {
         private readonly List<PageEntry> pages = new List<PageEntry>();
@@ -26,27 +24,15 @@ namespace App.Forms.Common
         private readonly ToolTip tips = new ToolTip();
         private int currentPage = -1;
 
-        /// <summary>
-        /// Raised when the user confirms they want to log out.
-        /// </summary>
         public event EventHandler LogoutRequested;
 
-        /// <summary>
-        /// Raised when the window must be rebuilt (for example after an appearance change), with the page to reopen.
-        /// </summary>
         public event EventHandler<int> RebuildRequested;
 
-        /// <summary>
-        /// Creates an empty dashboard (used by the designer).
-        /// </summary>
         public DashboardShell()
             : this(null, "User")
         {
         }
 
-        /// <summary>
-        /// Creates a dashboard for the given user and role name.
-        /// </summary>
         public DashboardShell(User user, string roleName)
         {
             CurrentUser = user;
@@ -69,9 +55,7 @@ namespace App.Forms.Common
 
         public string RoleName { get; }
 
-        /// <summary>
-        /// Adds a page to the sidebar menu. The page is created only when it is opened.
-        /// </summary>
+        // Adds a page to the sidebar menu
         protected void AddPage(string icon, string menuLabel, string heading, string subtitle, Func<Control> createPage)
         {
             int index = pages.Count;
@@ -98,9 +82,6 @@ namespace App.Forms.Common
             });
         }
 
-        /// <summary>
-        /// Shows a count badge next to a menu item; zero hides it.
-        /// </summary>
         protected void SetBadge(int pageIndex, int count)
         {
             if (pageIndex >= 0 && pageIndex < pages.Count)
@@ -109,9 +90,6 @@ namespace App.Forms.Common
             }
         }
 
-        /// <summary>
-        /// Sets the small chip shown at the top right, such as the current semester.
-        /// </summary>
         protected void SetChip(string text)
         {
             chipLabel.Text = text ?? string.Empty;
@@ -119,9 +97,7 @@ namespace App.Forms.Common
             PositionChip();
         }
 
-        /// <summary>
-        /// Opens a page: shows a loading message, creates the page, and shows a friendly error page if it fails.
-        /// </summary>
+        // Opens a page: shows a loading message, creates the page, and shows a friendly error page if it fails
         protected void ShowPage(int index)
         {
             if (index < 0 || index >= pages.Count)
@@ -130,7 +106,7 @@ namespace App.Forms.Common
             }
 
             PageEntry page = pages[index];
-            // Show a loading message straight away so the user sees the page change before its data is loaded.
+            // Show a loading message straight away so the user sees the page change before its data is loaded
             Label loading = new Label
             {
                 Text = "Loading " + page.Heading + "…",
@@ -141,7 +117,7 @@ namespace App.Forms.Common
                 TextAlign = ContentAlignment.MiddleCenter
             };
             contentHost.SuspendLayout();
-            // Dispose the old page so its controls and fonts are released.
+            // Dispose the old page so its controls and fonts are released
             foreach (Control old in contentHost.Controls.Cast<Control>().ToList())
             {
                 contentHost.Controls.Remove(old);
@@ -165,7 +141,7 @@ namespace App.Forms.Common
             Cursor = Cursors.WaitCursor;
             try
             {
-                // Pages load their data in the constructor; any failure shows an error page instead of closing the app.
+                // Pages load their data in the constructor; any failure shows an error page instead of closing the app
                 content = page.CreatePage();
             }
             catch (DataAccessException ex)
@@ -173,7 +149,7 @@ namespace App.Forms.Common
                 ErrorLogger.Log(ex, "Opening " + page.Heading);
                 content = new NoticePage("Couldn't load this page", ex.Message, AlertKind.Error);
             }
-            // Unexpected errors are logged and shown as a friendly message; out-of-memory errors are left to the global handler.
+            // Unexpected errors are logged and shown as a friendly message; out-of-memory errors are left to the global handler
             catch (Exception ex) when (!(ex is OutOfMemoryException))
             {
                 ErrorLogger.Log(ex, "Opening " + page.Heading);
@@ -204,25 +180,16 @@ namespace App.Forms.Common
             get { return currentPage; }
         }
 
-        /// <summary>
-        /// Opens the page at the given menu position.
-        /// </summary>
         public void Navigate(int index)
         {
             BeginInvoke((Action)(() => ShowPage(index)));
         }
 
-        /// <summary>
-        /// Asks the application to rebuild this window, for example after the appearance changes.
-        /// </summary>
         public void RequestRebuild()
         {
             RebuildRequested?.Invoke(this, Math.Max(0, currentPage));
         }
 
-        /// <summary>
-        /// Shows a toast on the dashboard that contains the given control.
-        /// </summary>
         public static void ShowToastFrom(Control source, string title, string details, AlertKind kind = AlertKind.Success)
         {
             DashboardShell shell = source == null || source.IsDisposed ? null : source.FindForm() as DashboardShell;
@@ -232,9 +199,7 @@ namespace App.Forms.Common
             }
         }
 
-        /// <summary>
-        /// Shows a toast that slides in at the bottom right and disappears after a few seconds.
-        /// </summary>
+        // Shows a toast that slides in at the bottom right and disappears after a few seconds
         public void ShowToast(string title, string details, AlertKind kind)
         {
             ToastPanel toast = new ToastPanel(title, details, kind)
@@ -279,9 +244,7 @@ namespace App.Forms.Common
             life.Start();
         }
 
-        /// <summary>
-        /// Handles the keyboard shortcuts: Ctrl+1 to 9, Ctrl+F, Ctrl+comma, Ctrl+Shift+L and F5.
-        /// </summary>
+        // Handles the keyboard shortcuts: Ctrl+1 to 9, Ctrl+F, Ctrl+comma, Ctrl+Shift+L and F5
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             Keys key = keyData & Keys.KeyCode;
@@ -326,9 +289,6 @@ namespace App.Forms.Common
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        /// <summary>
-        /// Releases the tooltip component.
-        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -338,9 +298,6 @@ namespace App.Forms.Common
             base.Dispose(disposing);
         }
 
-        /// <summary>
-        /// Removes a toast and moves the remaining toasts down.
-        /// </summary>
         private void RemoveToast(ToastPanel toast)
         {
             if (!toasts.Remove(toast))
@@ -351,9 +308,6 @@ namespace App.Forms.Common
             toast.Dispose();
         }
 
-        /// <summary>
-        /// Moves the cursor to the search box on the current page. Returns false if there is none.
-        /// </summary>
         private bool FocusSearch()
         {
             BrutalTextBox box = FindSearchBox(contentHost);
@@ -366,9 +320,6 @@ namespace App.Forms.Common
             return true;
         }
 
-        /// <summary>
-        /// Finds the first visible search box inside a control.
-        /// </summary>
         private static BrutalTextBox FindSearchBox(Control parent)
         {
             foreach (Control child in parent.Controls)
@@ -387,19 +338,15 @@ namespace App.Forms.Common
             return null;
         }
 
-        /// <summary>
-        /// Changes the heading and subtitle above the page.
-        /// </summary>
         public void UpdateHeading(string heading, string subtitle)
         {
             headingLabel.Text = heading ?? string.Empty;
             subtitleLabel.Text = (subtitle ?? string.Empty).ToUpperInvariant();
+            subtitleLabel.Visible = subtitleLabel.Text.Length > 0;
+            headingLabel.Top = subtitleLabel.Visible ? 16 : (topBar.Height - headingLabel.Height) / 2;
             PositionChip();
         }
 
-        /// <summary>
-        /// Opens the start page when the window first loads.
-        /// </summary>
         protected override void OnLoad(EventArgs e)
         {
             base.OnLoad(e);
@@ -410,9 +357,7 @@ namespace App.Forms.Common
             PositionChip();
         }
 
-        /// <summary>
-        /// Builds the sidebar, header and page area.
-        /// </summary>
+        // Builds the sidebar, header and page area
         private void BuildLayout(string userName, string roleName)
         {
             Panel sidebar = new Panel
@@ -521,9 +466,6 @@ namespace App.Forms.Common
             Controls.Add(sidebar);
         }
 
-        /// <summary>
-        /// Keeps the chip in the top right corner when the window is resized.
-        /// </summary>
         private void PositionChip()
         {
             chipLabel.Location = new Point(
@@ -531,9 +473,6 @@ namespace App.Forms.Common
                 (topBar.ClientSize.Height - chipLabel.Height) / 2);
         }
 
-        /// <summary>
-        /// Draws the chip's rounded border.
-        /// </summary>
         private void ChipLabel_Paint(object sender, PaintEventArgs e)
         {
             Rectangle bounds = new Rectangle(1, 1, chipLabel.Width - 3, chipLabel.Height - 3);
@@ -545,9 +484,6 @@ namespace App.Forms.Common
             }
         }
 
-        /// <summary>
-        /// Asks for confirmation and logs out.
-        /// </summary>
         private void LogoutButton_Click(object sender, EventArgs e)
         {
             DialogResult answer = MessageBox.Show(this,
@@ -563,9 +499,7 @@ namespace App.Forms.Common
             }
         }
 
-        /// <summary>
-        /// A menu entry: its button, heading text and the function that creates the page.
-        /// </summary>
+        // A menu entry: its button, heading text and the function that creates the page
         private class PageEntry
         {
             public string Heading { get; set; }
@@ -574,9 +508,7 @@ namespace App.Forms.Common
             public NavButton Button { get; set; }
         }
 
-        /// <summary>
-        /// The card at the top of the sidebar showing the user's initials, name and role.
-        /// </summary>
+        // The card at the top of the sidebar showing the user's initials, name and role
         private class UserCard : BrutalPanel
         {
             private static readonly Color AvatarColor = ColorTranslator.FromHtml("#FFD86B");
@@ -587,9 +519,6 @@ namespace App.Forms.Common
             private readonly Font roleFont = Theme.Mono(7.5f, FontStyle.Bold);
             private readonly Font initialsFont = Theme.Mono(8.5f, FontStyle.Bold);
 
-            /// <summary>
-            /// Creates the user card.
-            /// </summary>
             public UserCard(string userName, string roleName)
             {
                 this.userName = userName ?? string.Empty;
@@ -600,9 +529,6 @@ namespace App.Forms.Common
                 ShadowOffset = 3;
             }
 
-            /// <summary>
-            /// Releases the fonts used by the card.
-            /// </summary>
             protected override void Dispose(bool disposing)
             {
                 if (disposing)
@@ -614,9 +540,7 @@ namespace App.Forms.Common
                 base.Dispose(disposing);
             }
 
-            /// <summary>
-            /// Draws the avatar circle, initials, name and role.
-            /// </summary>
+            // Draws the avatar circle, initials, name and role
             protected override void OnPaint(PaintEventArgs e)
             {
                 base.OnPaint(e);
@@ -643,9 +567,6 @@ namespace App.Forms.Common
                     new Rectangle(textLeft, face.Y + face.Height / 2 + 2, textWidth, 16), Theme.Sub, flags);
             }
 
-            /// <summary>
-            /// Returns up to two initials from a name.
-            /// </summary>
             private static string MakeInitials(string name)
             {
                 string[] parts = name.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);

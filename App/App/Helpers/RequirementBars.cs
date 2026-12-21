@@ -6,9 +6,7 @@ using System.Windows.Forms;
 
 namespace App.Helpers
 {
-    /// <summary>
-    /// Horizontal progress bars for each requirement group, such as core and track courses.
-    /// </summary>
+    // Horizontal progress bars for each requirement group, such as core and track courses
     public class RequirementBars : Control
     {
         private const int RowHeight = 44;
@@ -16,9 +14,6 @@ namespace App.Helpers
         private readonly List<Bar> bars = new List<Bar>();
         private readonly Font labelFont = Theme.Mono(9f, FontStyle.Bold);
 
-        /// <summary>
-        /// Creates the control.
-        /// </summary>
         public RequirementBars()
         {
             SetStyle(ControlStyles.UserPaint
@@ -28,9 +23,6 @@ namespace App.Helpers
             BackColor = Theme.Surface;
         }
 
-        /// <summary>
-        /// Adds a bar showing done out of total.
-        /// </summary>
         public void AddBar(string label, int done, int total, Color fill)
         {
             bars.Add(new Bar { Label = label ?? string.Empty, Done = done, Total = total, Fill = fill });
@@ -38,9 +30,6 @@ namespace App.Helpers
             Invalidate();
         }
 
-        /// <summary>
-        /// Releases the fonts.
-        /// </summary>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -50,9 +39,7 @@ namespace App.Helpers
             base.Dispose(disposing);
         }
 
-        /// <summary>
-        /// Draws every bar with its label and count.
-        /// </summary>
+        // Draws every bar with its label and count
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -106,9 +93,7 @@ namespace App.Helpers
             }
         }
 
-        /// <summary>
-        /// One requirement bar.
-        /// </summary>
+        // One requirement bar
         private class Bar
         {
             public string Label { get; set; }

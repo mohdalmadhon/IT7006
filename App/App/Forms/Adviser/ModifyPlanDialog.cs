@@ -11,9 +11,7 @@ using App.Services;
 
 namespace App.Forms.Adviser
 {
-    /// <summary>
-    /// Lets the adviser add or remove courses in a submitted plan before approving it.
-    /// </summary>
+    // Lets the adviser add or remove courses in a submitted plan before approving it
     public class ModifyPlanDialog : BrutalDialog
     {
         private readonly PlanningData data;
@@ -23,9 +21,6 @@ namespace App.Forms.Adviser
         private readonly BrutalTextBox reasonBox = new BrutalTextBox { Multiline = true, MaxLength = 500 };
         private readonly AlertBox errorBox = new AlertBox();
 
-        /// <summary>
-        /// Creates the dialog with the plan's courses and the courses offered next semester.
-        /// </summary>
         public ModifyPlanDialog(CoursePlan plan, List<Course> planCourses, PlanningData data)
             : base("Modify plan", "SAVE AND APPROVE", 860)
         {
@@ -103,9 +98,7 @@ namespace App.Forms.Adviser
             get { return reasonBox.Text.Trim(); }
         }
 
-        /// <summary>
-        /// Validates the changed plan and saves it if every rule passes.
-        /// </summary>
+        // Validates the changed plan and saves it if every rule passes
         protected override bool Save()
         {
             List<Course> courses = SelectedCourses;
@@ -134,9 +127,6 @@ namespace App.Forms.Adviser
             return true;
         }
 
-        /// <summary>
-        /// Shows an error in the dialog and keeps it open.
-        /// </summary>
         private bool Fail(string title, string details)
         {
             errorBox.Title = title;
@@ -145,9 +135,6 @@ namespace App.Forms.Adviser
             return false;
         }
 
-        /// <summary>
-        /// Returns the course stored in a grid row.
-        /// </summary>
         private static Course Tagged(DataGridViewRow row)
         {
             return GridStyle.TagOf<Course>(row);

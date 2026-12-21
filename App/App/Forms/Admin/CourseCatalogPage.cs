@@ -9,9 +9,7 @@ using App.Models;
 
 namespace App.Forms.Admin
 {
-    /// <summary>
-    /// Lists the course catalog and lets the administrator add, edit and delete courses and their requisites.
-    /// </summary>
+    // Lists the course catalog and lets the administrator add, edit and delete courses and their requisites
     public class CourseCatalogPage : DashboardPage
     {
         private static readonly object CoreFilter = new object();
@@ -22,9 +20,6 @@ namespace App.Forms.Admin
         private List<Course> courses = new List<Course>();
         private List<Specialization> specializations = new List<Specialization>();
 
-        /// <summary>
-        /// Builds the page and loads the catalog.
-        /// </summary>
         public CourseCatalogPage()
         {
             searchBox = SearchBox("Search code or name");
@@ -79,9 +74,6 @@ namespace App.Forms.Admin
             Reload();
         }
 
-        /// <summary>
-        /// Reloads courses and specializations from the database.
-        /// </summary>
         private void Reload()
         {
             object selected = specializationBox.SelectedValue;
@@ -99,9 +91,7 @@ namespace App.Forms.Admin
             Refill();
         }
 
-        /// <summary>
-        /// Refills the course grid using the current search and filter.
-        /// </summary>
+        // Refills the course grid using the current search and filter
         private void Refill()
         {
             object filter = specializationBox.SelectedValue;
@@ -121,9 +111,6 @@ namespace App.Forms.Admin
             }
         }
 
-        /// <summary>
-        /// Opens the dialog to add a new course or edit an existing one.
-        /// </summary>
         private void OpenCourseDialog(Course course)
         {
             using (CourseDialog dialog = new CourseDialog(course, courses, specializations))
@@ -136,9 +123,6 @@ namespace App.Forms.Admin
             }
         }
 
-        /// <summary>
-        /// Opens the dialog to edit a course's prerequisites and corequisites.
-        /// </summary>
         private void OpenRequisites(Course course)
         {
             using (RequisitesDialog dialog = new RequisitesDialog(course, courses))
@@ -151,9 +135,6 @@ namespace App.Forms.Admin
             }
         }
 
-        /// <summary>
-        /// Returns a course's requisites as short text, such as "PRE IT6002, CO IT7002".
-        /// </summary>
         public static string RequisiteText(Course course)
         {
             if (course.Requisites.Count == 0)

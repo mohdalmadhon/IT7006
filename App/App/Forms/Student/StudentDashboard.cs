@@ -3,33 +3,28 @@ using StudentModel = App.Models.Student;
 
 namespace App.Forms.Student
 {
-    /// <summary>
-    /// Main window for students, with pages for record, status, eligible courses and plans.
-    /// </summary>
+    // Main window for students, with pages for record, status, eligible courses and plans
     public class StudentDashboard : DashboardShell
     {
         private const int CoursePlanIndex = 4;
         private const int MyPlansIndex = 5;
 
-        /// <summary>
-        /// Builds the student menu and pages.
-        /// </summary>
         public StudentDashboard(StudentModel student)
             : base(student, "Student")
         {
             AddPage("⌂", "Dashboard", "Welcome back, " + student.FirstName,
                 "Student · " + student.StudentId, () => new StudentHomePage(student, Navigate));
-            AddPage("▤", "Academic Record", "Academic Record", "All courses taken, with grades and semesters",
+            AddPage("▤", "Academic Record", "Academic Record", null,
                 () => new AcademicRecordPage(student));
-            AddPage("◐", "Course Status", "Course Status", "Completed, in progress and pending courses",
+            AddPage("◐", "Course Status", "Course Status", null,
                 () => new CourseStatusPage(student));
-            AddPage("✓", "Eligible Courses", "Eligible Courses", "Courses you can take next semester",
+            AddPage("✓", "Eligible Courses", "Eligible Courses", null,
                 () => new EligibleCoursesPage(student));
-            AddPage("✎", "Course Plan", "Course Plan", "Pick your courses and send them to your adviser",
+            AddPage("✎", "Course Plan", "Course Plan", null,
                 () => new CoursePlanPage(student, () => Navigate(MyPlansIndex)));
-            AddPage("☰", "My Plans", "My Plans", "Decisions and remarks from your adviser",
+            AddPage("☰", "My Plans", "My Plans", null,
                 () => new MyPlansPage(student, () => Navigate(CoursePlanIndex)));
-            AddPage("⚙", "Settings", "Settings", "Appearance, account and keyboard shortcuts",
+            AddPage("⚙", "Settings", "Settings", null,
                 () => new SettingsPage(student));
 
             SetChip(SemesterChip.ForToday());
