@@ -17,9 +17,9 @@ namespace App.Forms.Admin
         private readonly BrutalTextBox codeBox = TextField("e.g. IT7041", 6);
         private readonly BrutalTextBox nameBox = TextField("e.g. Database Administration", 45);
         private readonly BrutalComboBox specializationBox = new BrutalComboBox();
-        private readonly FieldSlot codeSlot;
-        private readonly FieldSlot nameSlot;
-        private readonly FieldSlot specializationSlot;
+        private readonly FieldSlot codeField;
+        private readonly FieldSlot nameField;
+        private readonly FieldSlot specializationField;
 
         public CourseDialog(Course existing, List<Course> allCourses, List<Specialization> specializations)
             : base(existing == null ? "Add course" : "Edit course", "SAVE COURSE", 680)
@@ -31,10 +31,10 @@ namespace App.Forms.Admin
             options.AddRange((specializations ?? new List<Specialization>()).Select(s => new ListOption(s.Name, s.Id)));
             specializationBox.SetOptions(options);
 
-            codeSlot = AddField("Course code", codeBox, 0, 0, 2);
-            nameSlot = AddField("Course name", nameBox, 0, 1, 2);
-            specializationSlot = AddField("Specialization", specializationBox, 0, 2, 2);
-            specializationSlot.Hint = "Choose “Core” if every track takes this course";
+            codeField = AddField("Course code", codeBox, 0, 0, 2);
+            nameField = AddField("Course name", nameBox, 0, 1, 2);
+            specializationField = AddField("Specialization", specializationBox, 0, 2, 2);
+            specializationField.Hint = "Choose “Core” if every track takes this course";
 
             if (existing != null)
             {
@@ -54,36 +54,36 @@ namespace App.Forms.Admin
 
             if (InputValidator.IsEmpty(code))
             {
-                valid = Fail(codeSlot, "Course code is required");
+                valid = Fail(codeField, "Course code is required");
             }
             else if (!InputValidator.IsValidCourseCode(code))
             {
-                valid = Fail(codeSlot, "Use 2 capital letters and 4 digits, e.g. IT7041");
+                valid = Fail(codeField, "Use 2 capital letters and 4 digits, e.g. IT7041");
             }
             else if (allCourses.Any(c => c.Id != currentId && string.Equals(c.Code, code, StringComparison.OrdinalIgnoreCase)))
             {
-                valid = Fail(codeSlot, "A course with the code " + code + " already exists");
+                valid = Fail(codeField, "A course with the code " + code + " already exists");
             }
             else
             {
-                codeSlot.ShowValid();
+                codeField.ShowValid();
             }
 
             if (InputValidator.IsEmpty(name))
             {
-                valid = Fail(nameSlot, "Course name is required");
+                valid = Fail(nameField, "Course name is required");
             }
             else if (!InputValidator.HasMaxLength(name, 45))
             {
-                valid = Fail(nameSlot, "Keep the name under 45 characters");
+                valid = Fail(nameField, "Keep the name under 45 characters");
             }
             else if (allCourses.Any(c => c.Id != currentId && string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)))
             {
-                valid = Fail(nameSlot, "Another course already uses this name");
+                valid = Fail(nameField, "Another course already uses this name");
             }
             else
             {
-                nameSlot.ShowValid();
+                nameField.ShowValid();
             }
 
             if (!valid)

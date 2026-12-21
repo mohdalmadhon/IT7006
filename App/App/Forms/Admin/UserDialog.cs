@@ -33,15 +33,15 @@ namespace App.Forms.Admin
         private readonly BrutalTextBox birthBox = TextField("DD/MM/YYYY", 10);
         private readonly BrutalTextBox passwordBox = TextField(string.Empty, 64);
 
-        private readonly FieldSlot firstNameSlot;
-        private readonly FieldSlot lastNameSlot;
-        private readonly FieldSlot emailSlot;
-        private readonly FieldSlot phoneSlot;
-        private readonly FieldSlot roleSlot;
-        private readonly FieldSlot groupSlot;
-        private readonly FieldSlot idSlot;
-        private readonly FieldSlot birthSlot;
-        private readonly FieldSlot passwordSlot;
+        private readonly FieldSlot firstNameField;
+        private readonly FieldSlot lastNameField;
+        private readonly FieldSlot emailField;
+        private readonly FieldSlot phoneField;
+        private readonly FieldSlot roleField;
+        private readonly FieldSlot groupField;
+        private readonly FieldSlot idField;
+        private readonly FieldSlot birthField;
+        private readonly FieldSlot passwordField;
 
         public UserDialog(User existing, List<User> allUsers, List<Specialization> specializations, List<Department> departments)
             : base(existing == null ? "Add user" : "Edit user", existing == null ? "CREATE USER" : "SAVE CHANGES", 860)
@@ -59,16 +59,16 @@ namespace App.Forms.Admin
             });
             passwordBox.UsePasswordChar = true;
 
-            firstNameSlot = AddField("First name", firstNameBox, 0, 0);
-            lastNameSlot = AddField("Last name", lastNameBox, 1, 0);
-            emailSlot = AddField("Email", emailBox, 0, 1);
-            phoneSlot = AddField("Phone", phoneBox, 1, 1);
-            roleSlot = AddField("Role", roleBox, 0, 2);
-            groupSlot = AddField("Specialization", groupBox, 1, 2);
-            idSlot = AddField("Student ID", idBox, 0, 3);
-            birthSlot = AddField("Date of birth", birthBox, 1, 3);
-            passwordSlot = AddField(existing == null ? "Password" : "New password", passwordBox, 0, 4);
-            passwordSlot.Hint = existing == null
+            firstNameField = AddField("First name", firstNameBox, 0, 0);
+            lastNameField = AddField("Last name", lastNameBox, 1, 0);
+            emailField = AddField("Email", emailBox, 0, 1);
+            phoneField = AddField("Phone", phoneBox, 1, 1);
+            roleField = AddField("Role", roleBox, 0, 2);
+            groupField = AddField("Specialization", groupBox, 1, 2);
+            idField = AddField("Student ID", idBox, 0, 3);
+            birthField = AddField("Date of birth", birthBox, 1, 3);
+            passwordField = AddField(existing == null ? "Password" : "New password", passwordBox, 0, 4);
+            passwordField.Hint = existing == null
                 ? "At least 8 characters with upper case, lower case and a number"
                 : "Leave empty to keep the current password";
 
@@ -96,7 +96,7 @@ namespace App.Forms.Admin
             birthBox.Text = existing.DateOfBirth.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
             roleBox.SelectValue(existing.Type);
             roleBox.Enabled = false;
-            roleSlot.Hint = "The role can't be changed after the account is created";
+            roleField.Hint = "The role can't be changed after the account is created";
 
             StudentModel student = existing as StudentModel;
             AdviserModel adviser = existing as AdviserModel;
@@ -119,8 +119,8 @@ namespace App.Forms.Admin
 
             if (role == UserType.Student)
             {
-                groupSlot.Caption = "Specialization";
-                idSlot.Caption = "Student ID";
+                groupField.Caption = "Specialization";
+                idField.Caption = "Student ID";
                 List<ListOption> options = new List<ListOption> { new ListOption("Select specialization", null) };
                 options.AddRange(specializations.Select(s => new ListOption(s.Name, s.Id)));
                 groupBox.SetOptions(options);
@@ -129,8 +129,8 @@ namespace App.Forms.Admin
             }
             else if (role == UserType.Adviser)
             {
-                groupSlot.Caption = "Department";
-                idSlot.Caption = "Adviser ID";
+                groupField.Caption = "Department";
+                idField.Caption = "Adviser ID";
                 List<ListOption> options = new List<ListOption> { new ListOption("Select department", null) };
                 options.AddRange(departments.Select(d => new ListOption(d.Name, d.Id)));
                 groupBox.SetOptions(options);
@@ -139,10 +139,10 @@ namespace App.Forms.Admin
             }
 
             bool needsGroup = role != UserType.Admin;
-            groupSlot.Visible = needsGroup;
-            idSlot.Visible = needsGroup;
-            groupSlot.ClearError();
-            idSlot.ClearError();
+            groupField.Visible = needsGroup;
+            idField.Visible = needsGroup;
+            groupField.ClearError();
+            idField.ClearError();
         }
 
         // Validates every field and saves the user
@@ -159,58 +159,58 @@ namespace App.Forms.Admin
             string personId = idBox.Text.Trim();
             string password = passwordBox.Text;
 
-            valid &= CheckName(firstNameSlot, firstName, "First name");
-            valid &= CheckName(lastNameSlot, lastName, "Last name");
+            valid &= CheckName(firstNameField, firstName, "First name");
+            valid &= CheckName(lastNameField, lastName, "Last name");
 
             if (InputValidator.IsEmpty(email))
             {
-                valid = Fail(emailSlot, "Email is required");
+                valid = Fail(emailField, "Email is required");
             }
             else if (!InputValidator.IsValidEmail(email))
             {
-                valid = Fail(emailSlot, "Enter a valid email, e.g. name@bit.edu.bh");
+                valid = Fail(emailField, "Enter a valid email, e.g. name@bit.edu.bh");
             }
             else if (allUsers.Any(u => u.Id != currentId && string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase)))
             {
-                valid = Fail(emailSlot, "This email is already used by another account");
+                valid = Fail(emailField, "This email is already used by another account");
             }
             else
             {
-                emailSlot.ShowValid();
+                emailField.ShowValid();
             }
 
             if (InputValidator.IsEmpty(phone))
             {
-                valid = Fail(phoneSlot, "Phone number is required");
+                valid = Fail(phoneField, "Phone number is required");
             }
             else if (!InputValidator.IsValidPhone(phone))
             {
-                valid = Fail(phoneSlot, "Enter a valid Bahrain number (+973 then 8 digits)");
+                valid = Fail(phoneField, "Enter a valid Bahrain number (+973 then 8 digits)");
             }
             else if (allUsers.Any(u => u.Id != currentId && InputValidator.NormalizePhone(u.Phone) == phone))
             {
-                valid = Fail(phoneSlot, "This phone number is already used by another account");
+                valid = Fail(phoneField, "This phone number is already used by another account");
             }
             else
             {
-                phoneSlot.ShowValid();
+                phoneField.ShowValid();
             }
 
-            roleSlot.ShowValid();
+            roleField.ShowValid();
 
             Guid groupId = Guid.Empty;
             if (role != UserType.Admin)
             {
                 if (!(groupBox.SelectedValue is Guid))
                 {
-                    valid = Fail(groupSlot, role == UserType.Student
+                    valid = Fail(groupField, role == UserType.Student
                         ? "Students must have a specialization"
                         : "Advisers must belong to a department");
                 }
                 else
                 {
                     groupId = (Guid)groupBox.SelectedValue;
-                    groupSlot.ShowValid();
+                    groupField.ShowValid();
                 }
 
                 if (existing == null)
@@ -218,19 +218,19 @@ namespace App.Forms.Admin
                     string label = role == UserType.Student ? "Student ID" : "Adviser ID";
                     if (InputValidator.IsEmpty(personId))
                     {
-                        valid = Fail(idSlot, label + " is required");
+                        valid = Fail(idField, label + " is required");
                     }
                     else if (!InputValidator.IsValidPersonId(personId))
                     {
-                        valid = Fail(idSlot, label + " must be 9 digits, e.g. 202302210");
+                        valid = Fail(idField, label + " must be 9 digits, e.g. 202302210");
                     }
                     else if (IdTaken(role, personId))
                     {
-                        valid = Fail(idSlot, "Another account already uses this " + label);
+                        valid = Fail(idField, "Another account already uses this " + label);
                     }
                     else
                     {
-                        idSlot.ShowValid();
+                        idField.ShowValid();
                     }
                 }
             }
@@ -238,34 +238,34 @@ namespace App.Forms.Admin
             DateTime birthDate;
             if (InputValidator.IsEmpty(birthBox.Text))
             {
-                valid = Fail(birthSlot, "Date of birth is required");
+                valid = Fail(birthField, "Date of birth is required");
             }
             else if (!DateTime.TryParseExact(birthBox.Text.Trim(), DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out birthDate))
             {
-                valid = Fail(birthSlot, "Use the format DD/MM/YYYY");
+                valid = Fail(birthField, "Use the format DD/MM/YYYY");
             }
             else if (!InputValidator.IsValidDateOfBirth(birthDate))
             {
-                valid = Fail(birthSlot, "The user must be at least 15 years old");
+                valid = Fail(birthField, "The user must be at least 15 years old");
             }
             else
             {
-                birthSlot.ShowValid();
+                birthField.ShowValid();
             }
 
             if (existing == null || password.Length > 0)
             {
                 if (password.Length == 0)
                 {
-                    valid = Fail(passwordSlot, "Password is required");
+                    valid = Fail(passwordField, "Password is required");
                 }
                 else if (!InputValidator.IsStrongPassword(password))
                 {
-                    valid = Fail(passwordSlot, "Use 8+ characters with upper case, lower case and a number");
+                    valid = Fail(passwordField, "Use 8+ characters with upper case, lower case and a number");
                 }
                 else
                 {
-                    passwordSlot.ShowValid();
+                    passwordField.ShowValid();
                 }
             }
 

@@ -15,12 +15,12 @@ namespace App.Forms.Student
     {
         public StudentHomePage(StudentModel student, Action<int> navigate)
         {
-            SemesterRepository semesterRepository = new SemesterRepository();
+            SemesterRepository semesterRepo = new SemesterRepository();
             List<Enrollment> enrollments = new EnrollmentRepository().GetByStudent(student.StudentId);
             List<Course> curriculum = new CourseRepository().GetCurriculum(student.SpecializationId);
             Specialization track = new SpecializationRepository().GetById(student.SpecializationId);
-            Semester current = semesterRepository.GetCurrent();
-            Semester next = semesterRepository.GetNext();
+            Semester current = semesterRepo.GetCurrent();
+            Semester next = semesterRepo.GetNext();
 
             HashSet<Guid> completed = new HashSet<Guid>(enrollments
                 .Where(e => e.Status == EnrollmentStatus.Completed)
@@ -29,8 +29,8 @@ namespace App.Forms.Student
                 .Where(e => e.Status == EnrollmentStatus.InProgress)
                 .Select(e => e.Course.Id));
             int pending = curriculum.Count(c => !completed.Contains(c.Id) && !inProgress.Contains(c.Id));
-            int completedInCurriculum = curriculum.Count(c => completed.Contains(c.Id));
-            int progress = curriculum.Count == 0 ? 0 : (int)Math.Round(completedInCurriculum * 100.0 / curriculum.Count);
+            int doneInTrack = curriculum.Count(c => completed.Contains(c.Id));
+            int progress = curriculum.Count == 0 ? 0 : (int)Math.Round(doneInTrack * 100.0 / curriculum.Count);
             string trackName = track == null ? "No" : track.Name;
 
             AddStats(

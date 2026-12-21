@@ -19,10 +19,10 @@ namespace App.Forms.Admin
             List<User> users = new UserRepository().GetAll();
             List<StudentModel> students = users.OfType<StudentModel>().ToList();
             int advisers = users.OfType<AdviserModel>().Count();
-            CourseRepository courseRepository = new CourseRepository();
-            int courses = courseRepository.GetAll().Count;
+            CourseRepository courseRepo = new CourseRepository();
+            int courses = courseRepo.GetAll().Count;
             Semester next = new SemesterRepository().GetNext();
-            int offered = courseRepository.GetOfferedCourses(next).Count;
+            int offered = courseRepo.GetOfferedCourses(next).Count;
             List<StudentModel> unassigned = students.Where(s => string.IsNullOrEmpty(s.AdviserId)).ToList();
             Dictionary<Guid, string> tracks = new SpecializationRepository().GetAll().ToDictionary(s => s.Id, s => s.Name);
 

@@ -14,7 +14,7 @@ namespace App.Forms.Admin
     {
         private readonly BrutalComboBox courseBox = new BrutalComboBox();
         private readonly BrutalComboBox specializationBox = new BrutalComboBox();
-        private readonly FieldSlot courseSlot;
+        private readonly FieldSlot courseField;
 
         public AssignCourseDialog(List<Course> courses, List<Specialization> specializations, Guid? selectedTrack)
             : base("Assign course to track", "ASSIGN", 680)
@@ -33,10 +33,10 @@ namespace App.Forms.Admin
                 specializationBox.SelectValue(selectedTrack.Value);
             }
 
-            courseSlot = AddField("Course", courseBox, 0, 0, 2);
-            FieldSlot trackSlot = AddField("Specialization", specializationBox, 0, 1, 2);
-            trackSlot.Hint = "The flowchart places the course in a year from its prerequisites";
-            courseBox.SelectedIndexChanged += (sender, e) => ShowCurrentTrack(courseSlot);
+            courseField = AddField("Course", courseBox, 0, 0, 2);
+            FieldSlot trackField = AddField("Specialization", specializationBox, 0, 1, 2);
+            trackField.Hint = "The flowchart places the course in a year from its prerequisites";
+            courseBox.SelectedIndexChanged += (sender, e) => ShowCurrentTrack(courseField);
         }
 
         public Guid? AssignedTrack { get; private set; }
@@ -47,14 +47,14 @@ namespace App.Forms.Admin
             Course course = courseBox.SelectedValue as Course;
             if (course == null)
             {
-                courseSlot.ShowError("Choose the course to assign");
+                courseField.ShowError("Choose the course to assign");
                 return false;
             }
 
             Guid? track = specializationBox.SelectedValue as Guid?;
             if (course.SpecializationId == track)
             {
-                courseSlot.ShowError(course.Code + " is already in this track");
+                courseField.ShowError(course.Code + " is already in this track");
                 return false;
             }
 

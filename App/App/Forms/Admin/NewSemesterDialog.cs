@@ -20,10 +20,10 @@ namespace App.Forms.Admin
         private readonly BrutalComboBox numberBox = new BrutalComboBox();
         private readonly BrutalTextBox startBox = TextField("DD/MM/YYYY", 10);
         private readonly BrutalTextBox endBox = TextField("DD/MM/YYYY", 10);
-        private readonly FieldSlot yearSlot;
-        private readonly FieldSlot numberSlot;
-        private readonly FieldSlot startSlot;
-        private readonly FieldSlot endSlot;
+        private readonly FieldSlot yearField;
+        private readonly FieldSlot numberField;
+        private readonly FieldSlot startField;
+        private readonly FieldSlot endField;
 
         public NewSemesterDialog(List<Semester> existing)
             : base("New semester", "CREATE SEMESTER", 720)
@@ -35,10 +35,10 @@ namespace App.Forms.Admin
                 new ListOption("2 (Fall)", 2)
             });
 
-            yearSlot = AddField("Year", yearBox, 0, 0);
-            numberSlot = AddField("Semester number", numberBox, 1, 0);
-            startSlot = AddField("Start date", startBox, 0, 1);
-            endSlot = AddField("End date", endBox, 1, 1);
+            yearField = AddField("Year", yearBox, 0, 0);
+            numberField = AddField("Semester number", numberBox, 1, 0);
+            startField = AddField("Start date", startBox, 0, 1);
+            endField = AddField("End date", endBox, 1, 1);
 
             Semester last = this.existing.OrderBy(s => s.StartDate).LastOrDefault();
             if (last != null)
@@ -58,35 +58,35 @@ namespace App.Forms.Admin
             int year;
             if (!int.TryParse(yearBox.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out year) || year < 2000 || year > 2100)
             {
-                yearSlot.ShowError("Enter a year between 2000 and 2100");
+                yearField.ShowError("Enter a year between 2000 and 2100");
                 valid = false;
             }
             else
             {
-                yearSlot.ShowValid();
+                yearField.ShowValid();
             }
 
             int number = numberBox.SelectedValue is int ? (int)numberBox.SelectedValue : 1;
             if (valid && existing.Any(s => s.Year == year && s.SemesterNumber == number))
             {
-                numberSlot.ShowError((number == 1 ? "Spring " : "Fall ") + year + " already exists");
+                numberField.ShowError((number == 1 ? "Spring " : "Fall ") + year + " already exists");
                 valid = false;
             }
             else
             {
-                numberSlot.ShowValid();
+                numberField.ShowValid();
             }
 
             DateTime start;
             DateTime end;
-            bool hasStart = Parse(startBox, startSlot, "Start date", out start);
-            bool hasEnd = Parse(endBox, endSlot, "End date", out end);
+            bool hasStart = Parse(startBox, startField, "Start date", out start);
+            bool hasEnd = Parse(endBox, endField, "End date", out end);
             if (hasStart && hasEnd)
             {
                 if (end <= start)
                 {
-                    endSlot.ShowError("End date must be after the start date");
-                    startSlot.ShowError("Check the dates");
+                    endField.ShowError("End date must be after the start date");
+                    startField.ShowError("Check the dates");
                     valid = false;
                 }
                 else
@@ -94,7 +94,7 @@ namespace App.Forms.Admin
                     Semester overlap = existing.FirstOrDefault(s => start <= s.EndDate.Date && end >= s.StartDate.Date);
                     if (overlap != null)
                     {
-                        startSlot.ShowError("Dates overlap with " + overlap.Name);
+                        startField.ShowError("Dates overlap with " + overlap.Name);
                         valid = false;
                     }
                 }

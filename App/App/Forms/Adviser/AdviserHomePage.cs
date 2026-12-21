@@ -16,9 +16,9 @@ namespace App.Forms.Adviser
     {
         public AdviserHomePage(AdviserModel adviser, Action<int> navigate)
         {
-            CoursePlanRepository planRepository = new CoursePlanRepository();
+            CoursePlanRepository planRepo = new CoursePlanRepository();
             List<StudentModel> advisees = new UserRepository().GetStudentsByAdviser(adviser.AdviserId);
-            List<CoursePlan> pending = planRepository.GetPendingByAdviser(adviser.AdviserId);
+            List<CoursePlan> pending = planRepo.GetPendingByAdviser(adviser.AdviserId);
             Semester next = new SemesterRepository().GetNext();
             Dictionary<Guid, string> tracks = new SpecializationRepository().GetAll().ToDictionary(s => s.Id, s => s.Name);
 
@@ -28,7 +28,7 @@ namespace App.Forms.Adviser
             {
                 CoursePlan plan = next == null
                     ? null
-                    : planRepository.GetByStudent(advisee.StudentId).FirstOrDefault(p => p.Semester.Id == next.Id);
+                    : planRepo.GetByStudent(advisee.StudentId).FirstOrDefault(p => p.Semester.Id == next.Id);
                 if (plan == null)
                 {
                     notSubmitted++;

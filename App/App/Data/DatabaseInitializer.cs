@@ -273,13 +273,13 @@ namespace App.Data
                     return;
                 }
 
-                string projectFingerprint = FingerprintPath(projectCopy);
+                string projectHash = FingerprintPath(projectCopy);
                 bool outdated = new FileInfo(projectCopy).Length == 0
-                    || !string.Equals(ReadFingerprint(projectFingerprint), fingerprint, StringComparison.Ordinal);
+                    || !string.Equals(ReadFingerprint(projectHash), fingerprint, StringComparison.Ordinal);
                 if (outdated)
                 {
                     File.Copy(databasePath, projectCopy, true);
-                    File.WriteAllText(projectFingerprint, fingerprint);
+                    File.WriteAllText(projectHash, fingerprint);
                 }
             }
             catch (IOException)

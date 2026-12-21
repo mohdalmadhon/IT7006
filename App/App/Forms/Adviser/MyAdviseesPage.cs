@@ -30,9 +30,9 @@ namespace App.Forms.Adviser
             advisees = new UserRepository().GetStudentsByAdviser(adviser.AdviserId);
             tracks = new SpecializationRepository().GetAll().ToDictionary(s => s.Id, s => s.Name);
             allCourses = new CourseRepository().GetAll();
-            SemesterRepository semesterRepository = new SemesterRepository();
-            current = semesterRepository.GetCurrent();
-            next = semesterRepository.GetNext();
+            SemesterRepository semesterRepo = new SemesterRepository();
+            current = semesterRepo.GetCurrent();
+            next = semesterRepo.GetNext();
 
             HashSet<string> ids = new HashSet<string>(advisees.Select(a => a.StudentId));
             enrollments = new EnrollmentRepository().GetAll()

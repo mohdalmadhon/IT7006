@@ -39,10 +39,10 @@ namespace App.Forms.Adviser
             enrollments = new EnrollmentRepository().GetAll().Where(e => ids.Contains(e.StudentId)).ToList();
             courses = new CourseRepository().GetAll();
             plans = new CoursePlanRepository().GetByAdviser(adviser.AdviserId);
-            SemesterRepository semesterRepository = new SemesterRepository();
-            semesters = semesterRepository.GetAll();
-            current = semesterRepository.GetCurrent();
-            next = semesterRepository.GetNext();
+            SemesterRepository semesterRepo = new SemesterRepository();
+            semesters = semesterRepo.GetAll();
+            current = semesterRepo.GetCurrent();
+            next = semesterRepo.GetNext();
             tracks = new SpecializationRepository().GetAll().ToDictionary(s => s.Id, s => s.Name);
             student = advisees.FirstOrDefault();
             Semester preferred = next ?? current;

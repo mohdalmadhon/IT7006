@@ -14,13 +14,13 @@ namespace App.Forms.Admin
     {
         private readonly List<Specialization> existing;
         private readonly BrutalTextBox nameBox = TextField("e.g. Data Science", 45);
-        private readonly FieldSlot nameSlot;
+        private readonly FieldSlot nameField;
 
         public SpecializationDialog(List<Specialization> existing)
             : base("Add specialization", "ADD", 640)
         {
             this.existing = existing ?? new List<Specialization>();
-            nameSlot = AddField("Name", nameBox, 0, 0, 2);
+            nameField = AddField("Name", nameBox, 0, 0, 2);
         }
 
         public Specialization CreatedSpecialization { get; private set; }
@@ -31,17 +31,17 @@ namespace App.Forms.Admin
             string name = nameBox.Text.Trim();
             if (InputValidator.IsEmpty(name))
             {
-                nameSlot.ShowError("Name is required");
+                nameField.ShowError("Name is required");
                 return false;
             }
             if (!InputValidator.IsValidName(name, 45))
             {
-                nameSlot.ShowError("Use letters and spaces only, up to 45 characters");
+                nameField.ShowError("Use letters and spaces only, up to 45 characters");
                 return false;
             }
             if (existing.Any(s => string.Equals(s.Name, name, StringComparison.OrdinalIgnoreCase)))
             {
-                nameSlot.ShowError("A specialization called “" + name + "” already exists");
+                nameField.ShowError("A specialization called “" + name + "” already exists");
                 return false;
             }
 
