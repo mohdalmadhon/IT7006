@@ -13,14 +13,12 @@ using StudentModel = App.Models.Student;
 namespace App.Forms.Adviser
 {
     /// <summary>
-    /// Task 12: for a chosen advisee and upcoming semester, lists the offered courses the
-    /// student can take (recommended) and the ones they can't take yet, with the reason.
-    /// Only courses offered that semester (course_offerings), in the student's curriculum,
-    /// and not already completed or being taken are considered.
+    /// Recommend Courses (screen 12): for an advisee and an upcoming semester, the offered courses
+    /// they can take and the ones they can't take yet, with the reason. Recommendations are only
+    /// shown, because the database has no table to store them.
     /// </summary>
     public class RecommendCoursesPage : UserControl
     {
-        private readonly List<StudentModel> advisees;
         private readonly Dictionary<Guid, string> tracks;
         private readonly List<AdviserCourse> courses;
         private readonly Dictionary<Guid, HashSet<Guid>> offerings;
@@ -34,35 +32,27 @@ namespace App.Forms.Adviser
 
         public RecommendCoursesPage(AdviserModel adviser)
         {
-            if (adviser == null)
-            {
-                throw new ArgumentNullException(nameof(adviser));
-            }
             BackColor = Theme.Background;
 
             AdviserDataRepository data = new AdviserDataRepository();
-            advisees = data.GetAdvisees(adviser.AdviserId);
+            List<StudentModel> advisees = data.GetAdvisees(adviser.AdviserId);
             tracks = data.GetTrackNames();
             courses = data.GetCourses();
             offerings = data.GetOfferings();
-            records = data.GetRecordsForAdviser(adviser.AdviserId)
-                .ToLookup(r => r.StudentId.Trim(), StringComparer.OrdinalIgnoreCase);
-            List<AdviserSemester> upcoming = data.GetSemesters()
-                .Where(s => s.StartDate.Date > DateTime.Today)
-                .OrderBy(s => s.StartDate)
-                .ToList();
+            records = data.GetRecordsByStudent(adviser.AdviserId);
+            List<AdviserSemester> upcoming = data.GetSemesters().Where(s => s.StartDate.Date > DateTime.Today).ToList();
 
             if (advisees.Count == 0 || upcoming.Count == 0)
             {
-                Panel empty = AdviserUi.Surface();
-                empty.Controls.Add(advisees.Count == 0
-                    ? AdviserUi.Alert(AlertKind.Info, "No advisees yet",
+                Controls.Add(AdviserUi.Card("Recommend courses", advisees.Count == 0
+                    ? AdviserUi.Message(AlertKind.Info, "No advisees yet",
                         "Recommendations appear once the administrator assigns students to you.")
-                    : AdviserUi.Alert(AlertKind.Info, "No upcoming semester",
-                        "There is no semester starting after today, so there is nothing to recommend for yet."));
-                Controls.Add(AdviserUi.Card("Recommend courses", empty));
+                    : AdviserUi.Message(AlertKind.Info, "No upcoming semester",
+                        "There is no semester starting after today, so there is nothing to recommend for yet.")));
                 eligibleGrid.Dispose();
                 blockedGrid.Dispose();
+                studentBox.Dispose();
+                semesterBox.Dispose();
                 return;
             }
 
@@ -76,22 +66,14 @@ namespace App.Forms.Adviser
             }
             studentBox.SelectedIndex = 0;
             semesterBox.SelectedIndex = 0;
-
-            // Toolbar with the two selections.
-            FlowLayoutPanel toolbar = new FlowLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                Height = 64,
-                FlowDirection = FlowDirection.LeftToRight,
-                WrapContents = false,
-                BackColor = Theme.Background
-            };
-            toolbar.Controls.Add(ToolbarLabel("STUDENT"));
-            toolbar.Controls.Add(studentBox);
-            toolbar.Controls.Add(ToolbarLabel("SEMESTER"));
-            toolbar.Controls.Add(semesterBox);
             studentBox.Margin = new Padding(0, 14, 24, 0);
             semesterBox.Margin = new Padding(0, 14, 0, 0);
+
+            FlowLayoutPanel toolbar = AdviserUi.Toolbar(64);
+            toolbar.Controls.Add(AdviserUi.ToolbarLabel("STUDENT", 20));
+            toolbar.Controls.Add(studentBox);
+            toolbar.Controls.Add(AdviserUi.ToolbarLabel("SEMESTER", 20));
+            toolbar.Controls.Add(semesterBox);
 
             TableLayoutPanel columns = new TableLayoutPanel
             {
@@ -106,105 +88,74 @@ namespace App.Forms.Adviser
             columns.Controls.Add(GridCard(eligibleTitle, eligibleGrid), 0, 0);
             columns.Controls.Add(GridCard(blockedTitle, blockedGrid), 1, 0);
 
-            // Docked controls are laid out in reverse order of adding: fill first, then the toolbar.
             Controls.Add(columns);
             Controls.Add(toolbar);
 
+            // attached after the first selection so the lists are built once here, not three times
             studentBox.SelectedIndexChanged += (sender, e) => Refill();
             semesterBox.SelectedIndexChanged += (sender, e) => Refill();
             Refill();
         }
 
-        /// <summary>
-        /// Recalculates both lists for the selected student and semester.
-        /// </summary>
         private void Refill()
         {
             eligibleGrid.Rows.Clear();
             blockedGrid.Rows.Clear();
 
-            ListItem studentItem = studentBox.SelectedItem as ListItem;
-            ListItem semesterItem = semesterBox.SelectedItem as ListItem;
-            StudentModel student = studentItem == null ? null : studentItem.Value as StudentModel;
-            AdviserSemester semester = semesterItem == null ? null : semesterItem.Value as AdviserSemester;
-            if (student == null || semester == null)
-            {
-                return;
-            }
+            StudentModel student = (StudentModel)((ListItem)studentBox.SelectedItem).Value;
+            AdviserSemester semester = (AdviserSemester)((ListItem)semesterBox.SelectedItem).Value;
 
-            List<AdviseeRecordEntry> record = records[(student.StudentId ?? string.Empty).Trim()].ToList();
-            AdviserEligibility eligibility = new AdviserEligibility(courses, record);
+            AdviserEligibility eligibility = new AdviserEligibility(courses, records[(student.StudentId ?? string.Empty).Trim()]);
             HashSet<Guid> offered;
             if (!offerings.TryGetValue(semester.Id, out offered))
             {
                 offered = new HashSet<Guid>();
             }
-
-            // Courses offered together this semester can satisfy each other's corequisites.
             List<AdviserCourse> choices = eligibility.Choices(offered, student.SpecializationId);
-            HashSet<Guid> together = new HashSet<Guid>(choices.Select(c => c.Id));
 
-            int eligibleCount = 0;
-            int blockedCount = 0;
-            foreach (AdviserCourse course in choices)
+            // courses offered in the same semester can count for each other's corequisites
+            List<AdviserCourseCheck> checks = eligibility.CheckTogether(choices);
+            foreach (AdviserCourseCheck check in checks)
             {
-                AdviserCourseCheck check = eligibility.Check(course, together);
+                AdviserCourse course = check.Course;
                 if (check.IsEligible)
                 {
                     eligibleGrid.Rows.Add(course.Code, course.Name, course.IsCommon ? "Common" : "Track");
-                    eligibleCount++;
                 }
                 else
                 {
                     blockedGrid.Rows.Add(course.Code, course.Name, string.Join("; ", check.Unmet.Select(Missing)));
-                    blockedCount++;
                 }
             }
 
-            string track;
-            if (!tracks.TryGetValue(student.SpecializationId, out track))
-            {
-                track = "-";
-            }
-            eligibleTitle.Text = "Recommended for " + semester.Name + " (" + eligibleCount + ")";
-            blockedTitle.Text = "Not yet eligible (" + blockedCount + ")";
+            int eligibleCount = checks.Count(c => c.IsEligible);
+            blockedTitle.Text = "Not yet eligible (" + (checks.Count - eligibleCount) + ")";
             if (offered.Count == 0)
             {
                 eligibleTitle.Text = "No courses are offered in " + semester.Name + " yet";
             }
             else if (choices.Count == 0)
             {
-                eligibleTitle.Text = "Nothing left to take in " + semester.Name + " for the " + track + " track";
+                string track;
+                tracks.TryGetValue(student.SpecializationId, out track);
+                eligibleTitle.Text = "Nothing left to take in " + semester.Name + " for the " + (track ?? "-") + " track";
+            }
+            else
+            {
+                eligibleTitle.Text = "Recommended for " + semester.Name + " (" + eligibleCount + ")";
             }
         }
 
-        /// <summary>
-        /// Text for one requisite that isn't met.
-        /// </summary>
         private static string Missing(AdviserRequisiteCheck check)
         {
-            string code = check.RequiredCourse == null ? "(unknown course)" : check.RequiredCourse.Code;
-            return check.Type == RequisiteType.Prerequisite
-                ? "Prerequisite " + code + " (" + AdviserEligibility.StateText(check.State) + ")"
-                : "Corequisite " + code + " (" + AdviserEligibility.StateText(check.State) + ")";
+            return (check.Type == RequisiteType.Prerequisite ? "Prerequisite " : "Corequisite ")
+                + (check.RequiredCourse == null ? "(unknown course)" : check.RequiredCourse.Code)
+                + (check.InSameSelection
+                    ? " (offered too, but not eligible yet)"
+                    : " (" + AdviserEligibility.StateText(check.State) + ")");
         }
 
-        private static Label ToolbarLabel(string text)
-        {
-            return new Label
-            {
-                Text = text,
-                AutoSize = true,
-                Margin = new Padding(0, 20, 8, 0),
-                Font = Theme.Mono(8.5f, FontStyle.Bold),
-                ForeColor = Theme.Sub,
-                BackColor = Theme.Background
-            };
-        }
-
-        /// <summary>
-        /// A card whose title label can change, holding one grid.
-        /// </summary>
+        // a card whose title changes with the selection
         private static BrutalPanel GridCard(Label title, DataGridView grid)
         {
             title.Dock = DockStyle.Top;
@@ -215,7 +166,6 @@ namespace App.Forms.Adviser
             title.TextAlign = ContentAlignment.MiddleLeft;
             title.AutoEllipsis = true;
             Panel body = AdviserUi.Surface();
-            // Docked controls are laid out in reverse order of adding: fill first, then the title.
             body.Controls.Add(grid);
             body.Controls.Add(title);
             return AdviserUi.Card(null, body);
