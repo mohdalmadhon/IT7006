@@ -12,8 +12,8 @@ using StudentModel = App.Models.Student;
 namespace App.Forms.Adviser
 {
     /// <summary>
-    /// Task 11: the list of the adviser's students and, for each one, their specialization
-    /// and academic history.
+    /// My Advisees (screen 11): the adviser's students, and for each one their
+    /// specialization and academic history.
     /// </summary>
     public class MyAdviseesPage : UserControl
     {
@@ -25,10 +25,6 @@ namespace App.Forms.Adviser
 
         public MyAdviseesPage(AdviserModel adviser)
         {
-            if (adviser == null)
-            {
-                throw new ArgumentNullException(nameof(adviser));
-            }
             BackColor = Theme.Background;
 
             AdviserDataRepository data = new AdviserDataRepository();
@@ -36,25 +32,19 @@ namespace App.Forms.Adviser
             tracks = data.GetTrackNames();
             courseById = data.GetCourses().ToDictionary(c => c.Id);
             semesterById = data.GetSemesters().ToDictionary(s => s.Id);
-            records = data.GetRecordsForAdviser(adviser.AdviserId)
-                .ToLookup(r => r.StudentId.Trim(), StringComparer.OrdinalIgnoreCase);
+            records = data.GetRecordsByStudent(adviser.AdviserId);
 
             ShowList();
         }
 
-        /// <summary>
-        /// Shows every advisee with their track.
-        /// </summary>
         private void ShowList()
         {
-            ClearPage();
+            AdviserUi.ClearControls(this);
 
             if (advisees.Count == 0)
             {
-                Panel empty = AdviserUi.Surface();
-                empty.Controls.Add(AdviserUi.Alert(AlertKind.Info, "No advisees yet",
-                    "Students appear here once the administrator assigns them to you."));
-                Controls.Add(AdviserUi.Card("Advisees", empty));
+                Controls.Add(AdviserUi.Card("Advisees", AdviserUi.Message(AlertKind.Info, "No advisees yet",
+                    "Students appear here once the administrator assigns them to you.")));
                 return;
             }
 
@@ -68,90 +58,77 @@ namespace App.Forms.Adviser
             {
                 if (e.RowIndex >= 0)
                 {
-                    StudentModel student = grid.Rows[e.RowIndex].Tag as StudentModel;
-                    if (student != null)
-                    {
-                        BeginInvoke((Action)(() => ShowHistory(student)));
-                    }
+                    OpenHistory(grid.Rows[e.RowIndex].Tag as StudentModel);
                 }
             };
 
             BrutalButton view = AdviserUi.PrimaryButton("VIEW HISTORY", 190);
+            view.Location = new Point(0, 4);
             view.Click += (sender, e) =>
             {
-                StudentModel student = grid.CurrentRow == null ? null : grid.CurrentRow.Tag as StudentModel;
-                if (student != null)
+                if (grid.CurrentRow != null)
                 {
-                    BeginInvoke((Action)(() => ShowHistory(student)));
+                    OpenHistory(grid.CurrentRow.Tag as StudentModel);
                 }
             };
-
-            Panel body = AdviserUi.Surface();
             Panel toolbar = new Panel { Dock = DockStyle.Top, Height = 62, BackColor = Theme.Surface };
-            view.Location = new Point(0, 4);
             toolbar.Controls.Add(view);
             Label hint = AdviserUi.Text("Select a student and choose View history, or double-click a row.", 28);
             hint.ForeColor = Theme.Sub;
 
-            // Docked controls are laid out in reverse order of adding: fill first, then the top rows from the bottom up.
+            Panel body = AdviserUi.Surface();
             body.Controls.Add(grid);
             body.Controls.Add(toolbar);
             body.Controls.Add(hint);
             Controls.Add(AdviserUi.Card("Advisees (" + advisees.Count + ")", body));
         }
 
-        /// <summary>
-        /// Shows one advisee's specialization and their academic history.
-        /// </summary>
+        // switching views disposes the grid and button that raised the event, so it waits until the event is done
+        private void OpenHistory(StudentModel student)
+        {
+            if (student != null)
+            {
+                BeginInvoke((Action)(() => ShowHistory(student)));
+            }
+        }
+
         private void ShowHistory(StudentModel student)
         {
-            ClearPage();
+            AdviserUi.ClearControls(this);
 
-            List<AdviseeRecordEntry> record = RecordOf(student);
-
-            DataGridView grid = AdviserUi.CreateGrid("Semester", "Code", "Course", "Grade", "Status");
-            foreach (AdviseeRecordEntry entry in record
+            List<AdviseeRecordEntry> record = records[(student.StudentId ?? string.Empty).Trim()]
                 .OrderBy(r => SemesterStart(r.SemesterId))
-                .ThenBy(r => courseById.ContainsKey(r.CourseId) ? courseById[r.CourseId].Code : string.Empty, StringComparer.OrdinalIgnoreCase))
-            {
-                AdviserCourse course;
-                courseById.TryGetValue(entry.CourseId, out course);
-                AdviserSemester semester;
-                semesterById.TryGetValue(entry.SemesterId, out semester);
-                grid.Rows.Add(
-                    semester == null ? "-" : semester.Name,
-                    course == null ? "?" : course.Code,
-                    course == null ? "(unknown course)" : course.Name,
-                    string.IsNullOrWhiteSpace(entry.Grade) ? "-" : entry.Grade.Trim(),
-                    AdviserUi.RecordStatusText(entry.Status));
-            }
+                .ThenBy(r => courseById.ContainsKey(r.CourseId) ? courseById[r.CourseId].Code : string.Empty, StringComparer.OrdinalIgnoreCase)
+                .ToList();
 
-            BrutalButton back = AdviserUi.SecondaryButton("←  BACK TO ADVISEES", 230);
-            back.Click += (sender, e) => BeginInvoke((Action)ShowList);
-            Panel toolbar = new Panel { Dock = DockStyle.Top, Height = 64, BackColor = Theme.Background };
-            back.BackColor = Theme.Background;
-            back.Location = new Point(0, 0);
-            toolbar.Controls.Add(back);
-
-            Panel summary = AdviserUi.Surface();
-            // Docked controls are laid out in reverse order of adding: add from the bottom up.
-            summary.Controls.Add(SummaryLine("Email", student.Email));
-            summary.Controls.Add(SummaryLine("Specialization", TrackOf(student)));
-            summary.Controls.Add(SummaryLine("Student ID", student.StudentId));
-
-            Control historyBody;
+            Control history;
             if (record.Count == 0)
             {
-                Panel empty = AdviserUi.Surface();
-                empty.Controls.Add(AdviserUi.Alert(AlertKind.Info, "No academic record yet",
-                    "This student has no enrollments stored."));
-                grid.Dispose();
-                historyBody = empty;
+                history = AdviserUi.Message(AlertKind.Info, "No academic record yet", "This student has no enrollments stored.");
             }
             else
             {
-                historyBody = grid;
+                DataGridView grid = AdviserUi.CreateGrid("Semester", "Code", "Course", "Grade", "Status");
+                foreach (AdviseeRecordEntry entry in record)
+                {
+                    AdviserCourse course;
+                    courseById.TryGetValue(entry.CourseId, out course);
+                    AdviserSemester semester;
+                    semesterById.TryGetValue(entry.SemesterId, out semester);
+                    grid.Rows.Add(
+                        semester == null ? "-" : semester.Name,
+                        course == null ? "?" : course.Code,
+                        course == null ? "(unknown course)" : course.Name,
+                        string.IsNullOrEmpty(entry.Grade) ? "-" : entry.Grade,
+                        AdviserUi.RecordStatusText(entry.Status));
+                }
+                history = grid;
             }
+
+            Panel details = AdviserUi.Surface();
+            details.Controls.Add(DetailLine("Email", student.Email));
+            details.Controls.Add(DetailLine("Specialization", TrackOf(student)));
+            details.Controls.Add(DetailLine("Student ID", student.StudentId));
 
             TableLayoutPanel columns = new TableLayoutPanel
             {
@@ -163,17 +140,17 @@ namespace App.Forms.Adviser
             columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34f));
             columns.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 66f));
             columns.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
-            columns.Controls.Add(AdviserUi.Card(student.GetFullName(), summary), 0, 0);
-            columns.Controls.Add(AdviserUi.Card("Academic history", historyBody), 1, 0);
+            columns.Controls.Add(AdviserUi.Card(student.GetFullName(), details), 0, 0);
+            columns.Controls.Add(AdviserUi.Card("Academic history", history), 1, 0);
 
-            // Docked controls are laid out in reverse order of adding: fill first, then the toolbar.
+            BrutalButton back = AdviserUi.SecondaryButton("BACK TO ADVISEES", 230);
+            back.BackColor = Theme.Background;
+            back.Click += (sender, e) => BeginInvoke((Action)ShowList);
+            Panel toolbar = new Panel { Dock = DockStyle.Top, Height = 64, BackColor = Theme.Background };
+            toolbar.Controls.Add(back);
+
             Controls.Add(columns);
             Controls.Add(toolbar);
-        }
-
-        private List<AdviseeRecordEntry> RecordOf(StudentModel student)
-        {
-            return records[(student.StudentId ?? string.Empty).Trim()].ToList();
         }
 
         private string TrackOf(StudentModel student)
@@ -188,20 +165,8 @@ namespace App.Forms.Adviser
             return semesterById.TryGetValue(semesterId, out semester) ? semester.StartDate : DateTime.MinValue;
         }
 
-        /// <summary>
-        /// Removes and disposes the current view.
-        /// </summary>
-        private void ClearPage()
-        {
-            List<Control> old = Controls.Cast<Control>().ToList();
-            Controls.Clear();
-            foreach (Control control in old)
-            {
-                control.Dispose();
-            }
-        }
-
-        private static Control SummaryLine(string caption, string value)
+        // a small caption with the value underneath
+        private static Control DetailLine(string caption, string value)
         {
             Panel line = new Panel { Dock = DockStyle.Top, Height = 52, BackColor = Theme.Surface };
             line.Controls.Add(new Label
