@@ -8,25 +8,18 @@ using App.Models;
 namespace App.Data.Repositories
 {
     /// <summary>
-    /// Read-only queries used by the adviser screens: advisees, specializations (tracks),
-    /// the course catalog with its requisites, semesters, course offerings, the advisees'
-    /// academic records and their course plans.
-    ///
-    /// It never writes to the database. Adviser decisions on plans are saved through
-    /// CoursePlanRepository.
+    /// Read-only queries for the adviser screens: advisees, tracks, courses, semesters,
+    /// offerings and the advisees' academic records.
     /// </summary>
     public class AdviserDataRepository
     {
-        private const int AdviserIdLength = 20;
-
         private static DatabaseConnection Db
         {
             get { return DatabaseConnection.GetInstance(); }
         }
 
         /// <summary>
-        /// Returns the students assigned to the adviser (students.adviser_id), ordered by name.
-        /// Uses the shared UserRepository so students are built the same way as everywhere else.
+        /// The students assigned to the adviser, ordered by name.
         /// </summary>
         public List<Student> GetAdvisees(string adviserId)
         {
@@ -43,7 +36,7 @@ namespace App.Data.Repositories
         }
 
         /// <summary>
-        /// Returns every specialization (track) name by its ID.
+        /// Specialization (track) names by ID.
         /// </summary>
         public Dictionary<Guid, string> GetTrackNames()
         {
@@ -61,7 +54,7 @@ namespace App.Data.Repositories
         }
 
         /// <summary>
-        /// Returns every course with its prerequisites and corequisites, ordered by code.
+        /// Every course with its prerequisites and corequisites, ordered by code.
         /// </summary>
         public List<AdviserCourse> GetCourses()
         {
@@ -99,7 +92,7 @@ namespace App.Data.Repositories
                             course.Requisites.Add(new AdviserRequisite
                             {
                                 RequiredCourseId = reader.GetGuid(1),
-                                Type = ParseRequisiteType(reader.GetString(2))
+                                Type = reader.GetString(2).Trim().ToUpperInvariant() == "CO" ? RequisiteType.Corequisite : RequisiteType.Prerequisite
                             });
                         }
                     }
@@ -109,7 +102,7 @@ namespace App.Data.Repositories
         }
 
         /// <summary>
-        /// Returns every semester, oldest first.
+        /// Every semester, oldest first.
         /// </summary>
         public List<AdviserSemester> GetSemesters()
         {
@@ -135,8 +128,7 @@ namespace App.Data.Repositories
         }
 
         /// <summary>
-        /// Returns the courses offered in each semester (course_offerings), as course IDs by semester ID.
-        /// A semester with no offerings has no entry.
+        /// The course IDs offered in each semester, by semester ID (course_offerings).
         /// </summary>
         public Dictionary<Guid, HashSet<Guid>> GetOfferings()
         {
@@ -148,106 +140,63 @@ namespace App.Data.Repositories
                 while (reader.Read())
                 {
                     Guid semesterId = reader.GetGuid(1);
-                    HashSet<Guid> courses;
-                    if (!offerings.TryGetValue(semesterId, out courses))
+                    if (!offerings.ContainsKey(semesterId))
                     {
-                        courses = new HashSet<Guid>();
-                        offerings[semesterId] = courses;
+                        offerings[semesterId] = new HashSet<Guid>();
                     }
-                    courses.Add(reader.GetGuid(0));
+                    offerings[semesterId].Add(reader.GetGuid(0));
                 }
             }
             return offerings;
         }
 
         /// <summary>
-        /// Returns the academic records (enrollments) of every student assigned to the adviser.
+        /// The enrollments of the adviser's students, grouped by student ID.
         /// </summary>
-        public List<AdviseeRecordEntry> GetRecordsForAdviser(string adviserId)
+        public ILookup<string, AdviseeRecordEntry> GetRecordsByStudent(string adviserId)
         {
             List<AdviseeRecordEntry> records = new List<AdviseeRecordEntry>();
-            if (string.IsNullOrWhiteSpace(adviserId))
+            if (!string.IsNullOrWhiteSpace(adviserId))
             {
-                return records;
-            }
-            using (SqlConnection connection = Db.GetConnection())
-            using (SqlCommand command = new SqlCommand(
-                @"SELECT e.student_id, e.course_id, e.semester_id, e.grade, e.status
-                  FROM enrollments e
-                  JOIN students s ON s.ID = e.student_id
-                  WHERE s.adviser_id = @adviserId", connection))
-            {
-                command.Parameters.Add("@adviserId", SqlDbType.VarChar, AdviserIdLength).Value = adviserId.Trim();
-                using (SqlDataReader reader = command.ExecuteReader())
+                using (SqlConnection connection = Db.GetConnection())
+                using (SqlCommand command = new SqlCommand(
+                    @"SELECT e.student_id, e.course_id, e.semester_id, e.grade, e.status
+                      FROM enrollments e
+                      JOIN students s ON s.ID = e.student_id
+                      WHERE s.adviser_id = @adviser", connection))
                 {
-                    while (reader.Read())
+                    command.Parameters.Add("@adviser", SqlDbType.VarChar, 20).Value = adviserId.Trim();
+                    using (SqlDataReader reader = command.ExecuteReader())
                     {
-                        records.Add(new AdviseeRecordEntry
+                        while (reader.Read())
                         {
-                            StudentId = reader.GetString(0),
-                            CourseId = reader.GetGuid(1),
-                            SemesterId = reader.GetGuid(2),
-                            Grade = reader.IsDBNull(3) ? null : reader.GetString(3),
-                            Status = ParseEnrollmentStatus(reader.GetString(4))
-                        });
+                            records.Add(new AdviseeRecordEntry
+                            {
+                                StudentId = reader.GetString(0).Trim(),
+                                CourseId = reader.GetGuid(1),
+                                SemesterId = reader.GetGuid(2),
+                                Grade = reader.IsDBNull(3) ? null : reader.GetString(3).Trim(),
+                                Status = ToEnrollmentStatus(reader.GetString(4))
+                            });
+                        }
                     }
                 }
             }
-            return records;
+            return records.ToLookup(r => r.StudentId, StringComparer.OrdinalIgnoreCase);
         }
 
-        /// <summary>
-        /// Returns every course plan (with its courses) that belongs to one of the given students,
-        /// newest submission first.
-        /// </summary>
-        public List<CoursePlan> GetPlansFor(IEnumerable<Student> students)
+        private static EnrollmentStatus ToEnrollmentStatus(string value)
         {
-            HashSet<string> ids = new HashSet<string>(
-                (students ?? Enumerable.Empty<Student>())
-                    .Where(s => s != null && !string.IsNullOrWhiteSpace(s.StudentId))
-                    .Select(s => s.StudentId.Trim()),
-                StringComparer.OrdinalIgnoreCase);
-            if (ids.Count == 0)
-            {
-                return new List<CoursePlan>();
-            }
-            return new CoursePlanRepository().GetAll()
-                .Where(p => p.StudentId != null && ids.Contains(p.StudentId.Trim()))
-                .OrderByDescending(p => p.SubmittedAt)
-                .ToList();
-        }
-
-        /// <summary>
-        /// Converts course_prerequisite.type ('PRE' or 'CO') to RequisiteType.
-        /// </summary>
-        private static RequisiteType ParseRequisiteType(string value)
-        {
-            switch ((value ?? string.Empty).Trim().ToUpperInvariant())
-            {
-                case "PRE":
-                    return RequisiteType.Prerequisite;
-                case "CO":
-                    return RequisiteType.Corequisite;
-                default:
-                    throw new InvalidOperationException("Unknown course_prerequisite.type value: " + value);
-            }
-        }
-
-        /// <summary>
-        /// Converts enrollments.status ('completed', 'pending', 'in-progress', 'failed') to EnrollmentStatus.
-        /// </summary>
-        private static EnrollmentStatus ParseEnrollmentStatus(string value)
-        {
-            switch ((value ?? string.Empty).Trim().ToLowerInvariant())
+            switch (value.Trim().ToLowerInvariant())
             {
                 case "completed":
                     return EnrollmentStatus.Completed;
-                case "pending":
-                    return EnrollmentStatus.Pending;
                 case "in-progress":
                     return EnrollmentStatus.InProgress;
                 case "failed":
                     return EnrollmentStatus.Failed;
+                case "pending":
+                    return EnrollmentStatus.Pending;
                 default:
                     throw new InvalidOperationException("Unknown enrollments.status value: " + value);
             }
