@@ -4,28 +4,21 @@ using System.Drawing;
 using System.Windows.Forms;
 using App.Data.Repositories;
 using App.Helpers;
-using App.Models;
 using AdviserModel = App.Models.Adviser;
 using StudentModel = App.Models.Student;
 
 namespace App.Forms.Adviser
 {
     /// <summary>
-    /// Task 10: the adviser dashboard home: how many plans are waiting for review (with a
-    /// Review Plans button), a Reports card, and the list of advisees with their track.
+    /// Dashboard home (screen 10): plans waiting for review with a Review Plans button,
+    /// a Reports card, and the adviser's students with their track.
     /// </summary>
     public class AdviserHomePage : UserControl
     {
         private readonly Action<AdviserSection> navigate;
 
-        /// <param name="adviser">The signed-in adviser.</param>
-        /// <param name="navigate">Opens another adviser screen.</param>
         public AdviserHomePage(AdviserModel adviser, Action<AdviserSection> navigate)
         {
-            if (adviser == null)
-            {
-                throw new ArgumentNullException(nameof(adviser));
-            }
             this.navigate = navigate;
             BackColor = Theme.Background;
 
@@ -46,34 +39,28 @@ namespace App.Forms.Adviser
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 190f));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
 
-            layout.Controls.Add(StatCard("Plans to review", waiting.ToString(),
+            layout.Controls.Add(ShortcutCard("Plans to review", waiting.ToString(),
                 waiting == 1 ? "plan waiting for your decision" : "plans waiting for your decision",
                 AdviserUi.PrimaryButton("REVIEW PLANS", 190), AdviserSection.ReviewPlans), 0, 0);
-            layout.Controls.Add(StatCard("Reports", null,
+            layout.Controls.Add(ShortcutCard("Reports", null,
                 "Progression report and advisee plan status report",
                 AdviserUi.SecondaryButton("OPEN REPORTS", 190), AdviserSection.Reports), 1, 0);
 
-            DataGridView grid = AdviserUi.CreateGrid("Student", "Student ID", "Track", "Email");
-            foreach (StudentModel student in advisees)
-            {
-                string track;
-                if (!tracks.TryGetValue(student.SpecializationId, out track))
-                {
-                    track = "-";
-                }
-                grid.Rows.Add(student.GetFullName(), student.StudentId, track, student.Email);
-            }
             Control list;
             if (advisees.Count == 0)
             {
-                Panel empty = AdviserUi.Surface();
-                empty.Controls.Add(AdviserUi.Alert(AlertKind.Info, "No advisees yet",
-                    "Students appear here once the administrator assigns them to you."));
-                grid.Dispose();
-                list = empty;
+                list = AdviserUi.Message(AlertKind.Info, "No advisees yet",
+                    "Students appear here once the administrator assigns them to you.");
             }
             else
             {
+                DataGridView grid = AdviserUi.CreateGrid("Student", "Student ID", "Track", "Email");
+                foreach (StudentModel student in advisees)
+                {
+                    string track;
+                    tracks.TryGetValue(student.SpecializationId, out track);
+                    grid.Rows.Add(student.GetFullName(), student.StudentId, track ?? "-", student.Email);
+                }
                 list = grid;
             }
             BrutalPanel listCard = AdviserUi.Card("Your advisees", list);
@@ -83,23 +70,18 @@ namespace App.Forms.Adviser
             Controls.Add(layout);
         }
 
-        /// <summary>
-        /// A card with a caption, a large number (left out when value is null), a short note and a
-        /// button that opens a screen.
-        /// </summary>
-        private BrutalPanel StatCard(string caption, string value, string note, BrutalButton button, AdviserSection opens)
+        // a card with a caption, an optional big number, a short note and a button that opens another screen
+        private BrutalPanel ShortcutCard(string caption, string value, string note, BrutalButton button, AdviserSection opens)
         {
             Panel body = AdviserUi.Surface();
-            Label number = value == null ? null : new Label
-            {
-                Text = value,
-                Dock = DockStyle.Top,
-                Height = 44,
-                Font = Theme.Heading(24f),
-                ForeColor = Theme.Main,
-                BackColor = Theme.Surface
-            };
-            Label noteLabel = new Label
+            Panel buttonRow = new Panel { Dock = DockStyle.Top, Height = 60, BackColor = Theme.Surface };
+            button.Location = new Point(0, 8);
+            // the dashboard disposes this page when it navigates, so don't do that inside the click
+            button.Click += (sender, e) => BeginInvoke((Action)(() => navigate(opens)));
+            buttonRow.Controls.Add(button);
+
+            body.Controls.Add(buttonRow);
+            body.Controls.Add(new Label
             {
                 Text = note,
                 Dock = DockStyle.Top,
@@ -107,24 +89,18 @@ namespace App.Forms.Adviser
                 Font = Theme.Sans(9.5f),
                 ForeColor = Theme.Sub,
                 BackColor = Theme.Surface
-            };
-            Panel buttonRow = new Panel { Dock = DockStyle.Top, Height = 60, BackColor = Theme.Surface };
-            button.Location = new Point(0, 8);
-            button.Click += (sender, e) =>
+            });
+            if (value != null)
             {
-                if (navigate != null)
+                body.Controls.Add(new Label
                 {
-                    BeginInvoke((Action)(() => navigate(opens)));
-                }
-            };
-            buttonRow.Controls.Add(button);
-
-            // Docked controls are laid out in reverse order of adding: add from the bottom up.
-            body.Controls.Add(buttonRow);
-            body.Controls.Add(noteLabel);
-            if (number != null)
-            {
-                body.Controls.Add(number);
+                    Text = value,
+                    Dock = DockStyle.Top,
+                    Height = 44,
+                    Font = Theme.Heading(24f),
+                    ForeColor = Theme.Main,
+                    BackColor = Theme.Surface
+                });
             }
             body.Controls.Add(AdviserUi.Caption(caption));
             return AdviserUi.Card(null, body);
