@@ -1,4 +1,3 @@
-using System;
 using System.Drawing;
 using System.Windows.Forms;
 using App.Helpers;
@@ -6,14 +5,12 @@ using App.Helpers;
 namespace App.Forms.Adviser
 {
     /// <summary>
-    /// Base layout for the adviser's plan dialogs: a title, a body for the dialog's own
-    /// controls, and Cancel plus a main button. The main button closes the dialog with
-    /// DialogResult.OK only when ValidateInput returns true.
+    /// Shared layout for the approve, modify and decline dialogs: a heading, a body for the
+    /// dialog's own controls, and Cancel plus the main button. The main button only closes
+    /// the dialog with OK when ValidateInput returns true.
     /// </summary>
     public abstract class AdviserDialog : Form
     {
-        private readonly Panel body;
-
         protected AdviserDialog(string title, string primaryText, Color primaryColor, int width, int bodyHeight)
         {
             Text = "SCAIS - " + title;
@@ -38,13 +35,7 @@ namespace App.Forms.Adviser
                 BackColor = Theme.Surface
             };
             Panel divider = new Panel { Dock = DockStyle.Top, Height = 2, BackColor = Theme.Main };
-
-            body = new Panel
-            {
-                Dock = DockStyle.Fill,
-                Padding = new Padding(24, 14, 24, 8),
-                BackColor = Theme.Surface
-            };
+            Body = new Panel { Dock = DockStyle.Fill, Padding = new Padding(24, 14, 24, 8), BackColor = Theme.Surface };
 
             BrutalButton cancel = AdviserUi.SecondaryButton("CANCEL", 130);
             cancel.DialogResult = DialogResult.Cancel;
@@ -76,27 +67,20 @@ namespace App.Forms.Adviser
             footer.Controls.Add(primary);
             footer.Controls.Add(cancel);
 
-            // Docked controls are laid out in reverse order of adding: fill first, then the edges.
-            Controls.Add(body);
+            Controls.Add(Body);
             Controls.Add(footer);
             Controls.Add(divider);
             Controls.Add(heading);
 
             CancelButton = cancel;
+            // heading + divider + body + body padding + footer
             ClientSize = new Size(width, 58 + 2 + bodyHeight + 22 + 74);
         }
 
-        /// <summary>
-        /// The area where the dialog adds its own controls.
-        /// </summary>
-        protected Panel Body
-        {
-            get { return body; }
-        }
+        protected Panel Body { get; private set; }
 
         /// <summary>
-        /// Checks the dialog's input when the main button is clicked. Return false (after
-        /// showing what is wrong) to keep the dialog open.
+        /// Called when the main button is clicked. Return false, after showing the problem, to keep the dialog open.
         /// </summary>
         protected abstract bool ValidateInput();
     }
