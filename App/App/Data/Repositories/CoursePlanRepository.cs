@@ -2,203 +2,288 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.SqlClient;
-using System.Linq;
 using App.Models;
 
 namespace App.Data.Repositories
 {
     /// <summary>
-    /// Read-only queries for the adviser screens: advisees, tracks, courses, semesters,
-    /// offerings and the advisees' academic records.
+    /// Reads and saves course plans (course_plan) together with their courses (course_plan_items).
     /// </summary>
-    public class AdviserDataRepository
+    public class CoursePlanRepository : IRepository<CoursePlan>
     {
+        private const int IdLength = 20;
+        private const int RemarksLength = 500;
+
+        // one row per plan course, so a plan with no courses still comes back once (course_id is NULL)
+        private const string SelectPlans =
+            @"SELECT cp.ID, cp.semester_id, cp.student_id, cp.status, cp.adviser_remarks, cp.submitted_at, i.course_id
+              FROM course_plan cp
+              LEFT JOIN course_plan_items i ON i.plan_id = cp.ID";
+
         private static DatabaseConnection Db
         {
             get { return DatabaseConnection.GetInstance(); }
         }
 
+        public CoursePlan GetById(Guid id)
+        {
+            using (SqlConnection connection = Db.GetConnection())
+            using (SqlCommand command = new SqlCommand(SelectPlans + " WHERE cp.ID = @id", connection))
+            {
+                command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = id;
+                List<CoursePlan> plans = ReadPlans(command);
+                return plans.Count > 0 ? plans[0] : null;
+            }
+        }
+
+        public List<CoursePlan> GetAll()
+        {
+            using (SqlConnection connection = Db.GetConnection())
+            using (SqlCommand command = new SqlCommand(SelectPlans + " ORDER BY cp.submitted_at", connection))
+            {
+                return ReadPlans(command);
+            }
+        }
+
         /// <summary>
-        /// The students assigned to the adviser, ordered by name.
+        /// All plans of one student, newest first.
         /// </summary>
-        public List<Student> GetAdvisees(string adviserId)
+        public List<CoursePlan> GetByStudent(string studentId)
+        {
+            if (string.IsNullOrWhiteSpace(studentId))
+            {
+                return new List<CoursePlan>();
+            }
+            using (SqlConnection connection = Db.GetConnection())
+            using (SqlCommand command = new SqlCommand(
+                SelectPlans + " WHERE cp.student_id = @student ORDER BY cp.submitted_at DESC", connection))
+            {
+                command.Parameters.Add("@student", SqlDbType.VarChar, IdLength).Value = studentId.Trim();
+                return ReadPlans(command);
+            }
+        }
+
+        /// <summary>
+        /// All plans of the adviser's advisees, oldest first.
+        /// </summary>
+        public List<CoursePlan> GetByAdviser(string adviserId)
+        {
+            return ReadAdviserPlans(adviserId, false);
+        }
+
+        /// <summary>
+        /// Plans of the adviser's advisees that are still waiting for a decision, oldest first.
+        /// </summary>
+        public List<CoursePlan> GetPendingByAdviser(string adviserId)
+        {
+            return ReadAdviserPlans(adviserId, true);
+        }
+
+        /// <summary>
+        /// Saves a new plan and its courses in one transaction. submitted_at is set by SQL Server.
+        /// </summary>
+        public void Add(CoursePlan item)
+        {
+            CheckRemarks(item);
+            if (string.IsNullOrWhiteSpace(item.StudentId) || item.StudentId.Trim().Length > IdLength)
+            {
+                throw new ArgumentException("The plan needs a student ID of up to " + IdLength + " characters.", nameof(item));
+            }
+            item.StudentId = item.StudentId.Trim();
+            if (item.Id == Guid.Empty)
+            {
+                item.Id = Guid.NewGuid();
+            }
+
+            using (SqlConnection connection = Db.GetConnection())
+            using (SqlTransaction transaction = connection.BeginTransaction())
+            {
+                using (SqlCommand command = new SqlCommand(
+                    @"INSERT INTO course_plan (ID, semester_id, student_id, status, adviser_remarks)
+                      OUTPUT INSERTED.submitted_at
+                      VALUES (@id, @semester, @student, @status, @remarks)", connection, transaction))
+                {
+                    command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = item.Id;
+                    command.Parameters.Add("@semester", SqlDbType.UniqueIdentifier).Value = item.SemesterId;
+                    command.Parameters.Add("@student", SqlDbType.VarChar, IdLength).Value = item.StudentId;
+                    AddDecisionParameters(command, item);
+                    item.SubmittedAt = (DateTime)command.ExecuteScalar();
+                }
+                InsertCourses(connection, transaction, item);
+                transaction.Commit();
+            }
+        }
+
+        /// <summary>
+        /// Saves the adviser's decision (status and remarks) on a plan that is still pending.
+        /// The plan's courses are not changed.
+        /// </summary>
+        public void Update(CoursePlan item)
+        {
+            CheckRemarks(item);
+            using (SqlConnection connection = Db.GetConnection())
+            {
+                SaveDecision(connection, null, item);
+            }
+        }
+
+        /// <summary>
+        /// Saves the decision on a pending plan and replaces its courses with item.CourseIds,
+        /// in one transaction. Used when the adviser modifies a plan.
+        /// </summary>
+        public void UpdateWithCourses(CoursePlan item)
+        {
+            CheckRemarks(item);
+            using (SqlConnection connection = Db.GetConnection())
+            using (SqlTransaction transaction = connection.BeginTransaction())
+            {
+                SaveDecision(connection, transaction, item);
+                using (SqlCommand command = new SqlCommand(
+                    "DELETE FROM course_plan_items WHERE plan_id = @id", connection, transaction))
+                {
+                    command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = item.Id;
+                    command.ExecuteNonQuery();
+                }
+                InsertCourses(connection, transaction, item);
+                transaction.Commit();
+            }
+        }
+
+        public void Delete(Guid id)
+        {
+            // the items go first because course_plan_items references course_plan
+            using (SqlConnection connection = Db.GetConnection())
+            using (SqlTransaction transaction = connection.BeginTransaction())
+            using (SqlCommand command = new SqlCommand(
+                @"DELETE FROM course_plan_items WHERE plan_id = @id;
+                  DELETE FROM course_plan WHERE ID = @id;", connection, transaction))
+            {
+                command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = id;
+                command.ExecuteNonQuery();
+                transaction.Commit();
+            }
+        }
+
+        private List<CoursePlan> ReadAdviserPlans(string adviserId, bool pendingOnly)
         {
             if (string.IsNullOrWhiteSpace(adviserId))
             {
-                return new List<Student>();
+                return new List<CoursePlan>();
             }
-            string id = adviserId.Trim();
-            return new UserRepository().GetAll()
-                .OfType<Student>()
-                .Where(s => string.Equals((s.AdviserId ?? string.Empty).Trim(), id, StringComparison.OrdinalIgnoreCase))
-                .OrderBy(s => s.GetFullName(), StringComparer.OrdinalIgnoreCase)
-                .ToList();
-        }
-
-        /// <summary>
-        /// Specialization (track) names by ID.
-        /// </summary>
-        public Dictionary<Guid, string> GetTrackNames()
-        {
-            Dictionary<Guid, string> tracks = new Dictionary<Guid, string>();
-            using (SqlConnection connection = Db.GetConnection())
-            using (SqlCommand command = new SqlCommand("SELECT ID, name FROM specializations", connection))
-            using (SqlDataReader reader = command.ExecuteReader())
-            {
-                while (reader.Read())
-                {
-                    tracks[reader.GetGuid(0)] = reader.GetString(1);
-                }
-            }
-            return tracks;
-        }
-
-        /// <summary>
-        /// Every course with its prerequisites and corequisites, ordered by code.
-        /// </summary>
-        public List<AdviserCourse> GetCourses()
-        {
-            List<AdviserCourse> courses = new List<AdviserCourse>();
-            Dictionary<Guid, AdviserCourse> byId = new Dictionary<Guid, AdviserCourse>();
-            using (SqlConnection connection = Db.GetConnection())
-            {
-                using (SqlCommand command = new SqlCommand(
-                    "SELECT ID, code, name, specialization FROM courses ORDER BY code", connection))
-                using (SqlDataReader reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        AdviserCourse course = new AdviserCourse
-                        {
-                            Id = reader.GetGuid(0),
-                            Code = reader.GetString(1),
-                            Name = reader.GetString(2),
-                            SpecializationId = reader.IsDBNull(3) ? (Guid?)null : reader.GetGuid(3)
-                        };
-                        courses.Add(course);
-                        byId[course.Id] = course;
-                    }
-                }
-
-                using (SqlCommand command = new SqlCommand(
-                    "SELECT course_id, prereq_course_id, type FROM course_prerequisite", connection))
-                using (SqlDataReader reader = command.ExecuteReader())
-                {
-                    while (reader.Read())
-                    {
-                        AdviserCourse course;
-                        if (byId.TryGetValue(reader.GetGuid(0), out course))
-                        {
-                            course.Requisites.Add(new AdviserRequisite
-                            {
-                                RequiredCourseId = reader.GetGuid(1),
-                                Type = reader.GetString(2).Trim().ToUpperInvariant() == "CO" ? RequisiteType.Corequisite : RequisiteType.Prerequisite
-                            });
-                        }
-                    }
-                }
-            }
-            return courses;
-        }
-
-        /// <summary>
-        /// Every semester, oldest first.
-        /// </summary>
-        public List<AdviserSemester> GetSemesters()
-        {
-            List<AdviserSemester> semesters = new List<AdviserSemester>();
             using (SqlConnection connection = Db.GetConnection())
             using (SqlCommand command = new SqlCommand(
-                "SELECT ID, year, semester_number, start_date, end_date FROM semesters ORDER BY start_date", connection))
+                SelectPlans + @"
+                  JOIN students s ON s.ID = cp.student_id
+                  WHERE s.adviser_id = @adviser" + (pendingOnly ? " AND cp.status IS NULL" : string.Empty) + @"
+                  ORDER BY cp.submitted_at", connection))
+            {
+                command.Parameters.Add("@adviser", SqlDbType.VarChar, IdLength).Value = adviserId.Trim();
+                return ReadPlans(command);
+            }
+        }
+
+        private static void CheckRemarks(CoursePlan item)
+        {
+            if (item == null)
+            {
+                throw new ArgumentNullException(nameof(item));
+            }
+            if (item.AdviserRemarks != null && item.AdviserRemarks.Length > RemarksLength)
+            {
+                throw new ArgumentException("Adviser remarks can be at most " + RemarksLength + " characters.", nameof(item));
+            }
+        }
+
+        private static void AddDecisionParameters(SqlCommand command, CoursePlan item)
+        {
+            command.Parameters.Add("@status", SqlDbType.VarChar, 15).Value = (object)ToDbStatus(item.Status) ?? DBNull.Value;
+            command.Parameters.Add("@remarks", SqlDbType.VarChar, RemarksLength).Value = (object)item.AdviserRemarks ?? DBNull.Value;
+        }
+
+        private static void SaveDecision(SqlConnection connection, SqlTransaction transaction, CoursePlan item)
+        {
+            // "status IS NULL" stops a second decision from overwriting one that was saved in the meantime
+            using (SqlCommand command = new SqlCommand(
+                @"UPDATE course_plan SET status = @status, adviser_remarks = @remarks
+                  WHERE ID = @id AND status IS NULL", connection, transaction))
+            {
+                command.Parameters.Add("@id", SqlDbType.UniqueIdentifier).Value = item.Id;
+                AddDecisionParameters(command, item);
+                if (command.ExecuteNonQuery() == 0)
+                {
+                    throw new InvalidOperationException("The plan no longer exists or has already been decided.");
+                }
+            }
+        }
+
+        private static void InsertCourses(SqlConnection connection, SqlTransaction transaction, CoursePlan item)
+        {
+            using (SqlCommand command = new SqlCommand(
+                "INSERT INTO course_plan_items (plan_id, course_id) VALUES (@plan, @course)", connection, transaction))
+            {
+                command.Parameters.Add("@plan", SqlDbType.UniqueIdentifier).Value = item.Id;
+                SqlParameter course = command.Parameters.Add("@course", SqlDbType.UniqueIdentifier);
+                foreach (Guid courseId in item.CourseIds)
+                {
+                    course.Value = courseId;
+                    command.ExecuteNonQuery();
+                }
+            }
+        }
+
+        // groups the joined rows back into plans, keeping the order of the query
+        private static List<CoursePlan> ReadPlans(SqlCommand command)
+        {
+            List<CoursePlan> plans = new List<CoursePlan>();
+            Dictionary<Guid, CoursePlan> byId = new Dictionary<Guid, CoursePlan>();
             using (SqlDataReader reader = command.ExecuteReader())
             {
                 while (reader.Read())
                 {
-                    semesters.Add(new AdviserSemester
+                    Guid id = reader.GetGuid(0);
+                    CoursePlan plan;
+                    if (!byId.TryGetValue(id, out plan))
                     {
-                        Id = reader.GetGuid(0),
-                        Year = reader.GetInt32(1),
-                        Number = reader.GetInt32(2),
-                        StartDate = reader.GetDateTime(3),
-                        EndDate = reader.GetDateTime(4)
-                    });
-                }
-            }
-            return semesters;
-        }
-
-        /// <summary>
-        /// The course IDs offered in each semester, by semester ID (course_offerings).
-        /// </summary>
-        public Dictionary<Guid, HashSet<Guid>> GetOfferings()
-        {
-            Dictionary<Guid, HashSet<Guid>> offerings = new Dictionary<Guid, HashSet<Guid>>();
-            using (SqlConnection connection = Db.GetConnection())
-            using (SqlCommand command = new SqlCommand("SELECT course_id, semester_id FROM course_offerings", connection))
-            using (SqlDataReader reader = command.ExecuteReader())
-            {
-                while (reader.Read())
-                {
-                    Guid semesterId = reader.GetGuid(1);
-                    if (!offerings.ContainsKey(semesterId))
-                    {
-                        offerings[semesterId] = new HashSet<Guid>();
-                    }
-                    offerings[semesterId].Add(reader.GetGuid(0));
-                }
-            }
-            return offerings;
-        }
-
-        /// <summary>
-        /// The enrollments of the adviser's students, grouped by student ID.
-        /// </summary>
-        public ILookup<string, AdviseeRecordEntry> GetRecordsByStudent(string adviserId)
-        {
-            List<AdviseeRecordEntry> records = new List<AdviseeRecordEntry>();
-            if (!string.IsNullOrWhiteSpace(adviserId))
-            {
-                using (SqlConnection connection = Db.GetConnection())
-                using (SqlCommand command = new SqlCommand(
-                    @"SELECT e.student_id, e.course_id, e.semester_id, e.grade, e.status
-                      FROM enrollments e
-                      JOIN students s ON s.ID = e.student_id
-                      WHERE s.adviser_id = @adviser", connection))
-                {
-                    command.Parameters.Add("@adviser", SqlDbType.VarChar, 20).Value = adviserId.Trim();
-                    using (SqlDataReader reader = command.ExecuteReader())
-                    {
-                        while (reader.Read())
+                        plan = new CoursePlan
                         {
-                            records.Add(new AdviseeRecordEntry
-                            {
-                                StudentId = reader.GetString(0).Trim(),
-                                CourseId = reader.GetGuid(1),
-                                SemesterId = reader.GetGuid(2),
-                                Grade = reader.IsDBNull(3) ? null : reader.GetString(3).Trim(),
-                                Status = ToEnrollmentStatus(reader.GetString(4))
-                            });
-                        }
+                            Id = id,
+                            SemesterId = reader.GetGuid(1),
+                            StudentId = reader.GetString(2),
+                            Status = reader.IsDBNull(3) ? (PlanStatus?)null : FromDbStatus(reader.GetString(3)),
+                            AdviserRemarks = reader.IsDBNull(4) ? null : reader.GetString(4),
+                            SubmittedAt = reader.GetDateTime(5)
+                        };
+                        byId[id] = plan;
+                        plans.Add(plan);
+                    }
+                    if (!reader.IsDBNull(6))
+                    {
+                        plan.AddCourse(reader.GetGuid(6));
                     }
                 }
             }
-            return records.ToLookup(r => r.StudentId, StringComparer.OrdinalIgnoreCase);
+            return plans;
         }
 
-        private static EnrollmentStatus ToEnrollmentStatus(string value)
+        private static string ToDbStatus(PlanStatus? status)
         {
-            switch (value.Trim().ToLowerInvariant())
+            if (status == null)
             {
-                case "completed":
-                    return EnrollmentStatus.Completed;
-                case "in-progress":
-                    return EnrollmentStatus.InProgress;
-                case "failed":
-                    return EnrollmentStatus.Failed;
-                case "pending":
-                    return EnrollmentStatus.Pending;
+                return null;
+            }
+            return status == PlanStatus.Approved ? "approved" : "declined";
+        }
+
+        private static PlanStatus FromDbStatus(string value)
+        {
+            switch (value)
+            {
+                case "approved":
+                    return PlanStatus.Approved;
+                case "declined":
+                    return PlanStatus.Declined;
                 default:
-                    throw new InvalidOperationException("Unknown enrollments.status value: " + value);
+                    throw new InvalidOperationException("Unknown course_plan.status value: " + value);
             }
         }
     }
