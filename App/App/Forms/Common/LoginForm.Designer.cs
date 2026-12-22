@@ -81,7 +81,6 @@
             this.brandText.Name = "brandText";
             this.brandText.Size = new System.Drawing.Size(370, 90);
             this.brandText.TabIndex = 2;
-            this.brandText.Text = "Plan your semester, check prerequisites automatically and get your adviser\'s approval, all in one place.";
 
             this.brandRoles.AutoSize = true;
             this.brandRoles.BackColor = App.Helpers.Theme.Accent;
@@ -91,7 +90,6 @@
             this.brandRoles.Name = "brandRoles";
             this.brandRoles.Size = new System.Drawing.Size(320, 16);
             this.brandRoles.TabIndex = 3;
-            this.brandRoles.Text = "STUDENTS  ·  ADVISERS  ·  ADMINISTRATORS";
 
             this.brandFooter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.brandFooter.AutoSize = true;

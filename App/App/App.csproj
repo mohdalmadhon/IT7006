@@ -151,32 +151,72 @@
     <Compile Include="Data\DatabaseInitializer.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="Forms\Common\BrutalDialog.cs" />
-    <Compile Include="Forms\Common\ConfirmDialog.cs" />
-    <Compile Include="Forms\Common\FieldSlot.cs" />
+    <Compile Include="Forms\Common\BrutalDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\ConfirmDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\FieldSlot.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Forms\Common\IPageHeading.cs" />
     <Compile Include="Forms\Common\RecordGrid.cs" />
-    <Compile Include="Helpers\BrutalComboBox.cs" />
-    <Compile Include="Helpers\CourseList.cs" />
+    <Compile Include="Helpers\BrutalComboBox.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Helpers\CourseList.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Helpers\ListOption.cs" />
     <Compile Include="Helpers\Pill.cs" />
-    <Compile Include="Helpers\ProgressCard.cs" />
-    <Compile Include="Helpers\ToggleGroup.cs" />
-    <Compile Include="Helpers\ToolbarPanel.cs" />
-    <Compile Include="Forms\Student\AcademicRecordPage.cs" />
-    <Compile Include="Forms\Student\CourseStatusPage.cs" />
+    <Compile Include="Helpers\ProgressCard.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Helpers\ToggleGroup.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Helpers\ToolbarPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\Student\AcademicRecordPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Student\CourseStatusPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Services\StudentProgress.cs" />
-    <Compile Include="Forms\Adviser\MyAdviseesPage.cs" />
+    <Compile Include="Forms\Adviser\MyAdviseesPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <Compile Include="Data\Repositories\DepartmentRepository.cs" />
-    <Compile Include="Forms\Admin\UserAccountsPage.cs" />
-    <Compile Include="Forms\Admin\UserDialog.cs" />
-    <Compile Include="Forms\Admin\AssignCourseDialog.cs" />
-    <Compile Include="Forms\Admin\CourseCatalogPage.cs" />
-    <Compile Include="Forms\Admin\CourseDialog.cs" />
-    <Compile Include="Forms\Admin\RequisitesDialog.cs" />
-    <Compile Include="Forms\Admin\SpecializationDialog.cs" />
-    <Compile Include="Forms\Admin\SpecializationsPage.cs" />
-    <Compile Include="Helpers\CurriculumFlowchart.cs" />
+    <Compile Include="Forms\Admin\UserAccountsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\UserDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\AssignCourseDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\CourseCatalogPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\CourseDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\RequisitesDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\SpecializationDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\SpecializationsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Helpers\CurriculumFlowchart.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Services\CurriculumLayout.cs" />
     <Compile Include="Services\RequisiteValidator.cs" />
     <Compile Include="Rules\CorequisiteRule.cs" />
@@ -186,34 +226,78 @@
     <Compile Include="Rules\IRequisiteRule.cs" />
     <Compile Include="Rules\PrerequisiteRule.cs" />
     <Compile Include="Rules\RequisiteCheck.cs" />
-    <Compile Include="Forms\Common\ChipList.cs" />
-    <Compile Include="Forms\Common\InfoList.cs" />
-    <Compile Include="Forms\Common\IssueDialog.cs" />
-    <Compile Include="Forms\Common\MessageDialog.cs" />
-    <Compile Include="Forms\Common\RemarksBox.cs" />
-    <Compile Include="Forms\Common\StatusIcon.cs" />
+    <Compile Include="Forms\Common\ChipList.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\InfoList.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\IssueDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\MessageDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\RemarksBox.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\StatusIcon.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Services\PlanningData.cs" />
-    <Compile Include="Forms\Student\CourseDetailsDialog.cs" />
-    <Compile Include="Forms\Student\CoursePlanPage.cs" />
-    <Compile Include="Forms\Student\EligibleCoursesPage.cs" />
-    <Compile Include="Forms\Student\MyPlansPage.cs" />
-    <Compile Include="Forms\Adviser\DeclinePlanDialog.cs" />
-    <Compile Include="Forms\Adviser\HistoryDialog.cs" />
-    <Compile Include="Forms\Adviser\ModifyPlanDialog.cs" />
-    <Compile Include="Forms\Adviser\RecommendCoursesPage.cs" />
-    <Compile Include="Forms\Adviser\ReviewPlansPage.cs" />
-    <Compile Include="Forms\Admin\AssignAdviseesPage.cs" />
-    <Compile Include="Forms\Admin\CourseOfferingsPage.cs" />
-    <Compile Include="Forms\Admin\NewSemesterDialog.cs" />
+    <Compile Include="Forms\Student\CourseDetailsDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Student\CoursePlanPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Student\EligibleCoursesPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Student\MyPlansPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Adviser\DeclinePlanDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Adviser\HistoryDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Adviser\ModifyPlanDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\Adviser\RecommendCoursesPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Adviser\ReviewPlansPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\AssignAdviseesPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\CourseOfferingsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Forms\Admin\NewSemesterDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Services\PlanStatusReport.cs" />
     <Compile Include="Services\ProgressionReport.cs" />
     <Compile Include="Reports\ReportDocument.cs" />
     <Compile Include="Reports\ReportPrinter.cs" />
-    <Compile Include="Forms\Adviser\ReportsPage.cs" />
-    <Compile Include="Helpers\RequirementBars.cs" />
+    <Compile Include="Forms\Adviser\ReportsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Helpers\RequirementBars.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="Helpers\AppearanceSettings.cs" />
-    <Compile Include="Forms\Common\ToastPanel.cs" />
-    <Compile Include="Forms\Common\SettingsPage.cs" />
+    <Compile Include="Forms\Common\ToastPanel.cs">
+      <SubType>Component</SubType>
+    </Compile>
+    <Compile Include="Forms\Common\SettingsPage.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -243,10 +327,8 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="Reports\" />
     <Folder Include="Resources\Fonts\" />
     <Folder Include="Resources\Icons\" />
-    <Folder Include="Rules\" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Database\SCAIS.mdf">
